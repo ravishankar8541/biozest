@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="165" height="95.26" viewBox="0 0 165 95.26">
+  <path d="M-14 24H41L68.5 71.63H123.5L151 24H179M41 24L68.5-23.63M123.5-23.63L151 24M68.5 71.63L41 119.26M123.5 71.63L151 119.26" fill="none" stroke="#ffdfdf" stroke-opacity="0.16" stroke-width="1.2"/>
+  <g fill="#ffe2e4">
+    <circle cx="41" cy="24" r="3.2" opacity="0.34"/>
+    <circle cx="68.5" cy="71.63" r="3" opacity="0.23"/>
+    <circle cx="123.5" cy="71.63" r="3.2" opacity="0.36"/>
+    <circle cx="151" cy="24" r="2.8" opacity="0.18"/>
+  </g>
+</svg>

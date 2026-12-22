@@ -1,0 +1,95 @@
+.reach {
+  --gutter: clamp(16px, 3vw, 32px);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(48px, 5vw, 80px) var(--gutter);
+  background: linear-gradient(var(--cream) 40%, #1c080b 40%);
+}
+
+/* Match the exposed edges of the 1500px map card. */
+.reach::before, .reach::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 40% auto 0 0;
+  width: max(var(--gutter), calc(50% - 750px));
+  background:
+    url("/images/footer-molecules.svg") -12px 8px / 156px 90px repeat,
+    radial-gradient(ellipse 115% 90% at 0 12%, #731d30, #460f1c 62%, #2c0b12);
+  mask-image: linear-gradient(to bottom, #000 0%, #000e 42%, transparent 98%);
+}
+.reach::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+@media (max-width: 1564px) {
+  .reach::before, .reach::after { background-size: 100px 58px, cover; }
+}
+
+.panel {
+  background: radial-gradient(ellipse at 50% 40%, white 30%, #fff5f3 90%);
+  color: var(--maroon-dark);
+  padding: clamp(16px, 2.3vw, 36px) 0 8px;
+  position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#751b2626 1px, transparent 1px) 0 0 / 10px 10px;
+  mask-image: linear-gradient(90deg, black, transparent 19% 81%, black);
+  pointer-events: none;
+}
+.toolbar {
+  position: relative;
+  margin: 0 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.toolbar small {
+  display: block;
+  color: #82384a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+.toolbar strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(16px, 2vw, 29px);
+  letter-spacing: -.035em;
+}
+.toolbar span { color: var(--rose); margin: 0 .25em; }
+
+.map { position: relative; width: 100%; display: block; }
+.map image { filter: drop-shadow(0 7px 6px #66102320); }
+.point { cursor: pointer; }
+.point:hover text { fill: #af1638; }
+.point:hover circle:last-child { fill: #db8050; }
+.chip {
+  display: block;
+  padding: 8px 14px;
+  border: 1px solid #ffffff38;
+  border-radius: 30px;
+  background: #ffffff0d;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip[aria-pressed=true], .chip:hover {
+  background: #ffe2de;
+  color: var(--maroon-dark);
+}
+.flight { animation: travel 2.3s linear infinite; }
+.pulse { animation: beacon 2.3s ease-out infinite; }
+@keyframes travel { to { stroke-dashoffset: -106; } }
+@keyframes beacon { to { transform: scale(2.6); opacity: 0; } }
+@media (max-width: 960px) {
+  .label { display: none; }
+  .toolbar { min-height: 68px; }
+  .point circle:last-child { r: 6px; }
+}
