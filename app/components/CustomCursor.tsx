@@ -57,7 +57,9 @@ export default function CustomCursor() {
     function over(e: PointerEvent) {
       const node = e.target as Element;
       setState(
-        node.closest("a, button, input, textarea, select, label, summary, [role='button']")
+        node.closest(".main-header, .site-footer")
+          ? "off"
+          : node.closest("a, button, input, textarea, select, label, summary, [role='button']")
           ? "link"
           : node.closest("h1, h2") ? "big" : ""
       );

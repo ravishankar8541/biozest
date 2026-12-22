@@ -1124,6 +1124,8 @@ html { overflow-x: clip; }
   background: rgb(117 27 38 / 10%);
 }
 .site-cursor[data-visible][data-state="link"][data-down]::before { transform: scale(1.25); }
+.site-cursor[data-visible][data-state="off"]::before,
+.site-cursor-dot[data-visible][data-state="off"]::before { opacity: 0; transform: scale(0.4); }
 .site-cursor[data-state="big"] { mix-blend-mode: exclusion; }
 .site-cursor[data-visible][data-state="big"]::before {
   border-color: #fff;
