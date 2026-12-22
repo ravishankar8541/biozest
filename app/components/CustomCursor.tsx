@@ -2,13 +2,20 @@
 
 import { useEffect, useRef } from "react";
 
+/**
+ * Premium cursor: a precise dot that tracks the pointer exactly, plus a fine
+ * ring that trails it with smooth easing. The ring grows and tints over
+ * interactive elements, inverts over headings and pinches on press.
+ */
 export default function CustomCursor() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
+    const ring = ringRef.current;
+    const dot = dotRef.current;
     // Mouse users only: nothing to follow on touch screens.
-    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!ring || !dot || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const target = { x: 0, y: 0 };
     const pos = { x: 0, y: 0 };
@@ -18,38 +25,49 @@ export default function CustomCursor() {
 
     function tick(now: number) {
       // exponential ease-out, same speed on any refresh rate
-      const k = still ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 100);
+      const k = still ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 120);
       last = now;
       pos.x += (target.x - pos.x) * k;
       pos.y += (target.y - pos.y) * k;
-      el!.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      ring!.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
       const moving = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > 0.1;
       frame = moving ? requestAnimationFrame(tick) : 0;
     }
     function move(e: PointerEvent) {
       target.x = e.clientX;
       target.y = e.clientY;
+      // the dot is never delayed, so aiming stays precise
+      dot!.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
       if (!shown) {
         shown = true;
         Object.assign(pos, target);
-        el!.dataset.visible = "";
+        ring!.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+        ring!.dataset.visible = "";
+        dot!.dataset.visible = "";
       }
       if (!frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
     }
+    function setState(state: string) {
+      ring!.dataset.state = state;
+      dot!.dataset.state = state;
+    }
     function over(e: PointerEvent) {
       const node = e.target as Element;
-      el!.dataset.state = node.closest("a, button, input, textarea, select, label, summary")
-        ? "link"
-        : node.closest("h1, h2") ? "big" : "";
+      setState(
+        node.closest("a, button, input, textarea, select, label, summary, [role='button']")
+          ? "link"
+          : node.closest("h1, h2") ? "big" : ""
+      );
     }
-    const down = () => { el!.dataset.down = ""; };
-    const up = () => { delete el!.dataset.down; };
+    const down = () => { ring!.dataset.down = ""; dot!.dataset.down = ""; };
+    const up = () => { delete ring!.dataset.down; delete dot!.dataset.down; };
     const leave = () => {
       shown = false;
-      delete el!.dataset.visible;
+      delete ring!.dataset.visible;
+      delete dot!.dataset.visible;
     };
 
     window.addEventListener("pointermove", move);
@@ -67,5 +85,10 @@ export default function CustomCursor() {
     };
   }, []);
 
-  return <div ref={ref} className="site-cursor" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={ringRef} className="site-cursor" aria-hidden="true" />
+      <div ref={dotRef} className="site-cursor-dot" aria-hidden="true" />
+    </>
+  );
 }
