@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Premium cursor: a precise dot that tracks the pointer exactly, plus a fine
@@ -8,6 +9,12 @@ import { useEffect, useRef } from "react";
  * interactive elements, inverts over headings and pinches on press.
  */
 export default function CustomCursor() {
+  // Home page only: the cursor effect is unmounted on every other route.
+  const pathname = usePathname();
+  return pathname === "/" ? <CursorEffect /> : null;
+}
+
+function CursorEffect() {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
 

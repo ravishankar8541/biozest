@@ -1,5 +1,7 @@
 "use client";
 
+import ProductMenu from "./ProductMenu";
+import { categories, categoryHref } from "../products/data";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,69 +14,52 @@ const menu: MenuItem[] = [
   { label: "Patient Assistance Programs", href: "/patient-assistance-programs" },
   {
     label: "Our Products",
-    href: "/services",
-    children: [
-      {
-        label: "Oncology",
-        href: "/oncology",
-        children: [
-          {
-            label: "Tablets / Capsules",
-            href: "/oncology#tablets-capsules",
-            children: [{ label: "Download Catalog", href: "/oncology" }],
-          },
-          {
-            label: "Injection",
-            href: "/oncology#injections",
-            children: [{ label: "Download Catalog", href: "/oncology" }],
-          },
-        ],
-      },
-      {
-        label: "General Medicine",
-        href: "/services",
-        children: [
-          { label: "Syrups", href: "/services" },
-          { label: "Tablets", href: "/services" },
-          { label: "Injection", href: "/services" },
-        ],
-      },
-      {
-        label: "Infusions",
-        href: "/services",
-        children: [{ label: "Download Catalogue", href: "/services" }],
-      },
-    ],
+    href: "/products",
+    children: categories.map(c => ({ label: c.label, href: categoryHref(c.slug) })),
   },
-  { label: "Gallery", href: "/gallery" },
+  { label: "Services", href: "/services" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Contact Us", href: "/#contact" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
-function Items({ items, depth = 0 }: { items: MenuItem[]; depth?: number }) {
+function Items({ items }: { items: MenuItem[] }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
-    <ul className={depth === 0 ? "nav-list" : "nav-sub"}>
+    <ul className="nav-list">
       {items.map((item) => (
         <li
           key={item.label}
+          onMouseEnter={() => {
+            if (item.children && window.matchMedia("(min-width: 1360px) and (hover: hover)").matches) setExpanded(item.label);
+          }}
+          onMouseLeave={event => {
+            if (event.currentTarget.contains(document.activeElement)) return;
+            if (window.matchMedia("(min-width: 1360px) and (hover: hover)").matches) setExpanded(null);
+          }}
+          onBlur={event => {
+            if (window.innerWidth >= 1360 && !event.currentTarget.contains(event.relatedTarget)) setExpanded(null);
+          }}
+          onKeyDown={event => {
+            if (item.children && event.key === "Escape" && expanded === item.label) {
+              event.stopPropagation();
+              setExpanded(null);
+              event.currentTarget.querySelector("button")?.focus();
+            }
+          }}
           className={`nav-item${item.children ? " has-sub" : ""}`}
         >
-          <Link href={item.href} className="nav-link">
-            {item.label}
-          </Link>
-          {item.children && (
-            <>
-              <button
-                type="button"
-                className="nav-expand"
-                aria-label={item.label + " submenu"}
-                aria-expanded={expanded === item.label}
-                onClick={() => setExpanded(expanded === item.label ? null : item.label)}
-              />
-              <Items items={item.children} depth={depth + 1} />
-            </>
+          {item.children ? (
+            <button type="button" className="nav-link" aria-controls="product-menu" aria-expanded={expanded === item.label}
+              onClick={event => {
+                if (event.detail && window.matchMedia("(min-width: 1360px) and (hover: hover)").matches) setExpanded(item.label);
+                else setExpanded(expanded === item.label ? null : item.label);
+              }}>
+              {item.label}
+            </button>
+          ) : (
+            <Link href={item.href} className="nav-link">{item.label}</Link>
           )}
+          {item.children && <ProductMenu visible={expanded === item.label} />}
         </li>
       ))}
     </ul>

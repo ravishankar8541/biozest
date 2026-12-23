@@ -9,15 +9,14 @@ const benefits = [
 
 export default function FamilyWellness() {
   return (
-    <section aria-labelledby="wellness-title" className="relative isolate overflow-hidden bg-[#fff1f2]">
-      <div className="relative h-52 sm:h-72 lg:absolute lg:inset-y-0 lg:left-0 lg:-z-10 lg:h-full lg:w-[45%]">
-        <Image src="/family-wellness.webp" alt="A smiling family outdoors with their daughter on her father's shoulders" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover object-left-top" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#fff1f2] via-transparent lg:bg-gradient-to-l lg:via-[#fff1f2]/40" />
-      </div>
-      <div className="mx-auto grid max-w-[1480px] items-center gap-8 px-5 pb-12 sm:grid-cols-[1.2fr_1fr] sm:px-10 lg:grid-cols-[1fr_1fr] lg:gap-12 lg:py-16 lg:pl-[47%] xl:pl-[48%]">
+    <section aria-labelledby="wellness-title" className="bg-white">
+      <div className="mx-auto grid max-w-[1480px] items-center gap-8 px-5 py-12 sm:px-10 md:grid-cols-2 lg:py-16 xl:grid-cols-[36%_1fr_25%] xl:gap-12">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-[#fff1f2] md:aspect-[5/4] xl:aspect-[3/2]">
+          <Image src="/family-wellness.webp" alt="A smiling family outdoors with their daughter on her father's shoulders" fill sizes="(min-width: 1280px) 510px, (min-width: 768px) 50vw, 100vw" className="object-cover object-left" />
+        </div>
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#962f43]">Health &amp; Wellness</p>
-          <h2 id="wellness-title" className="text-3xl font-semibold leading-[1.12] tracking-tight text-[#400c15] xl:text-[2.5rem]">
+          <h2 id="wellness-title" className="text-balance text-3xl font-semibold leading-[1.12] tracking-tight text-[#400c15] xl:text-[2.5rem]">
             Healthy choices for a brighter tomorrow
           </h2>
           <p className="mt-4 max-w-md leading-7 text-[#634e52]">
@@ -27,7 +26,7 @@ export default function FamilyWellness() {
             Learn More <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <ul className="grid gap-6 border-[#751b2626] sm:border-l sm:pl-8 xl:pl-14">
+        <ul className="grid gap-5 border-[#751b2626] max-xl:border-t max-xl:pt-7 md:col-span-2 md:grid-cols-3 xl:col-span-1 xl:grid-cols-1 xl:gap-7 xl:border-l xl:pl-9">
           {benefits.map(([name, path]) => (
             <li key={name} className="flex items-center gap-4 text-base font-semibold text-[#460f16] xl:text-lg">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f6dfe3] text-[#751b26]">

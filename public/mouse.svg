@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width="480" height="640">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfd6e0"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6fa"/>
+      <stop offset="1" stop-color="#dfe4ec"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="120" cy="296" rx="82" ry="14" fill="url(#shadow)"/>
+  <path d="M120 16C62 16 28 62 28 130v70c0 52 38 92 92 92s92-40 92-92v-70C212 62 178 16 120 16z" fill="url(#body)" stroke="#9aa5b5" stroke-width="3"/>
+  <path d="M120 16C94 16 72 24 56 40c-14 14-22 34-24 56h88z" fill="url(#btn)" stroke="#9aa5b5" stroke-width="3"/>
+  <path d="M120 16c26 0 48 8 64 24 14 14 22 34 24 56h-88z" fill="url(#btn)" stroke="#9aa5b5" stroke-width="3"/>
+  <line x1="120" y1="16" x2="120" y2="96" stroke="#9aa5b5" stroke-width="3"/>
+  <rect x="108" y="44" width="24" height="42" rx="12" fill="#2f3a4a"/>
+  <rect x="114" y="52" width="12" height="14" rx="6" fill="#6ee7b7"/>
+  <path d="M60 150c8 30 8 70 0 100" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+</svg>

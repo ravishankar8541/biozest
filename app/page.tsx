@@ -5,6 +5,7 @@ import Appointment from "./components/Appointment";
 import Hero from "./components/Hero";
 import HealthcareHighlights from "./components/HealthcareHighlights";
 import ProductRange from "./components/ProductRange";
+import FamilyWellness from "./components/FamilyWellness";
 import WhyBiozest from "./components/WhyBiozest";
 import Navbar from "./components/Navbar";
 import OurReach from "./components/OurReach";
@@ -17,6 +18,7 @@ export default function Home() {
         <Hero />
         <HealthcareHighlights />
         <ProductRange />
+        <FamilyWellness />
         <WhyBiozest />
         <OurReach />
         <FAQ />

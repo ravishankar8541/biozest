@@ -5,9 +5,9 @@ const quickLinks = [
   { label: "About Us", href: "/about" },
   { label: "Molecules", href: "/molecules" },
   { label: "Patient Assistance Programs", href: "/patient-assistance-programs" },
-  { label: "Gallery", href: "/gallery" },
+  { label: "Services", href: "/services" },
   { label: "Blogs", href: "/blogs" },
-  { label: "Contact Us", href: "/#contact" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const products = [
