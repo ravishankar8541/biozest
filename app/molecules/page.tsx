@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import { Suspense } from "react";
+import Link from "next/link";
 import Navbar from "../components/Navbar";
 import styles from "./directory.module.css";
 
@@ -19,7 +20,18 @@ const size = 12;
 const base = "/molecules";
 type Params = Record<string, string | string[] | undefined>;
 
-export default async function Molecules({ searchParams }: { searchParams: Promise<Params> }) {
+export default function Molecules({ searchParams }: { searchParams: Promise<Params> }) {
+  return (
+    <>
+      <Navbar />
+      <Suspense fallback={<main className="min-h-screen bg-[#fffbfb] pt-[var(--nav-height)]" />}>
+        <MoleculesContent searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function MoleculesContent({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const alpha = typeof params.alpha === "string" && /^[a-z]$/i.test(params.alpha)
@@ -42,7 +54,6 @@ export default async function Molecules({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Navbar />
       <main className="bg-[#fffbfb] pb-20 pt-[var(--nav-height)] text-wine">
         <section className="relative flex min-h-[260px] items-center bg-cover bg-center sm:min-h-[340px] lg:min-h-[420px]"
           style={{ backgroundImage: "url(/about-banner.webp)" }}>
