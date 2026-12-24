@@ -28,13 +28,13 @@ export default function FAQ() {
           sizes="(max-width: 540px) 80vw, 430px"
           className="absolute right-[7%] bottom-0 h-[94%] w-auto [mask-image:linear-gradient(black_92%,transparent)]" />
         <div aria-hidden="true" className="absolute top-[6%] right-[4%] rounded-[2rem] rounded-bl-sm bg-linear-to-br from-berry to-brand px-6 py-3 text-xl font-semibold text-white shadow-lg sm:text-3xl">FAQ</div>
-        <a href="tel:+919643501258" className="group absolute bottom-[5%] left-0 rounded-2xl border border-brand/10 bg-white p-4 shadow-[0_14px_44px_#4509181f] sm:p-7">
+        <a href="tel:+919999501258" className="group absolute bottom-[5%] left-0 rounded-2xl border border-brand/10 bg-white p-4 shadow-[0_14px_44px_#4509181f] sm:p-7">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-3 size-8 text-brand">
             <path d="M21 11a9 9 0 0 1-13 8l-5 2 1.5-5A9 9 0 1 1 21 11Z" />
             <path d="M9.5 8.5a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 15.5v.1" />
           </svg>
           <span className="block text-sm font-medium">Still have questions?</span>
-          <strong className="mt-1 block text-lg text-brand underline-offset-4 group-hover:underline sm:text-2xl">96435 01258</strong>
+          <strong className="mt-1 block text-lg text-brand underline-offset-4 group-hover:underline sm:text-2xl">99995 01258</strong>
         </a>
       </div>
       <div>

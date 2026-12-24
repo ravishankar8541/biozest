@@ -44,7 +44,7 @@ export default function Glutaman() {
             <h4 className="font-semibold text-brand">Product information</h4>
             <p className="mt-2">The packaging shows Glutaman, but the supplier lists the brand as Glutax and refers to Glutameg in the description. Please confirm the brand, pack size and expiry date with our team before ordering. The supplier’s claims about benefits have not been independently verified.</p>
           </div>
-          <a href={"https://wa.me/919643501258?text=" + message} target="_blank" rel="noopener noreferrer"
+          <a href={"https://wa.me/919999501258?text=" + message} target="_blank" rel="noopener noreferrer"
             aria-label="Send inquiry for Glutaman on WhatsApp"
             className="mx-auto mt-5 block w-fit rounded-xl bg-brand px-10 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-wine">
             Send Inquiry

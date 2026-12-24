@@ -43,7 +43,7 @@ export default function Appointment() {
       setOk(true);
       setMessage("Request received. Our team will contact you shortly.");
     } catch {
-      setMessage("We couldn't save your request. Please try again or call 96435 01258.");
+      setMessage("We couldn't save your request. Please try again or call 99995 01258.");
     } finally {
       setPending(false);
     }
@@ -70,7 +70,7 @@ export default function Appointment() {
               </div>
               <div>
                 <small>Call anytime</small>
-                <a href="tel:+919643501258">+91 96435 01258</a>
+                <a href="tel:+919999501258">+91 99995 01258</a>
                 <p>Available 24 hours · Export enquiries welcome</p>
               </div>
             </div>

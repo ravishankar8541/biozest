@@ -977,33 +977,11 @@ button.nav-link { cursor: pointer; text-align: left; }
 }
 
 
-.nav-brand img, .footer-brand img {
-  filter: contrast(1.5) brightness(1.12);
-}
 
 .main-header[data-scrolled="false"] {
-  background: transparent;
-  border-bottom-color: transparent;
-}
-
-.main-header[data-scrolled="false"]:has(+ main > .hero:first-child) {
-  .nav-brand img {
-    border-radius: 8px;
-  }
-  .nav-toggle span { background: white; }
-  @media (min-width: 1360px) {
-    .nav-list > .nav-item > .nav-link {
-      color: white;
-      text-shadow: 0 1px 4px #35080b99;
-    }
-    .nav-list > .nav-item > .nav-link::before { background: white; }
-    .nav-search {
-      background: rgb(53 8 11 / 28%);
-      border-color: rgb(255 255 255 / 65%);
-      color: white;
-    }
-    .nav-search input::placeholder { color: rgb(255 255 255 / 92%); }
-  }
+  background: rgb(255 255 255 / 95%);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 1px 24px rgb(53 8 11 / 8%);
 }
 
 .hero-video-overlay::before {
@@ -1030,7 +1008,7 @@ button.nav-link { cursor: pointer; text-align: left; }
 .preloader-logo {
   position: relative;
   width: min(420px, 78vw);
-  aspect-ratio: 900 / 231;
+  aspect-ratio: 1122 / 366;
   animation: preloader-logo 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
 }
 .preloader-logo img {
@@ -1045,7 +1023,7 @@ button.nav-link { cursor: pointer; text-align: left; }
   inset: 0;
   background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%)
     no-repeat 150% 0 / 250% 100%;
-  mask: url("/images/biozest-logo-clean.png") center / 100% 100% no-repeat;
+  mask: url("/images/biozest-logo-new.png") center / 100% 100% no-repeat;
   animation: preloader-shine 0.9s ease-in-out 1.15s forwards;
 }
 .preloader-bar {
@@ -1220,28 +1198,6 @@ html { overflow-x: clip; }
   box-shadow: 0 0 0 4px rgb(117 27 38 / 16%), 0 10px 26px rgb(53 8 11 / 14%);
 }
 
-@media (min-width: 1360px) {
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search {
-    background: rgb(255 255 255 / 12%);
-    border-color: rgb(255 255 255 / 40%);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 25%);
-  }
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search-icon { color: #fff; opacity: 0.85; }
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search input { color: #fff; }
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search input::placeholder { color: rgb(255 255 255 / 80%); }
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search button {
-    background: #fff;
-    color: var(--maroon);
-  }
-  .main-header[data-scrolled="false"]:has(+ main > .hero:first-child) .nav-search:focus-within {
-    background: rgb(255 255 255 / 20%);
-    border-color: rgb(255 255 255 / 80%);
-    box-shadow: 0 0 0 4px rgb(255 255 255 / 18%), 0 10px 28px rgb(0 0 0 / 28%);
-  }
-}
-
 /* ===== Our Reach animations ===== */
 .reach-section .reach-rise { opacity: 0; transform: translateY(24px); }
 .reach-section[data-seen="true"] .reach-rise {
@@ -1322,3 +1278,23 @@ html { overflow-x: clip; }
   .reach-section .reach-vline, .reach-section .reach-hline { transform: none; animation: none !important; }
   .reach-pulse, .reach-flow, .reach-float { animation: none !important; }
 }
+
+/* Hero welcome-voice mute toggle */
+.hero-sound-toggle {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: rgb(53 8 11 / 45%);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.hero-sound-toggle:hover { transform: scale(1.08); background: rgb(53 8 11 / 70%); }

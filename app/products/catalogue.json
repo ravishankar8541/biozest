@@ -378,5 +378,817 @@
       ]
     ],
     "description": "This Intas pack contains one 3 ml cartridge. The photo shows a past batch. Ask for current batch details and expiry before ordering."
+  },
+  "anti-cancer": {
+    "name": "Piclib 100 mg Capsules",
+    "src": "/catalogue/piclib-100mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer.html",
+    "specs": [
+      [
+        "Brand",
+        "Piclib"
+      ],
+      [
+        "Strength",
+        "100 mg"
+      ],
+      [
+        "Form",
+        "Capsule"
+      ],
+      [
+        "Packaging",
+        "21 capsules per pack (bottle)"
+      ],
+      [
+        "Composition",
+        "Palbociclib"
+      ],
+      [
+        "Usage",
+        "Breast cancer"
+      ],
+      [
+        "Minimum order",
+        "5 bottles"
+      ],
+      [
+        "Indicative price",
+        "₹2,400 / bottle"
+      ]
+    ],
+    "description": "Piclib 100 mg capsules contain palbociclib, a targeted CDK4/6 inhibitor prescribed for the treatment of hormone receptor-positive, HER2-negative breast cancer. Each pack holds 21 capsules. Available on prescription only; contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-drugs": {
+    "name": "Gros 100 mg Injection",
+    "src": "/catalogue/gros-100mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-drugs.html",
+    "specs": [
+      [
+        "Brand",
+        "Gros"
+      ],
+      [
+        "Strength",
+        "100 mg / 16.7 ml"
+      ],
+      [
+        "Form",
+        "Injection (single dose vial, for I.V. use only)"
+      ],
+      [
+        "Formulation",
+        "Nanoparticle albumin-bound"
+      ],
+      [
+        "Standard",
+        "IP"
+      ],
+      [
+        "Composition",
+        "Paclitaxel"
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Storage",
+        "20-25 °C"
+      ],
+      [
+        "Usage",
+        "Various cancers"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "10 vials"
+      ],
+      [
+        "Indicative price",
+        "₹900 / vial"
+      ]
+    ],
+    "description": "Gros 100 mg is a paclitaxel injection (IP) in a single dose vial of 100 mg / 16.7 ml, for intravenous use only. Paclitaxel is a chemotherapy medicine used in the treatment of various cancers. Supplied on prescription only; contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-injection": {
+    "name": "Olimab 60 mg Injection",
+    "src": "/catalogue/olimab-60mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Olimab"
+      ],
+      [
+        "Strength",
+        "60 mg / mL"
+      ],
+      [
+        "Form",
+        "Solution for injection (prefilled syringe)"
+      ],
+      [
+        "Packaging",
+        "60 mg in 1.0 mL single use prefilled syringe"
+      ],
+      [
+        "Composition",
+        "Denosumab"
+      ],
+      [
+        "Route",
+        "Subcutaneous use only"
+      ],
+      [
+        "Manufacturer",
+        "Intas Pharmaceuticals Ltd."
+      ],
+      [
+        "Indication",
+        "Osteoporosis"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "5 pieces"
+      ],
+      [
+        "Indicative price",
+        "₹8,500 / piece"
+      ]
+    ],
+    "description": "Olimab 60 mg is a denosumab solution for injection in a sterile, preservative-free single use prefilled syringe, for subcutaneous use only. It is used in the treatment of osteoporosis in postmenopausal women and in men at increased risk of fractures, strengthening bones and reducing fracture risk. It is given by a healthcare professional and is a Schedule H drug, sold on prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-medicines": {
+    "name": "Nuparp 300 mg Tablets",
+    "src": "/catalogue/nuparp-300mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-medicines.html",
+    "specs": [
+      [
+        "Brand",
+        "Nuparp 300"
+      ],
+      [
+        "Strength",
+        "300 mg"
+      ],
+      [
+        "Form",
+        "Tablet (for oral use)"
+      ],
+      [
+        "Packaging",
+        "Bottle, 60 tablets"
+      ],
+      [
+        "Composition",
+        "Rucaparib 300 mg"
+      ],
+      [
+        "Indication",
+        "Prostate and ovarian cancer"
+      ],
+      [
+        "Prescription",
+        "Rx only"
+      ],
+      [
+        "Manufacturer",
+        "Zydus"
+      ],
+      [
+        "Country of origin",
+        "India"
+      ],
+      [
+        "Minimum order",
+        "2 bottles"
+      ],
+      [
+        "Indicative price",
+        "₹21,700 / bottle"
+      ]
+    ],
+    "description": "Nuparp 300 contains rucaparib, a PARP inhibitor used in the treatment of prostate and ovarian cancers. It works by blocking the repair of damaged cancer cells, which stops their growth and kills them. The tablets are taken by mouth, with or without food, at the same time every day, exactly as advised by your doctor. Common side effects include raised liver enzymes, reduced appetite, anaemia, weakness and gastrointestinal upset; regular blood tests are needed during treatment. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-products": {
+    "name": "Exemptia 40 mg Adalimumab Injection",
+    "src": "/catalogue/exemptia-40mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-products.html",
+    "specs": [
+      [
+        "Brand",
+        "Exemptia"
+      ],
+      [
+        "Strength",
+        "40 mg / 0.8 mL"
+      ],
+      [
+        "Form",
+        "Injection (single dose pre-filled syringe)"
+      ],
+      [
+        "Packaging",
+        "1 pre-filled syringe per pack"
+      ],
+      [
+        "Composition",
+        "Adalimumab"
+      ],
+      [
+        "Route",
+        "Subcutaneous use only"
+      ],
+      [
+        "Manufacturer",
+        "Zydus"
+      ],
+      [
+        "Usage",
+        "Rheumatoid arthritis"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Minimum order",
+        "1 vial"
+      ],
+      [
+        "Indicative price",
+        "₹5,400 / vial"
+      ]
+    ],
+    "description": "Exemptia 40 mg contains adalimumab, an antirheumatic agent from the class of TNF (tumor necrosis factor) inhibitors. It is used alone or with other medicines to relieve the symptoms of autoimmune disorders such as rheumatoid arthritis, polyarticular juvenile idiopathic arthritis, psoriatic arthritis, ankylosing spondylitis, Crohn's disease, ulcerative colitis, plaque psoriasis, hidradenitis suppurativa and uveitis. Supplied as a single dose pre-filled syringe of 40 mg / 0.8 mL for subcutaneous use only, on prescription. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-tablet-and-injection": {
+    "name": "Ibyra 150 mg Tablets",
+    "src": "/catalogue/ibyra-150mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-tablet-and-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Ibyra 150"
+      ],
+      [
+        "Strength",
+        "150 mg"
+      ],
+      [
+        "Form",
+        "Tablet"
+      ],
+      [
+        "Packaging",
+        "Bottle, 60 tablets per pack"
+      ],
+      [
+        "Composition",
+        "Olaparib 150 mg"
+      ],
+      [
+        "Usage",
+        "Breast cancer, ovarian cancer"
+      ],
+      [
+        "Manufacturer",
+        "Zydus Lifesciences"
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Storage",
+        "Store below 25 °C"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "5 boxes"
+      ],
+      [
+        "Indicative price",
+        "₹9,000 / box"
+      ]
+    ],
+    "description": "Ibyra 150 mg is a prescription medicine containing olaparib, used in the treatment of ovarian and breast cancer. It works by blocking an enzyme called PARP, which helps fix damaged DNA. By stopping PARP, the medicine prevents cancer cells from repairing themselves, leading them to die off and slowing tumor growth. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-cancer-tablets": {
+    "name": "Acalnib 100 mg Capsules",
+    "src": "/catalogue/acalnib-100mg-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-tablets.html",
+    "specs": [
+      [
+        "Brand",
+        "Acalnib"
+      ],
+      [
+        "Strength",
+        "100 mg"
+      ],
+      [
+        "Form",
+        "Capsule"
+      ],
+      [
+        "Packaging",
+        "Bottle, 30 capsules per pack"
+      ],
+      [
+        "Composition",
+        "Acalabrutinib 100 mg"
+      ],
+      [
+        "Indication",
+        "CLL (chronic lymphocytic leukemia)"
+      ],
+      [
+        "Prescription",
+        "Rx only"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "5 bottles"
+      ],
+      [
+        "Indicative price",
+        "₹9,800 / bottle"
+      ]
+    ],
+    "description": "Acalnib 100 mg capsules contain acalabrutinib, a Bruton's tyrosine kinase (BTK) inhibitor used primarily for the treatment of certain types of cancer, particularly hematologic (blood-related) cancers such as chronic lymphocytic leukemia (CLL). Each pack holds 30 capsules. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anticancer-injections": {
+    "name": "Olimab 60 mg Injection",
+    "src": "/catalogue/olimab-60mg-v2-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Olimab"
+      ],
+      [
+        "Strength",
+        "60 mg / mL"
+      ],
+      [
+        "Form",
+        "Solution for injection (prefilled syringe)"
+      ],
+      [
+        "Packaging",
+        "60 mg in 1.0 mL single use prefilled syringe"
+      ],
+      [
+        "Composition",
+        "Denosumab"
+      ],
+      [
+        "Route",
+        "Subcutaneous use only"
+      ],
+      [
+        "Manufacturer",
+        "Intas Pharmaceuticals Ltd."
+      ],
+      [
+        "Indication",
+        "Osteoporosis"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "5 pieces"
+      ],
+      [
+        "Indicative price",
+        "₹8,500 / piece"
+      ]
+    ],
+    "description": "Olimab 60 mg is a denosumab solution for injection in a sterile, preservative-free single use prefilled syringe, for subcutaneous use only. It is used in the treatment of osteoporosis in postmenopausal women and in men at increased risk of fractures, strengthening bones and reducing fracture risk. It is given by a healthcare professional and is a Schedule H drug, sold on prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "azacitidine-injection": {
+    "name": "Tigi Tigecycline for Injection I.P. 50 mg",
+    "src": "/catalogue/tigi-50mg-hd.webp",
+    "source": "https://www.biozest.in/azacitidine-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Tigi"
+      ],
+      [
+        "Strength",
+        "50 mg"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for injection"
+      ],
+      [
+        "Packaging",
+        "1 vial"
+      ],
+      [
+        "Composition",
+        "Tigecycline I.P. 50 mg"
+      ],
+      [
+        "Route",
+        "Intravenous (IV) only"
+      ],
+      [
+        "Marketed by",
+        "Natco Pharma Limited"
+      ],
+      [
+        "Manufactured by",
+        "Gufic Biosciences Limited"
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Storage",
+        "Below 30 °C, protect from light and moisture"
+      ],
+      [
+        "Prescription",
+        "Schedule H, prescription only"
+      ],
+      [
+        "Country of origin",
+        "India"
+      ],
+      [
+        "Indicative price",
+        "₹1,200 / piece"
+      ]
+    ],
+    "description": "Tigi (tigecycline for injection I.P. 50 mg) is a glycylcycline antibiotic used to treat complicated skin and intra-abdominal infections. This lyophilized powder for intravenous administration is marketed by Natco Pharma. It is a Schedule H drug, supplied on prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "denosumab": {
+    "name": "Denoclast Denosumab 60 mg/mL Pre-filled Syringe",
+    "src": "/catalogue/denoclast-60mg-hd.webp",
+    "source": "https://www.biozest.in/denosumab.html",
+    "specs": [
+      [
+        "Brand",
+        "Denoclast"
+      ],
+      [
+        "Strength",
+        "60 mg / mL"
+      ],
+      [
+        "Volume",
+        "1 mL"
+      ],
+      [
+        "Form",
+        "Injection (pre-filled syringe)"
+      ],
+      [
+        "Composition",
+        "Denosumab (r-DNA origin)"
+      ],
+      [
+        "Route",
+        "Subcutaneous use only"
+      ],
+      [
+        "Manufacturer",
+        "Zydus Lifesciences Limited"
+      ],
+      [
+        "Storage",
+        "2 °C to 8 °C, protect from light, do not freeze"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Indication",
+        "Osteoporosis, bone metastases, multiple myeloma, giant cell tumor of bone"
+      ],
+      [
+        "Indicative price",
+        "₹6,800 / piece"
+      ]
+    ],
+    "description": "Denoclast 60 mg/mL is a denosumab (r-DNA origin) injection in a single dose pre-filled syringe. This monoclonal antibody is used to treat osteoporosis and bone-related complications in patients with cancer, including bone metastases, multiple myeloma, hypercalcemia and giant cell tumor of bone. For subcutaneous use only, as directed by the physician. Store between 2 °C and 8 °C. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "gemcitabain": {
+    "name": "Gemchem 1000 mg Injection",
+    "src": "/catalogue/gemchem-1000mg-hd.webp",
+    "source": "https://www.biozest.in/gemcitabain.html",
+    "specs": [
+      [
+        "Brand",
+        "Gemchem 1000"
+      ],
+      [
+        "Strength",
+        "1000 mg (1 gm)"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for injection"
+      ],
+      [
+        "Packaging",
+        "1 single use vial"
+      ],
+      [
+        "Composition",
+        "Gemcitabine"
+      ],
+      [
+        "Route",
+        "Intravenous (IV) infusion after dilution"
+      ],
+      [
+        "Manufacturer",
+        "Neon Laboratories Ltd"
+      ],
+      [
+        "Shelf life",
+        "2 years"
+      ],
+      [
+        "Storage",
+        "2–8 °C"
+      ],
+      [
+        "Usage",
+        "Hospital use, cancer treatment"
+      ],
+      [
+        "Minimum order",
+        "50 vials"
+      ],
+      [
+        "Indicative price",
+        "₹800 / vial"
+      ]
+    ],
+    "description": "Gemchem 1000 mg is a gemcitabine injection, a lyophilized powder in a single use vial for I.V. infusion after dilution. It is used in the treatment of non-small cell lung cancer, breast cancer, pancreatic cancer, urinary bladder cancer and ovarian cancer. It is given by a qualified medical professional, who decides the dose. Common side effects include nausea, vomiting, loss of appetite, hair loss and low blood platelets, and regular blood tests are required during treatment. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "trastuzumab-injection": {
+    "name": "Mostim Injection Plerixafor 20 mg/mL",
+    "src": "/catalogue/mostim-20mg-hd.webp",
+    "source": "https://www.biozest.in/trastuzumab-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Mostim"
+      ],
+      [
+        "Strength",
+        "24 mg / 1.2 mL (20 mg/mL)"
+      ],
+      [
+        "Form",
+        "Solution for injection"
+      ],
+      [
+        "Packaging",
+        "1 x 1 single use vial"
+      ],
+      [
+        "Composition",
+        "Plerixafor"
+      ],
+      [
+        "Use",
+        "Stem cell mobilization"
+      ],
+      [
+        "Route",
+        "Subcutaneous injection"
+      ],
+      [
+        "Manufacturer",
+        "Zydus"
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Storage",
+        "2–8 °C"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "5 vials"
+      ],
+      [
+        "Indicative price",
+        "₹18,000 / vial"
+      ]
+    ],
+    "description": "Mostim 24 mg/1.2 mL contains plerixafor, a stem cell mobilizer used to collect blood stem cells for storage and transplantation. It is used in patients with lymphoma (WBC cancer) and multiple myeloma (plasma cell cancer in bone marrow), and is not advised for stem cell mobilization in patients with leukemia. Supplied as a single use vial for subcutaneous injection only. Tell your doctor before treatment if you have heart disease, high WBC counts, low platelet counts or a history of fainting. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-hiv-medicines": {
+    "name": "Olaparib 150 mg Lyntero Tablets",
+    "src": "/catalogue/lyntero-150mg-hd.webp",
+    "source": "https://www.biozest.in/anti-hiv-medicines.html",
+    "specs": [
+      [
+        "Brand",
+        "Lyntero"
+      ],
+      [
+        "Strength",
+        "150 mg"
+      ],
+      [
+        "Form",
+        "Tablet"
+      ],
+      [
+        "Packaging",
+        "Bottle, 60 tablets per pack"
+      ],
+      [
+        "Composition",
+        "Olaparib 150 mg"
+      ],
+      [
+        "Usage",
+        "Ovarian, breast, pancreatic and prostate cancer"
+      ],
+      [
+        "Prescription",
+        "Rx only"
+      ],
+      [
+        "Minimum order",
+        "5 bottles"
+      ],
+      [
+        "Indicative price",
+        "₹6,800 / bottle"
+      ]
+    ],
+    "description": "Lyntero 150 mg tablets contain the active ingredient olaparib, a PARP inhibitor used in oncology to treat certain types of ovarian, breast, pancreatic and prostate cancers. Each pack holds 60 tablets. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "anti-infective-injection": {
+    "name": "Empimer 1 gm (Meropenem Injection IP 1000 mg)",
+    "src": "/catalogue/empimer-1gm-hd.webp",
+    "source": "https://www.biozest.in/anti-infective-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Empimer"
+      ],
+      [
+        "Strength",
+        "1000 mg (1 gm)"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for injection"
+      ],
+      [
+        "Packaging",
+        "1 vial"
+      ],
+      [
+        "Composition",
+        "Meropenem"
+      ],
+      [
+        "Route",
+        "Intravenous (IV) use only"
+      ],
+      [
+        "Manufacturer",
+        "Samarth Lifesciences Pvt Ltd"
+      ],
+      [
+        "Standard",
+        "IP"
+      ],
+      [
+        "Shelf life",
+        "2 years"
+      ],
+      [
+        "Usage",
+        "Bacterial infection"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "50 vials"
+      ],
+      [
+        "Indicative price",
+        "₹290 / vial"
+      ]
+    ],
+    "description": "Empimer 1 gm contains meropenem, a carbapenem antibiotic. It is used to treat a variety of bacterial infections, especially those caused by resistant or severe bacterial strains. Supplied as a lyophilized powder in a single vial, for IV use only. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "antibiotic": {
+    "name": "Tigipure 50 mg Injection",
+    "src": "/catalogue/tigipure-50mg-hd.webp",
+    "source": "https://www.biozest.in/antibiotic.html",
+    "specs": [
+      [
+        "Brand",
+        "Tigipure 50"
+      ],
+      [
+        "Strength",
+        "50 mg"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for solution for I.V. infusion"
+      ],
+      [
+        "Packaging",
+        "1 combipack (1 vial)"
+      ],
+      [
+        "Composition",
+        "Tigecycline I.P."
+      ],
+      [
+        "Route",
+        "Intravenous (IV) only"
+      ],
+      [
+        "Indication",
+        "Complicated skin, intra-abdominal and community-acquired pneumonia infections"
+      ],
+      [
+        "Manufacturer",
+        "BDR Pharmaceuticals Int'l Pvt. Ltd."
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Usage",
+        "Hospital use"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "India"
+      ],
+      [
+        "Minimum order",
+        "50 pieces"
+      ],
+      [
+        "Indicative price",
+        "₹900 / piece"
+      ]
+    ],
+    "description": "Tigipure 50 mg is an antibiotic containing tigecycline that fights bacteria. It is used to treat severe infections of the body such as skin, intra-abdominal infections and community-acquired bacterial pneumonia. It works by killing the bacteria that cause these problems, but it will not treat a viral infection. Supplied as a lyophilized powder for I.V. infusion in a single use combipack with sodium chloride injection. It is given by a doctor or nurse into a vein and should not be self-administered; complete the course as prescribed even when you feel better so that all bacteria are killed and do not become resistant. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
   }
 }

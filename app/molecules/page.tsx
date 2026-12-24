@@ -111,7 +111,7 @@ export default async function Molecules({ searchParams }: { searchParams: Promis
               <p className="mt-1 text-sm text-white/85">Contact our team to confirm availability and pricing.</p>
             </div>
             <Link href="/contact">Contact us</Link>
-            <a href="https://wa.me/919643501258?text=Please%20send%20me%20a%20quote%20for%20" target="_blank" rel="noopener noreferrer">Request quote ↗</a>
+            <a href="https://wa.me/919999501258?text=Please%20send%20me%20a%20quote%20for%20" target="_blank" rel="noopener noreferrer">Request quote ↗</a>
           </aside>
         </section>
       </main>

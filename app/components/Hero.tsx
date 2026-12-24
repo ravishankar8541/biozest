@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeroWelcome from "./HeroWelcome";
 
 const ranges = [
   "Anticancer Injections",
@@ -15,6 +16,7 @@ export default function Hero() {
           <source src="/images/hero-video.mp4" type="video/mp4" />
         </video>
         <div className="hero-video-overlay" />
+        <HeroWelcome />
       </div>
 
       <div className="hero-inner">

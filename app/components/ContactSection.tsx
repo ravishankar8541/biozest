@@ -15,11 +15,11 @@ const Svg = ({ children }: { children: React.ReactNode }) => (
 );
 
 const cards = [
-  { title: "Call us", text: "+91 96435 01258", sub: "+91 95999 91180", cta: "Call our team", href: "tel:+919643501258",
+  { title: "Call us", text: "+91 99995 01258", sub: "+91 84485 55626", cta: "Call our team", href: "tel:+919999501258",
     icon: <Svg><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></Svg> },
   { title: "Email us", text: "biozesthelthcare@gmail.com", cta: "Write to us", href: "mailto:biozesthelthcare@gmail.com",
     icon: <Svg><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Svg> },
-  { title: "WhatsApp", text: "+91 96435 01258", cta: "Start a chat", href: "https://wa.me/919643501258", external: true,
+  { title: "WhatsApp", text: "+91 99995 01258", cta: "Start a chat", href: "https://wa.me/919999501258", external: true,
     icon: <Svg><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z" /><path d="M9 9.5c.3 2 2.200 4 4.500 4.500l1.200-1.200-1.800-.9-.8.6a4 4 0 0 1-1.700-1.700l.6-.8-.9-1.800L9 9.500Z" /></Svg> },
   { title: "Visit our office", text: "Sector 5, Rohini, New Delhi", cta: "Get directions", href: directionsUrl, external: true,
     icon: <Svg><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12Z" /><circle cx="12" cy="9" r="2.500" /></Svg> },
@@ -66,7 +66,7 @@ export default function ContactSection() {
       form.reset(); setOk(true);
       setMessage("Request received. Our team will contact you shortly.");
     } catch {
-      setMessage("We couldn't save your request. Please try again or call 96435 01258.");
+      setMessage("We couldn't save your request. Please try again or call 99995 01258.");
     } finally { setPending(false); }
   }
 
@@ -158,7 +158,7 @@ export default function ContactSection() {
                 </li>
                 <li>
                   <span className={styles.ri}><svg aria-hidden="true" viewBox="0 0 24 24" {...P}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span>
-                  <span><a href="tel:+919643501258">+91 96435 01258</a> · <a href="tel:+919599991180">+91 95999 91180</a></span>
+                  <span><a href="tel:+919999501258">+91 99995 01258</a> · <a href="tel:+918448555626">+91 84485 55626</a></span>
                 </li>
                 <li>
                   <span className={styles.ri}><svg aria-hidden="true" viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>

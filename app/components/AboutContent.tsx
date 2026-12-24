@@ -86,7 +86,7 @@ export default function AboutContent() {
             </ul>
             <div className={styles.btns}>
               <Link href="/contact" className={styles.btn}>Get in Touch <span aria-hidden="true">→</span></Link>
-              <a href="tel:+919643501258" className={`${styles.btn} ${styles.ghost}`}>Call +91 96435 01258</a>
+              <a href="tel:+919999501258" className={`${styles.btn} ${styles.ghost}`}>Call +91 99995 01258</a>
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function AboutContent() {
             </div>
             <div className={styles.btns}>
               <Link href="/contact" className={`${styles.btn} ${styles.white}`}>Contact Us <span aria-hidden="true">→</span></Link>
-              <a href="tel:+919643501258" className={`${styles.btn} ${styles.outline}`}>Call Now</a>
+              <a href="tel:+919999501258" className={`${styles.btn} ${styles.outline}`}>Call Now</a>
             </div>
           </div>
         </div>

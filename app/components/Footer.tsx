@@ -74,7 +74,7 @@ export default function Footer() {
       <div className="footer-grid">
         <div className="footer-col footer-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/biozest-logo.jpeg" alt="BioZest Healthcare Pvt. Ltd." />
+          <img src="/images/biozest-logo-new.png" alt="BioZest Healthcare Pvt. Ltd." />
           <p>
             BioZest Healthcare is committed to making quality, affordable
             medicines accessible to patients across the globe, backed by
@@ -132,9 +132,9 @@ export default function Footer() {
             <li>
               <span className="fc-icon"><Icon d={iconPhone} /></span>
               <span>
-                <a href="tel:+919643501258">+91 96435 01258</a>
+                <a href="tel:+919999501258">+91 99995 01258</a>
                 <br />
-                <a href="tel:+919599991180">+91 95999 91180</a>
+                <a href="tel:+918448555626">+91 84485 55626</a>
               </span>
             </li>
             <li>

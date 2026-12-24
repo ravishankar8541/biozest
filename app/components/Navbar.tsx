@@ -108,7 +108,7 @@ export default function Navbar() {
       <nav className="nav-container">
         <Link href="/" className="nav-brand" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/biozest-logo.jpeg" alt="BioZest Healthcare Pvt. Ltd." />
+          <img src="/images/biozest-logo-new.png" alt="BioZest Healthcare Pvt. Ltd." />
         </Link>
 
         <div

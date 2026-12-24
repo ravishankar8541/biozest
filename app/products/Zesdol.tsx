@@ -36,7 +36,7 @@ export default function Zesdol() {
             <h4 className="font-semibold text-brand">Composition and usage</h4>
             <p className="mt-2">Zesdol Gel contains diclofenac diethylamine, methyl salicylate, linseed oil and menthol. It is used for muscle and joint pain, including sprains and sports injuries. Follow your prescriber’s instructions.</p>
           </div>
-          <a href={"https://wa.me/919643501258?text=" + enquiry} target="_blank" rel="noopener noreferrer"
+          <a href={"https://wa.me/919999501258?text=" + enquiry} target="_blank" rel="noopener noreferrer"
             aria-label="Send inquiry for Zesdol Gel on WhatsApp"
             className="mx-auto mt-5 block w-fit rounded-xl bg-brand px-10 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-wine">
             Send Inquiry

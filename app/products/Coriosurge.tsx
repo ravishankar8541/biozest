@@ -46,7 +46,7 @@ export default function Coriosurge() {
             <h4 className="font-semibold text-brand">Product information</h4>
             <p className="mt-2">Coriosurge XP 5000 IU is a sterile, highly purified, lyophilized human chorionic gonadotrophin (HCG) injection used in fertility treatment and hormonal therapy. The combipack contains one vial of freeze-dried HCG and one ampoule of Sodium Chloride Injection (0.9% w/v) IP. Prescription medicine (Rx): use only as directed by a registered medical practitioner. Please confirm pack size, batch expiry and current price with our team before ordering.</p>
           </div>
-          <a href={"https://wa.me/919643501258?text=" + message} target="_blank" rel="noopener noreferrer"
+          <a href={"https://wa.me/919999501258?text=" + message} target="_blank" rel="noopener noreferrer"
             aria-label="Send inquiry for Coriosurge XP 5000 on WhatsApp"
             className="mx-auto mt-5 block w-fit rounded-xl bg-brand px-10 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-wine">
             Send Inquiry
