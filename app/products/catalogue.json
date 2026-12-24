@@ -1,0 +1,382 @@
+{
+  "new-items": {
+    "name": "Rocrose FCM 500 mg",
+    "src": "/catalogue/rocrose-fcm-hd.webp",
+    "source": "https://www.biozest.in/injectables.html",
+    "specs": [
+      [
+        "Brand",
+        "Rocrose FCM"
+      ],
+      [
+        "Strength",
+        "500 mg"
+      ],
+      [
+        "Form",
+        "Injection"
+      ],
+      [
+        "Packaging",
+        "10 ml vial"
+      ],
+      [
+        "Composition",
+        "Ferric carboxymaltose"
+      ],
+      [
+        "Indicative price",
+        "₹900 / vial"
+      ]
+    ],
+    "description": "The 10 ml vial contains 500 mg of iron as ferric carboxymaltose. Ask about carton quantities and batch expiry."
+  },
+  "pharma-injections": {
+    "name": "Ertapure 1 g Injection",
+    "src": "/catalogue/ertapure-hd.webp",
+    "source": "https://www.biozest.in/pharma-injections.html",
+    "specs": [
+      [
+        "Brand",
+        "Ertapure"
+      ],
+      [
+        "Strength",
+        "1 g"
+      ],
+      [
+        "Form",
+        "Lyophilized powder"
+      ],
+      [
+        "Packaging",
+        "Single vial"
+      ],
+      [
+        "Composition",
+        "Ertapenem"
+      ],
+      [
+        "Indicative price",
+        "₹1,500 / vial"
+      ]
+    ],
+    "description": "Ertapure comes as a powder in a single vial. The product photo shows the vial alongside its outer carton."
+  },
+  "pharma-tablets": {
+    "name": "HepBest 25 mg Tablets",
+    "src": "/catalogue/hepbest-hd.webp",
+    "source": "https://www.biozest.in/tablet.html",
+    "specs": [
+      [
+        "Brand",
+        "HepBest"
+      ],
+      [
+        "Strength",
+        "25 mg"
+      ],
+      [
+        "Form",
+        "Tablets"
+      ],
+      [
+        "Packaging",
+        "30 tablets"
+      ],
+      [
+        "Composition",
+        "Tenofovir alafenamide"
+      ],
+      [
+        "Indicative price",
+        "₹1,200 / bottle"
+      ]
+    ],
+    "description": "Mylan supplies HepBest in bottles of 30 tablets. The quoted unit is one bottle."
+  },
+  "pharmaceutical-capsules": {
+    "name": "Nitib 140 mg Capsules",
+    "src": "/catalogue/nitib-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-medicines.html",
+    "specs": [
+      [
+        "Brand",
+        "Nitib"
+      ],
+      [
+        "Strength",
+        "140 mg"
+      ],
+      [
+        "Form",
+        "Capsules"
+      ],
+      [
+        "Packaging",
+        "Bottle"
+      ],
+      [
+        "Composition",
+        "Ibrutinib"
+      ],
+      [
+        "Indicative price",
+        "₹5,100 / bottle"
+      ]
+    ],
+    "description": "Each Nitib capsule contains 140 mg of ibrutinib. The catalogue lists a minimum order of two bottles."
+  },
+  "pharmaceutical-infusion": {
+    "name": "Cefactiv Infusion",
+    "src": "/catalogue/cefactiv-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-infusion.html",
+    "specs": [
+      [
+        "Brand",
+        "Cefactiv"
+      ],
+      [
+        "Form",
+        "Powder for infusion"
+      ],
+      [
+        "Packaging",
+        "Single vial"
+      ],
+      [
+        "Composition",
+        "Ceftazidime and avibactam"
+      ],
+      [
+        "Indicative price",
+        "₹900 / piece"
+      ]
+    ],
+    "description": "Glenmark supplies Cefactiv in a single vial. Please confirm the exact strength and pack label with our team before ordering."
+  },
+  "pharmaceutical-injection": {
+    "name": "Coly-Monas 1 MIU Injection",
+    "src": "/catalogue/coly-monas-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Coly-Monas"
+      ],
+      [
+        "Strength",
+        "1 MIU"
+      ],
+      [
+        "Form",
+        "Powder for injection"
+      ],
+      [
+        "Packaging",
+        "Single vial"
+      ],
+      [
+        "Composition",
+        "Colistimethate sodium"
+      ],
+      [
+        "Indicative price",
+        "₹400 / vial"
+      ]
+    ],
+    "description": "Glenmark supplies Coly-Monas in single-dose vials. Each carton contains one vial."
+  },
+  "pharmaceutical-injection-and-solution": {
+    "name": "Eutrig XP 5000 IU Injection",
+    "src": "/catalogue/eutrig-xp-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-injection-and-solution.html",
+    "specs": [
+      [
+        "Brand",
+        "Eutrig XP"
+      ],
+      [
+        "Strength",
+        "5000 IU"
+      ],
+      [
+        "Form",
+        "Injection"
+      ],
+      [
+        "Packaging",
+        "Vial with solvent"
+      ],
+      [
+        "Composition",
+        "Chorionic gonadotrophin"
+      ],
+      [
+        "Indicative price",
+        "₹210 / piece"
+      ]
+    ],
+    "description": "This Samarth pack includes a vial of highly purified chorionic gonadotrophin and solvent. The listed minimum order is 100 pieces."
+  },
+  "pharmaceutical-medicine-and-injection": {
+    "name": "HUCOG 5000 HP Injection",
+    "src": "/catalogue/hucog-hp-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "HUCOG HP"
+      ],
+      [
+        "Strength",
+        "5000 IU"
+      ],
+      [
+        "Form",
+        "Injection"
+      ],
+      [
+        "Packaging",
+        "Vial"
+      ],
+      [
+        "Composition",
+        "Chorionic gonadotrophin"
+      ],
+      [
+        "Indicative price",
+        "₹290 / piece"
+      ]
+    ],
+    "description": "This Bharat Serums product contains highly purified chorionic gonadotrophin. The price shown applies to one pack."
+  },
+  "pharmaceutical-tablets": {
+    "name": "Azashine 300 mg Tablets",
+    "src": "/catalogue/azashine-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-tablets.html",
+    "specs": [
+      [
+        "Brand",
+        "Azashine"
+      ],
+      [
+        "Strength",
+        "300 mg"
+      ],
+      [
+        "Form",
+        "Tablets"
+      ],
+      [
+        "Packaging",
+        "14 tablets"
+      ],
+      [
+        "Composition",
+        "Azacitidine"
+      ],
+      [
+        "Indicative price",
+        "₹11,000 / bottle"
+      ]
+    ],
+    "description": "The photographed Azashine carton lists 14 tablets. Confirm the current bottle size and expiry date when requesting a quote."
+  },
+  "pharmaceuticals-injectables-and-anti-cancer-medicines": {
+    "name": "Kemocarb 450 mg Injection",
+    "src": "/catalogue/kemocarb-hd.webp",
+    "source": "https://www.biozest.in/anti-cancer-medicines.html",
+    "specs": [
+      [
+        "Brand",
+        "Kemocarb"
+      ],
+      [
+        "Strength",
+        "450 mg"
+      ],
+      [
+        "Form",
+        "Injection"
+      ],
+      [
+        "Packaging",
+        "45 ml vial"
+      ],
+      [
+        "Composition",
+        "Carboplatin"
+      ],
+      [
+        "Indicative price",
+        "₹2,600 / vial"
+      ]
+    ],
+    "description": "The Fresenius Kabi carton shown contains one vial of carboplatin injection. The pack label reads 450 mg in 45 ml."
+  },
+  "tablet": {
+    "name": "Duphaston 10 mg Tablets",
+    "src": "/catalogue/duphaston-hd.webp",
+    "source": "https://www.biozest.in/tablet.html",
+    "specs": [
+      [
+        "Brand",
+        "Duphaston"
+      ],
+      [
+        "Strength",
+        "10 mg"
+      ],
+      [
+        "Form",
+        "Tablets"
+      ],
+      [
+        "Packaging",
+        "Strip of 10"
+      ],
+      [
+        "Composition",
+        "Dydrogesterone"
+      ],
+      [
+        "Indicative price",
+        "₹900 / strip"
+      ]
+    ],
+    "description": "Abbott India supplies Duphaston in strips of ten tablets. The listed minimum order is ten strips."
+  },
+  "teriparatide-injection": {
+    "name": "Terifrac 750 mcg Injection",
+    "src": "/catalogue/terifrac-hd.webp",
+    "source": "https://www.biozest.in/pharmaceutical-infusion.html",
+    "specs": [
+      [
+        "Brand",
+        "Terifrac"
+      ],
+      [
+        "Strength",
+        "750 mcg / 3 ml"
+      ],
+      [
+        "Form",
+        "Injection"
+      ],
+      [
+        "Packaging",
+        "Single cartridge"
+      ],
+      [
+        "Composition",
+        "Teriparatide"
+      ],
+      [
+        "Indicative price",
+        "₹3,200 / piece"
+      ]
+    ],
+    "description": "This Intas pack contains one 3 ml cartridge. The photo shows a past batch. Ask for current batch details and expiry before ordering."
+  }
+}

@@ -47,7 +47,6 @@ export default function ZesdolGallery() {
       </div>
       <dialog ref={dialog} aria-label={views[selected]} className="fixed inset-0 m-auto aspect-square w-[min(94vw,88dvh)] rounded-2xl backdrop:bg-black/70">
         <Photo index={selected} />
-        <a href="/zesdol-pack.jpg" target="_blank" rel="noopener noreferrer" className="absolute top-3 left-3 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand shadow-sm">Original photo ?</a>
         <button type="button" aria-label="Close photo" onClick={() => dialog.current?.close()}
           className="absolute top-3 right-3 size-10 cursor-pointer rounded-full bg-white text-2xl text-wine">×</button>
       </dialog>

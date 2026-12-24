@@ -46,7 +46,6 @@ export default function GlutamanGallery() {
       <dialog ref={modal} aria-label={views[index]} className="fixed inset-0 m-auto w-[min(94vw,1000px)] rounded-2xl bg-white p-3 backdrop:bg-black/75">
         <div className="mb-2 flex items-center justify-between gap-3 text-sm">
           <span>{views[index]}</span>
-          <a href={"/glutathione/" + files[index] + ".jpg"} target="_blank" rel="noopener noreferrer" className="ml-auto shrink-0 font-semibold text-brand underline">Original photo ?</a>
           <button type="button" aria-label="Close photo" onClick={() => modal.current?.close()} className="size-10 shrink-0 cursor-pointer rounded-full bg-tint text-2xl">×</button>
         </div>
         <div className="relative h-[78dvh]"><PackPhoto file={files[index]} /></div>

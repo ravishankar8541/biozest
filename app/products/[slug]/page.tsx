@@ -1,6 +1,9 @@
+import catalogue from "../catalogue.json";
+import ProductCard from "../ProductCard";
 import Glutaman from "../Glutaman";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Zesdol from "../Zesdol";
 import Coriosurge from "../Coriosurge";
 import Eutrig from "../Eutrig";
@@ -27,15 +30,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPage({ params }: Props) {
-  const found = findCategory((await params).slug);
-  if (!found) notFound();
-  const { category } = found;
-
+export default function CategoryPage({ params }: Props) {
   return (
     <>
       <Navbar />
       <main className="pt-[var(--nav-height)]">
+        <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
+          <CategoryContent params={params} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+async function CategoryContent({ params }: Props) {
+  const found = findCategory((await params).slug);
+  if (!found) notFound();
+  const { category } = found;
+  const product = Object.hasOwn(catalogue, category.slug)
+    ? catalogue[category.slug as keyof typeof catalogue]
+    : undefined;
+
+  return (
+    <>
         <section className={styles.hero} aria-labelledby="cat-title">
           <div className={`${styles.heroInner} ${styles.heroSolo}`}>
             <div>
@@ -47,7 +64,11 @@ export default async function CategoryPage({ params }: Props) {
         {category.slug === "injection" && <Eutrig />}
         {category.slug === "injectables" && <Coriosurge />}
         {category.slug === "diclofenac-diethylamine-and-menthol-gel" && <Zesdol />}
-      </main>
+        {product && (
+          <ProductCard id={category.slug + "-product"} name={product.name}
+            views={[{ src: product.src, label: product.name + " packaging" }]}
+            specs={product.specs} description={product.description} />
+        )}
     </>
   );
 }
