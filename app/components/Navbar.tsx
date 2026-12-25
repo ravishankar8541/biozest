@@ -18,6 +18,7 @@ const menu: MenuItem[] = [
     children: categories.map(c => ({ label: c.label, href: categoryHref(c.slug) })),
   },
   { label: "Services", href: "/services" },
+  { label: "Certificates", href: "/certificates" },
   { label: "Blogs", href: "/blogs" },
   { label: "Contact Us", href: "/contact" },
 ];

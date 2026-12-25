@@ -8,9 +8,9 @@ export default function Contact() {
   return (
     <>
       <Navbar />
-      <main className="pt-[var(--nav-height)] text-wine">
+      <main className="text-wine">
         <section
-          className="relative flex px-[clamp(16px,4vw,48px)] min-h-[280px] py-10 items-center bg-cover bg-center sm:min-h-[320px] lg:min-h-[370px]"
+          className="relative flex px-[clamp(16px,4vw,48px)] min-h-[calc(280px+var(--nav-height))] pb-10 pt-[calc(var(--nav-height)+2.5rem)] items-center bg-cover bg-center sm:min-h-[calc(320px+var(--nav-height))] lg:min-h-[calc(370px+var(--nav-height))]"
           style={{ backgroundImage: "url(/about-banner.webp)" }}
           aria-label="Contact Us banner"
         >

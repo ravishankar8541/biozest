@@ -7,9 +7,9 @@ export default function About() {
   return (
     <>
       <Navbar />
-      <main className="pt-[var(--nav-height)] text-wine">
+      <main className="text-wine">
         <section
-          className="relative flex min-h-[260px] items-center bg-cover bg-center sm:min-h-[340px] lg:min-h-[420px]"
+          className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
           style={{ backgroundImage: "url(/about-banner.webp)" }}
           aria-label="About Us banner"
         >

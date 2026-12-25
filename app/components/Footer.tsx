@@ -6,6 +6,7 @@ const quickLinks = [
   { label: "Molecules", href: "/molecules" },
   { label: "Patient Assistance Programs", href: "/patient-assistance-programs" },
   { label: "Services", href: "/services" },
+  { label: "Certificates", href: "/certificates" },
   { label: "Blogs", href: "/blogs" },
   { label: "Contact Us", href: "/contact" },
 ];

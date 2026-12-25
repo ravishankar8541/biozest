@@ -54,7 +54,7 @@ body {
 /* ===== Navbar ===== */
 :root {
   --frame-gap: clamp(8px, 1.5vw, 15px);
-  --nav-height: 110px;
+  --nav-height: 94px;
 }
 body {
   background: var(--background);

@@ -54,8 +54,8 @@ async function MoleculesContent({ searchParams }: { searchParams: Promise<Params
 
   return (
     <>
-      <main className="bg-[#fffbfb] pb-20 pt-[var(--nav-height)] text-wine">
-        <section className="relative flex min-h-[260px] items-center bg-cover bg-center sm:min-h-[340px] lg:min-h-[420px]"
+      <main className="bg-[#fffbfb] pb-20 text-wine">
+        <section className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
           style={{ backgroundImage: "url(/about-banner.webp)" }}>
           <div className="mx-auto w-full max-w-6xl px-6">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">

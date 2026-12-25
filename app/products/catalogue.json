@@ -1190,5 +1190,245 @@
       ]
     ],
     "description": "Tigipure 50 mg is an antibiotic containing tigecycline that fights bacteria. It is used to treat severe infections of the body such as skin, intra-abdominal infections and community-acquired bacterial pneumonia. It works by killing the bacteria that cause these problems, but it will not treat a viral infection. Supplied as a lyophilized powder for I.V. infusion in a single use combipack with sodium chloride injection. It is given by a doctor or nurse into a vein and should not be self-administered; complete the course as prescribed even when you feel better so that all bacteria are killed and do not become resistant. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "antibiotic-injection": {
+    "name": "Coly-Monas 2 MIU Injection",
+    "src": "/catalogue/coly-monas-2-miu-transparent-hd.webp",
+    "source": "https://www.biozest.in/antibiotic-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Coly-Monas 2 MIU"
+      ],
+      [
+        "Strength",
+        "2 MIU"
+      ],
+      [
+        "Composition",
+        "Colistimethate sodium"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for solution for injection, infusion or inhalation"
+      ],
+      [
+        "Packaging Type",
+        "Single dose vial"
+      ],
+      [
+        "Route",
+        "Intravenous (IV) and inhalation use only"
+      ],
+      [
+        "Manufacturer",
+        "Glenmark Pharmaceuticals Ltd."
+      ],
+      [
+        "Usage",
+        "Human"
+      ],
+      [
+        "Storage",
+        "Below 25°C"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "India"
+      ],
+      [
+        "Minimum order",
+        "30 vials"
+      ],
+      [
+        "Indicative price",
+        "₹500 / vial"
+      ]
+    ],
+    "description": "Coly-Monas 2 MIU injection is an antibiotic that fights bacteria. It is used to treat severe infections of the lungs, stomach, urinary tract, blood and others. It works by killing the bacteria that cause these problems, and is commonly used to treat critically ill patients admitted to the hospital. It is given under the supervision of a healthcare professional and should not be self-administered at home; the dose and duration are decided by the doctor based on the severity and type of infection. It may cause pain, swelling or redness at the site of injection, and can affect the kidneys in some people, so kidney function may need to be monitored during treatment. Tell your doctor if you are allergic to any antibiotic, have liver or kidney problems, or are pregnant or breastfeeding. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "arteether-injection": {
+    "name": "Artezest-60 (Artesunate Injection I.P. 60 mg)",
+    "src": "/catalogue/artezest-60-clear-hd.webp",
+    "source": "https://www.biozest.in/arteether-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Artezest-60"
+      ],
+      [
+        "Composition",
+        "Artesunate"
+      ],
+      [
+        "Strength",
+        "60 mg"
+      ],
+      [
+        "Form",
+        "Injection (single dose vial)"
+      ],
+      [
+        "Route",
+        "IM / IV use only"
+      ],
+      [
+        "Application",
+        "Falciparum malaria, severe malaria, mixed malaria"
+      ],
+      [
+        "Packaging Type",
+        "1 vial with 1 ml ampoule and 10 ml sterile water for injection"
+      ],
+      [
+        "Shelf life",
+        "2 years"
+      ],
+      [
+        "Manufacturer",
+        "BioZest Healthcare Pvt. Ltd."
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "100 packs"
+      ],
+      [
+        "Indicative price",
+        "₹50 / pack"
+      ]
+    ],
+    "description": "Artezest-60 is BioZest Healthcare's Artesunate Injection I.P. 60 mg, supplied as a single dose vial for IM / IV use only, together with a 1 ml ampoule and 10 ml of sterile water for injection. It is used in the treatment of falciparum malaria, severe malaria and mixed malaria, and is given under the supervision of a healthcare professional. Storage: store in a cool, dry and dark place, protect from moisture, and keep the medicine out of reach of children. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "ceftazidime-injection": {
+    "name": "Cazavi Ceftazidime and Avibactam Injection 2.5 g",
+    "src": "/catalogue/cazavi-2-5g-hd.webp",
+    "source": "https://www.biozest.in/ceftazidime-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Cazavi"
+      ],
+      [
+        "Strength",
+        "2.5 g / vial (Ceftazidime 2 g + Avibactam 0.5 g)"
+      ],
+      [
+        "Composition",
+        "Ceftazidime + Avibactam"
+      ],
+      [
+        "Form",
+        "Lyophilized powder for concentrate for solution for infusion"
+      ],
+      [
+        "Packaging Type",
+        "1 vial"
+      ],
+      [
+        "Route",
+        "Intravenous (IV) use only"
+      ],
+      [
+        "Manufacturer",
+        "BDR Pharmaceuticals Int'l Pvt. Ltd."
+      ],
+      [
+        "Marketed by",
+        "Natco Pharma Limited"
+      ],
+      [
+        "Shelf life",
+        "24 months"
+      ],
+      [
+        "Storage",
+        "Store below 30°C, protect from light"
+      ],
+      [
+        "Usage",
+        "Hospital use"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "India"
+      ],
+      [
+        "Indicative price",
+        "₹1,000 / piece"
+      ]
+    ],
+    "description": "Cazavi (ceftazidime and avibactam) injection is a combination antibiotic used to treat complicated intra-abdominal and urinary tract infections. This powder for concentrate for solution for infusion contains 2 g ceftazidime and 0.5 g avibactam per vial, and is for intravenous use under medical supervision. Keep all medicines out of reach and sight of children, and do not use if the reconstituted solution contains visible solid particles. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
+  },
+  "doripenem-injection": {
+    "name": "Dorglen 500 mg (Doripenem for Injection 500 mg)",
+    "src": "/catalogue/dorglen-500mg-hd.webp",
+    "source": "https://www.biozest.in/doripenem-injection.html",
+    "specs": [
+      [
+        "Brand",
+        "Dorglen"
+      ],
+      [
+        "Strength",
+        "500 mg"
+      ],
+      [
+        "Composition",
+        "Doripenem 500 mg"
+      ],
+      [
+        "Form",
+        "Dry powder for injection"
+      ],
+      [
+        "Packaging Type",
+        "1 vial (single use vial for intravenous infusion)"
+      ],
+      [
+        "Manufacturer",
+        "Glenmark Pharmaceuticals Ltd."
+      ],
+      [
+        "Usage",
+        "Bacterial infection"
+      ],
+      [
+        "Shelf life",
+        "2 years"
+      ],
+      [
+        "Prescription",
+        "Prescription only"
+      ],
+      [
+        "Country of origin",
+        "Made in India"
+      ],
+      [
+        "Minimum order",
+        "50 pieces"
+      ],
+      [
+        "Indicative price",
+        "₹850 / piece"
+      ]
+    ],
+    "description": "Dorglen (doripenem for injection 500 mg) is an antibiotic medicine used to treat severe bacterial infections. It works by killing the bacteria that cause these infections and is commonly used to treat seriously ill patients admitted to the hospital. Supplied as a dry powder in a single use vial for intravenous infusion, and given under the supervision of a healthcare professional. Prescription only. Contact us for the latest price, batch expiry and bulk quantities."
   }
 }
