@@ -101,6 +101,9 @@ export const defaultCertificates = [
   { slug: "iec", title: "Importer-Exporter Code (IEC)", authority: "Directorate General of Foreign Trade", idLabel: "IEC", idValue: "AAFCB7330L", note: "Issued 13 May 2023.", image: "/certificates/iec.webp" },
   { slug: "fssai", title: "FSSAI Registration", authority: "Food Safety and Standards Authority of India", idLabel: "Registration No.", idValue: "23325001004405", note: "Wholesaler & distributor. Valid up to 23 September 2031.", image: "/certificates/fssai.webp" },
   { slug: "iso-9001", title: "ISO 9001:2015", authority: "International Benchmarking & Certifications", idLabel: "Certificate No.", idValue: "QM/2611BE/4216", note: "Quality Management System. Valid up to 03 November 2029.", image: "/certificates/iso-9001.webp" },
+  { slug: "drug-licence", title: "Wholesale Drug Licence (Form 20B)", authority: "Drugs Control Department · Govt. of NCT of Delhi", idLabel: "Licence No.", idValue: "WLF20B2024DL000867", note: "Issued 22 May 2026. Valid up to 21 May 2031.", image: "/certificates/drug-licence.webp" },
+  { slug: "trademark-invacal", title: "Trade Mark Registration · Invacal", authority: "Trade Marks Registry · Government of India", idLabel: "Trade Mark No.", idValue: "5647275", note: "Class 5 pharmaceuticals, registered as of 14 October 2022.", image: "/certificates/trademark-invacal.webp" },
+  { slug: "indian-icon-2024", title: "Indian Icon of the Year 2024", authority: "Plugin PR & Marketing Group", idLabel: "Awarded to", idValue: "Mr. Ved Prakash", note: "Certificate of Excellence: Best Healthcare Service Provider & Quality Products Supplier.", image: "/certificates/indian-icon-2024.webp" },
 ];
 
 export const defaultHero = {

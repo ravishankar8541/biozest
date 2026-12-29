@@ -6,7 +6,7 @@ import { getBanners, getCertificates } from "@/lib/data";
 export const metadata = {
   title: "Certificates & Licenses | BioZest Healthcare",
   description:
-    "Company registration, GST, import-export, FSSAI and ISO 9001:2015 certificates of BioZest Healthcare Pvt. Ltd.",
+    "Company registration, GST, import-export, FSSAI, drug licence and ISO 9001:2015 certificates of BioZest Healthcare Pvt. Ltd.",
 };
 
 export default async function Certificates() {
@@ -63,7 +63,7 @@ export default async function Certificates() {
           <p className="mb-12 mt-5 w-full text-base leading-relaxed text-muted sm:text-lg">
             BioZest Healthcare Pvt. Ltd. is a registered pharmaceutical supplier and exporter,
             operating in full compliance with the regulatory requirements of India. Our
-            incorporation, GST, import-export (IEC) and FSSAI registrations, together with our
+            incorporation, GST, import-export (IEC) and FSSAI registrations, wholesale drug licence, together with our
             ISO 9001:2015 quality certification, are presented below. Select any certificate
             to view it in full size.
           </p>
