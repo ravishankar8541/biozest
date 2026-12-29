@@ -79,7 +79,9 @@ const arrow = (
   </svg>
 );
 
-export default function OurReach() {
+export type ReachData = typeof import("@/lib/defaults").homeDefaults.reach;
+
+export default function OurReach({ c }: { c: ReachData }) {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -103,8 +105,8 @@ export default function OurReach() {
 
       <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 py-16 sm:px-10 lg:grid-cols-[1.25fr_auto_1fr] lg:gap-10 lg:py-24">
         <div>
-          <h2 id="reach-title" style={{ "--d": "0ms" } as React.CSSProperties} className="reach-rise text-5xl font-semibold tracking-tight text-[#ffdadc] lg:text-7xl">Our Reach</h2>
-          <p style={{ "--d": "120ms" } as React.CSSProperties} className="reach-rise mt-2 text-lg text-white/65 lg:text-xl">Supplying medicines to buyers in many countries</p>
+          <h2 id="reach-title" style={{ "--d": "0ms" } as React.CSSProperties} className="reach-rise text-5xl font-semibold tracking-tight text-[#ffdadc] lg:text-7xl">{c.title}</h2>
+          <p style={{ "--d": "120ms" } as React.CSSProperties} className="reach-rise mt-2 text-lg text-white/65 lg:text-xl">{c.subtitle}</p>
           <div className="mt-8 lg:mt-12"><DotMap /></div>
         </div>
 
@@ -114,20 +116,16 @@ export default function OurReach() {
         </div>
 
         <div className="lg:pl-6">
-          <Link href="/about" style={{ "--d": "350ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">India {arrow}</Link>
-          <p style={{ "--d": "500ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">
-            BioZest Healthcare is based in New Delhi. Since 2013 we have supplied tablets, capsules and injections to hospitals and pharmaceutical distributors across India, with a focus on quality medicines at affordable prices.
-          </p>
+          <Link href="/about" style={{ "--d": "350ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">{c.indiaTitle} {arrow}</Link>
+          <p style={{ "--d": "500ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">{c.indiaText}</p>
 
           <div aria-hidden="true" className="reach-hline relative my-10 h-px w-[85%] bg-white/60">
             <span className="absolute -top-[3px] -left-1 size-[7px] rounded-full bg-white" />
             <span className="absolute -top-[3px] -right-1 size-[7px] rounded-full bg-white" />
           </div>
 
-          <Link href="/#contact" style={{ "--d": "900ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">International {arrow}</Link>
-          <p style={{ "--d": "1050ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">
-            We export to Peru, Ecuador, Guyana, Italy, Luxembourg, Armenia, Afghanistan, Iran, Qatar, Kuwait, Dubai, Thailand, Singapore and Papua New Guinea. Availability is confirmed for each market on enquiry.
-          </p>
+          <Link href="/contact" style={{ "--d": "900ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">{c.intlTitle} {arrow}</Link>
+          <p style={{ "--d": "1050ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">{c.intlText}</p>
         </div>
       </div>
     </section>

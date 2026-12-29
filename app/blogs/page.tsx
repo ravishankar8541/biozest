@@ -1,20 +1,25 @@
-import Link from "next/link";
 import Navbar from "../components/Navbar";
+import { getBlogs } from "@/lib/data";
+import BlogList from "./BlogList";
+import { MedicineCta } from "./shared";
 
-export const metadata = { title: "Blogs | BioZest Healthcare" };
+export const metadata = {
+  title: "Blogs | BioZest Healthcare",
+  description: "Simple, practical articles on medicine safety, affordability, cancer care and bone health.",
+};
 
-export default function Blogs() {
+export default async function Blogs() {
+  const blogs = await getBlogs();
   return (
     <>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-6 pb-20 pt-[calc(var(--nav-height)+4rem)] text-wine">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Blogs</h1>
-        <p className="mt-5 text-lg text-muted">
-          No articles have been published yet.
-        </p>
-        <Link href="/" className="mt-8 inline-block font-medium text-brand underline underline-offset-4">
-          Back to home
-        </Link>
+      <main className="mx-auto w-full max-w-[1720px] px-[clamp(16px,2vw,36px)] pb-20 pt-[calc(var(--nav-height)+3rem)] text-wine">
+        <header className="text-center">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Medicine &amp; Healthcare Insights</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">Practical, simply explained information about medicines, treatment and staying safe.</p>
+        </header>
+        {blogs.length ? <BlogList blogs={blogs} /> : <p className="mt-10 text-center text-muted">No articles have been published yet.</p>}
+        <div className="mt-14"><MedicineCta /></div>
       </main>
     </>
   );

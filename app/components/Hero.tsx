@@ -1,37 +1,35 @@
 import Link from "next/link";
-import HeroWelcome from "./HeroWelcome";
+import HeroSound from "./HeroSound";
 
-const ranges = [
-  "Anticancer Injections",
-  "Antibiotic Injections",
-  "Antifungal Medicines",
-  "Tablets & Capsules",
-];
+import { getHero } from "@/lib/data";
 
-export default function Hero() {
+export default async function Hero() {
+  const h = await getHero();
+  const ranges = h.rotator.length ? h.rotator : [""];
   return (
     <section className="hero">
       <div className="hero-video-wrapper">
         <video className="hero-bg-video" autoPlay muted loop playsInline>
-          <source src="/images/hero-video.mp4" type="video/mp4" />
+          <source src={h.video || "/images/hero-video.mp4"} type="video/mp4" />
         </video>
         <div className="hero-video-overlay" />
-        <HeroWelcome />
       </div>
+
+      <HeroSound />
 
       <div className="hero-inner">
         <div className="hero-content">
-          <p className="hero-eyebrow hero-rise">Established 2013 · New Delhi, India</p>
+          <p className="hero-eyebrow hero-rise">{h.eyebrow}</p>
           <h1>
             <span className="hero-line">
-              <span>Quality Medicines,</span>
+              <span>{h.line1}</span>
             </span>
             <span className="hero-line">
-              <span className="hero-accent font-serif">Within Reach.</span>
+              <span className="hero-accent font-serif">{h.accent}</span>
             </span>
           </h1>
           <div className="hero-rotator hero-rise">
-            <span className="hero-rotator-label">We supply</span>
+            <span className="hero-rotator-label">{h.rotatorLabel}</span>
             <span className="hero-rotator-window">
               <span className="hero-rotator-track">
                 {[...ranges, ranges[0]].map((range, i) => (
@@ -43,16 +41,15 @@ export default function Hero() {
             </span>
           </div>
           <p className="hero-text hero-rise">
-            Supplier and exporter of pharmaceutical injections, tablets and capsules, committed
-            to quality healthcare at affordable prices.
+            {h.text}
           </p>
           <div className="hero-actions hero-rise">
-            <Link href="/#contact" className="btn-default">
-              Send Enquiry
+            <Link href="/contact" className="btn-default">
+              {h.primaryButton}
             </Link>
-            <a href="#about" className="hero-btn-ghost">
-              About Us
-            </a>
+            <Link href="/about" className="hero-btn-ghost">
+              {h.secondaryButton}
+            </Link>
           </div>
         </div>
       </div>

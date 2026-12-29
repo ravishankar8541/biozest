@@ -2,35 +2,25 @@
 
 import { useEffect, useRef } from "react";
 
-const highlights = [
+const highlightStyles = [
   {
-    title: "High Quality Standards",
     motion: "scale(1.2)",
-    description: "Careful checks from sourcing to dispatch.",
     icon: "M12 2 3.5 5.5V11Q3.5 18 12 22Q20.5 18 20.5 11V5.5Z M8 11.5l3 3 5-5",
   },
   {
-    title: "Innovative Formulations",
     motion: "rotate(-16deg)",
-    description: "Medicine options for evolving care needs.",
     icon: "M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10M11 18h.1M13 12h.1",
   },
   {
-    title: "Patient Focused",
     motion: "translateY(-4px) scale(1.08)",
-    description: "Patient needs guide our work.",
     icon: "M8.5 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M6 20v-2a6 5 0 0 1 12 0v2z M6 5a3 3 0 0 0 0 6M18 5a3 3 0 0 1 0 6M5 13q-4 0-4 5h2M19 13q4 0 4 5h-2",
   },
   {
-    title: "Affordable Healthcare",
     motion: "rotate(14deg) translateY(-3px)",
-    description: "Fair pricing for essential medicines.",
     icon: "M6 17C1 7 11 3 21 2c0 10-4 20-15 15ZM3 22Q6 14 15 8",
   },
   {
-    title: "Timely Delivery",
     motion: "translateX(6px)",
-    description: "We plan deliveries around your schedule.",
     icon: "M4 17H2V5h12v12H8M14 9h5l3 4v4h-2M14 17h2M4 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
   },
 ];
@@ -45,7 +35,8 @@ function animateIcon(item: Element, motion: string, delay = 0) {
   );
 }
 
-export default function HealthcareHighlights() {
+export default function HealthcareHighlights({ items }: { items: { title: string; description: string }[] }) {
+  const highlights = items.map((item, i) => ({ ...item, ...highlightStyles[i % highlightStyles.length] }));
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {

@@ -1,0 +1,317 @@
+import { categories as galleryCategories } from "./gallery";
+// Shared by the admin UI (to draw forms) and the API (to validate what gets saved).
+export type FieldType = "text" | "textarea" | "image" | "images" | "images" | "number" | "select" | "bool" | "specs" | "strings" | "list";
+export type Field = {
+  name: string;
+  label: string;
+  type: FieldType;
+  hint?: string;
+  options?: { value: string; label: string }[];
+  optionsFrom?: "categories";
+  fields?: Field[]; // for type "list"
+};
+export type CollectionDef = { key: string; label: string; icon: string; title: string; subtitle?: string; fields: Field[]; readOnly?: boolean; slugFrom?: string };
+export type SingletonDef = { key: string; label: string; icon: string; fields: Field[]; hint?: string };
+
+export const groupOptions = [
+  { value: "injectables-tablets", label: "Injectables & Tablets" },
+  { value: "oncology-cancer-care", label: "Oncology & Cancer Care" },
+  { value: "anti-infectives", label: "Anti-Infectives" },
+  { value: "antifungal", label: "Antifungal" },
+  { value: "womens-health-ivf", label: "Women's Health & IVF" },
+  { value: "critical-care-hematology", label: "Critical Care & Hematology" },
+];
+
+export const collections: CollectionDef[] = [
+  { key: "products", label: "Products", icon: "💊", title: "name", subtitle: "category", fields: [
+    { name: "category", label: "Category", type: "select", optionsFrom: "categories" },
+    { name: "name", label: "Product name", type: "text" },
+    { name: "images", label: "Product pictures (up to 8)", type: "images", hint: "The first picture is the main one. Customers can click the small pictures to switch. Transparent PNG/WebP looks best." },
+    { name: "specs", label: "Product details", type: "specs", hint: "Include the unit in the price. Enter only confirmed assistance schemes. Leave optional details blank to omit them." },
+    { name: "description", label: "Product information", type: "textarea" },
+    { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
+    { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }], hint: "Leave as “choose” to show Available." },
+    { name: "keyBenefits", label: "Key benefits (one per line)", type: "textarea", hint: "All the boxes below are optional. Empty = the page uses the molecule's text. Blank line = new paragraph." },
+    { name: "uses", label: "Uses", type: "textarea" },
+    { name: "goodToKnow", label: "Good to know (one per line)", type: "textarea" },
+    { name: "allergen", label: "Allergen information", type: "textarea" },
+    { name: "directions", label: "Directions for use", type: "textarea" },
+    { name: "sideEffects", label: "Side effects", type: "textarea" },
+    { name: "safety", label: "Safety information", type: "textarea" },
+    { name: "storage", label: "Storage", type: "textarea" },
+    { name: "faqs", label: "FAQs for this product", type: "list", hint: "Shown before the automatic questions.", fields: [
+      { name: "question", label: "Question", type: "text" },
+      { name: "answer", label: "Answer", type: "textarea" },
+    ] },
+    { name: "order", label: "Sort order (small number shows first)", type: "number" },
+  ] },
+  { key: "categories", label: "Product categories", icon: "🗂️", title: "label", subtitle: "group", slugFrom: "label", fields: [
+    { name: "label", label: "Category name", type: "text" },
+    { name: "slug", label: "Web address (slug)", type: "text", hint: "Lower case, dashes only. Leave empty to create from the name." },
+    { name: "group", label: "Shown under group", type: "select", options: groupOptions },
+    { name: "intro", label: "Text above the products (optional)", type: "textarea", hint: "Shown under the banner, before the product cards. Blank line = new paragraph." },
+    { name: "more", label: "Text below the products (optional)", type: "textarea", hint: "Shown after the product cards, e.g. extra information, notes, ordering details." },
+    { name: "order", label: "Sort order", type: "number" },
+  ] },
+  { key: "molecules", label: "Molecules", icon: "🧪", title: "name", fields: [
+    { name: "name", label: "Molecule name", type: "text", hint: "Shown in the Molecules Directory, sorted A to Z. Molecules from your products' Composition are added automatically." },
+    { name: "image", label: "Picture (optional)", type: "image" },
+    { name: "overview", label: "Overview", type: "textarea", hint: "Sections left empty are not shown. Blank line = new paragraph." },
+    { name: "background", label: "Background and date of approval", type: "textarea" },
+    { name: "uses", label: "Uses", type: "textarea" },
+    { name: "administration", label: "Administration", type: "textarea" },
+    { name: "sideEffects", label: "Side effects", type: "textarea" },
+    { name: "warnings", label: "Warnings", type: "textarea" },
+    { name: "precautions", label: "Precautions", type: "textarea" },
+    { name: "tips", label: "Expert tips", type: "textarea" },
+    { name: "faqs", label: "FAQs", type: "list", fields: [
+      { name: "question", label: "Question", type: "text" },
+      { name: "answer", label: "Answer", type: "textarea" },
+    ] },
+    { name: "references", label: "References (label → https:// link)", type: "specs" },
+  ] },
+  { key: "gallery", label: "Corporate Gallery", icon: "📷", title: "title", subtitle: "category", fields: [
+    { name: "title", label: "Photo caption", type: "text" },
+    { name: "image", label: "Gallery photo", type: "image" },
+    { name: "category", label: "Category", type: "select", options: galleryCategories.map(value => ({ value, label: value })) },
+    { name: "order", label: "Sort order (lower numbers first)", type: "number" },
+    { name: "hidden", label: "Hide from public gallery", type: "bool" },
+  ] },
+  { key: "certificates", label: "Certificates", icon: "🏅", title: "title", subtitle: "authority", fields: [
+    { name: "title", label: "Certificate name", type: "text" },
+    { name: "authority", label: "Issued by", type: "text" },
+    { name: "idLabel", label: "Number label (e.g. GSTIN)", type: "text" },
+    { name: "idValue", label: "Number", type: "text" },
+    { name: "note", label: "Short note", type: "textarea" },
+    { name: "image", label: "Certificate image", type: "image" },
+    { name: "order", label: "Sort order", type: "number" },
+  ] },
+  { key: "testimonials", label: "Testimonials", icon: "💬", title: "name", subtitle: "location", fields: [
+    { name: "quote", label: "Review", type: "textarea" },
+    { name: "name", label: "Customer name", type: "text" },
+    { name: "location", label: "City / State", type: "text" },
+    { name: "country", label: "Country", type: "text" },
+    { name: "order", label: "Sort order", type: "number" },
+  ] },
+  { key: "faqs", label: "FAQs", icon: "❓", title: "question", fields: [
+    { name: "question", label: "Question", type: "text" },
+    { name: "answer", label: "Answer", type: "textarea" },
+    { name: "order", label: "Sort order", type: "number" },
+  ] },
+  { key: "blogs", label: "Blogs", icon: "📝", title: "title", subtitle: "date", slugFrom: "title", fields: [
+    { name: "title", label: "Title", type: "text" },
+    { name: "slug", label: "Web address (slug)", type: "text", hint: "Leave empty to create from the title." },
+    { name: "date", label: "Date", type: "text", hint: "e.g. 25 December 2026" },
+    { name: "category", label: "Category", type: "text", hint: "Pick one from the list or type a new one. It becomes a filter button on the blog page.", options: ["Medicine Safety", "Affordability", "Cancer Care", "Bone Health"].map(c => ({ value: c, label: c })) },
+    { name: "image", label: "Cover image", type: "image", hint: "Wide picture, 3:2 (e.g. 1536×1024)." },
+    { name: "excerpt", label: "Short summary", type: "textarea" },
+    { name: "body", label: "Article text", type: "textarea", hint: "Leave a blank line between blocks. Start a line with ## for a heading, ### for a question or small heading, - for bullets, 1. for numbered steps." },
+    { name: "published", label: "Published (visible on the website)", type: "bool" },
+  ] },
+  { key: "enquiries", label: "Enquiries", icon: "📩", title: "first", subtitle: "email", readOnly: true, fields: [
+    { name: "first", label: "First name", type: "text" },
+    { name: "last", label: "Last name", type: "text" },
+    { name: "email", label: "Email", type: "text" },
+    { name: "phone", label: "Phone", type: "text" },
+    { name: "message", label: "Message", type: "textarea" },
+  ] },
+];
+
+export const singletons: SingletonDef[] = [
+  { key: "productPage", label: "Product detail page", icon: "📄", hint: "Text shown on every product's own page.", fields: [
+    { name: "sourcedFrom", label: "“Sourced from” badge in the top banner", type: "text", hint: "e.g. Manufacturer Authorized Distributor. Shows on every product page. Leave empty to hide. Write it only if it is true." },
+    { name: "priceNote", label: "Line under the price", type: "text", hint: "e.g. All prices are inclusive of taxes" },
+    { name: "why", label: "“Why choose” boxes", type: "list", fields: [
+      { name: "title", label: "Title", type: "text" },
+      { name: "text", label: "Text", type: "textarea" },
+    ] },
+    { name: "delivery", label: "Answer to “How long does delivery take?”", type: "textarea" },
+    { name: "disclaimer", label: "Disclaimer at the bottom", type: "textarea" },
+  ] },
+  { key: "hero", label: "Home – Hero banner", icon: "🏠", fields: [
+    { name: "eyebrow", label: "Small line on top", type: "text" },
+    { name: "line1", label: "Heading – first line", type: "text" },
+    { name: "accent", label: "Heading – coloured line", type: "text" },
+    { name: "rotatorLabel", label: "Rotating text label", type: "text" },
+    { name: "rotator", label: "Rotating words", type: "strings" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "primaryButton", label: "Main button text", type: "text" },
+    { name: "secondaryButton", label: "Second button text", type: "text" },
+    { name: "video", label: "Background video", type: "image", hint: "Upload an MP4 or paste a video link." },
+  ] },
+  { key: "range", label: "Product range", icon: "💊", fields: [
+    { name: "label", label: "Small label", type: "text" },
+    { name: "title", label: "Heading", type: "text" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "button", label: "Button text", type: "text" },
+    { name: "items", label: "The 4 product boxes", type: "list", fields: [
+      { name: "name", label: "Name", type: "text" },
+      { name: "image", label: "Picture", type: "image" },
+    ] },
+  ] },
+  { key: "about", label: "About us strip", icon: "ℹ️", fields: [
+    { name: "label", label: "Small label", type: "text" },
+    { name: "title", label: "Heading", type: "text" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "button", label: "Button text", type: "text" },
+    { name: "image", label: "Side banner picture", type: "image" },
+    { name: "facts", label: "3 key facts", type: "list", fields: [
+      { name: "title", label: "Big text", type: "text" },
+      { name: "detail", label: "Small text", type: "text" },
+    ] },
+  ] },
+  { key: "wellness", label: "Health & Wellness", icon: "🌿", fields: [
+    { name: "label", label: "Small label", type: "text" },
+    { name: "title", label: "Heading", type: "text" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "button", label: "Button text", type: "text" },
+    { name: "image", label: "Family picture", type: "image" },
+    { name: "benefits", label: "Benefits (keep 3)", type: "strings" },
+  ] },
+  { key: "why", label: "Who we are", icon: "🏢", fields: [
+    { name: "pill", label: "Small label", type: "text" },
+    { name: "title", label: "Heading – first part", type: "text" },
+    { name: "titleAccent", label: "Heading – coloured part", type: "text" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "meterLabel", label: "Progress bar label", type: "text" },
+    { name: "meterValue", label: "Progress bar % (0-100)", type: "number" },
+    { name: "stats", label: "2 number boxes", type: "list", fields: [
+      { name: "value", label: "Number", type: "number" },
+      { name: "suffix", label: "After the number (e.g. % or /7)", type: "text" },
+      { name: "label", label: "Label", type: "text" },
+    ] },
+    { name: "button", label: "Button text", type: "text" },
+    { name: "callLabel", label: "Call box small text", type: "text" },
+    { name: "image", label: "Team picture", type: "image" },
+  ] },
+  { key: "reach", label: "Our reach (map)", icon: "🌍", fields: [
+    { name: "title", label: "Big heading", type: "text" },
+    { name: "subtitle", label: "Sub heading", type: "text" },
+    { name: "indiaTitle", label: "Left block – title", type: "text" },
+    { name: "indiaText", label: "Left block – text", type: "textarea" },
+    { name: "intlTitle", label: "Right block – title", type: "text" },
+    { name: "intlText", label: "Right block – text", type: "textarea" },
+  ] },
+  { key: "faq", label: "FAQ section", icon: "❓", hint: "To change the questions and answers use the “FAQs” list in the left menu.", fields: [
+    { name: "pill", label: "Small label", type: "text" },
+    { name: "title", label: "Heading – first part", type: "text" },
+    { name: "titleAccent", label: "Heading – coloured part", type: "text" },
+    { name: "badge", label: "Badge on the picture", type: "text" },
+    { name: "helpText", label: "Phone box text", type: "text" },
+    { name: "image", label: "Pharmacist picture", type: "image" },
+  ] },
+  { key: "contact", label: "Contact / enquiry form", icon: "📞", fields: [
+    { name: "pill", label: "Small label", type: "text" },
+    { name: "title", label: "Heading – first part", type: "text" },
+    { name: "titleAccent", label: "Heading – coloured part", type: "text" },
+    { name: "text", label: "Paragraph", type: "textarea" },
+    { name: "points", label: "Bullet points", type: "strings" },
+    { name: "callLabel", label: "Call box small text", type: "text" },
+    { name: "availability", label: "Availability line", type: "text" },
+  ] },
+  { key: "testimonials", label: "Testimonials", icon: "💬", hint: "To change the reviews themselves use the “Testimonials” list in the left menu.", fields: [
+    { name: "label", label: "Small label", type: "text" },
+    { name: "title", label: "Heading", type: "text" },
+  ] },
+  { key: "banners", label: "Page banners", icon: "🖼️", hint: "Change the banner picture and heading of every page.", fields: [
+    { name: "aboutImage", label: "About Us – banner picture", type: "image" },
+    { name: "aboutTitle", label: "About Us – heading", type: "text" },
+    { name: "aboutText", label: "About Us – sub text", type: "textarea" },
+    { name: "servicesImage", label: "Services – banner picture", type: "image" },
+    { name: "servicesTitle", label: "Services – heading", type: "text" },
+    { name: "servicesText", label: "Services – sub text", type: "textarea" },
+    { name: "certificatesImage", label: "Certificates – banner picture", type: "image" },
+    { name: "certificatesTitle", label: "Certificates – heading", type: "text" },
+    { name: "certificatesAccent", label: "Certificates – coloured heading part", type: "text" },
+    { name: "certificatesText", label: "Certificates – sub text", type: "textarea" },
+    { name: "moleculesImage", label: "Molecules – banner picture", type: "image" },
+    { name: "moleculesTitle", label: "Molecules – heading", type: "text" },
+    { name: "moleculesAccent", label: "Molecules – coloured heading part", type: "text" },
+    { name: "moleculesText", label: "Molecules – sub text", type: "textarea" },
+    { name: "contactImage", label: "Contact Us – banner picture", type: "image" },
+    { name: "contactTitle", label: "Contact Us – heading", type: "text" },
+    { name: "contactText", label: "Contact Us – sub text", type: "textarea" },
+    { name: "productsImage", label: "Products (category and product pages) – banner picture", type: "image", hint: "Leave empty to keep the maroon design." },
+    { name: "productsTitle", label: "Products (and category pages) – heading", type: "text" },
+  ] },
+  { key: "highlights", label: "Home – 5 highlights strip", icon: "⭐", fields: [
+    { name: "items", label: "Highlights (keep 5)", type: "list", fields: [
+      { name: "title", label: "Title", type: "text" },
+      { name: "description", label: "Description", type: "textarea" },
+    ] },
+  ] },
+  { key: "settings", label: "Logo & site settings", icon: "⚙️", hint: "Logo, browser-tab icon, footer text and contact details used across the whole website.", fields: [
+    { name: "logo", label: "Website logo (header, footer, loading screen)", type: "image", hint: "A transparent PNG works best. Remove it to go back to the original logo." },
+    { name: "favicon", label: "Browser tab icon (favicon)", type: "image", hint: "Small square picture, e.g. 256 × 256 PNG." },
+    { name: "siteTitle", label: "Website name (browser tab / Google)", type: "text" },
+    { name: "siteDescription", label: "Short description for Google", type: "textarea" },
+    { name: "footerAbout", label: "Footer – about text", type: "textarea" },
+    { name: "contactPerson", label: "Footer – contact person", type: "text" },
+    { name: "address", label: "Footer – address", type: "textarea" },
+    { name: "phone1", label: "Footer – phone 1", type: "text", hint: "Write with country code, e.g. +91 99995 01258" },
+    { name: "phone2", label: "Footer – phone 2", type: "text" },
+    { name: "email", label: "Footer – email", type: "text" },
+    { name: "supportLine", label: "Footer – customer care line", type: "text" },
+    { name: "linkedin", label: "LinkedIn link", type: "text", hint: "Full address starting with https://. Leave empty to hide the icon." },
+    { name: "facebook", label: "Facebook link", type: "text" },
+    { name: "instagram", label: "Instagram link", type: "text" },
+    { name: "youtube", label: "YouTube link", type: "text" },
+  ] },
+];
+
+// The home page sections in their built-in order (key + label) — used by the section manager.
+export const homeSectionList = [
+  { key: "hero", label: "Hero banner", icon: "🏠" },
+  { key: "highlights", label: "5 highlights strip", icon: "⭐" },
+  { key: "range", label: "Product range", icon: "💊" },
+  { key: "about", label: "About us strip", icon: "ℹ️" },
+  { key: "wellness", label: "Health & Wellness", icon: "🌿" },
+  { key: "why", label: "Who we are", icon: "🏢" },
+  { key: "reach", label: "Our reach (map)", icon: "🌍" },
+  { key: "faq", label: "FAQ section", icon: "❓", list: "faqs" },
+  { key: "contact", label: "Contact / enquiry form", icon: "📞" },
+  { key: "testimonials", label: "Testimonials", icon: "💬", list: "testimonials" },
+];
+
+export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+const str = (v: unknown, max = 8000) => (typeof v === "string" ? v.slice(0, max) : "");
+
+export const productFields = [
+  ["Manufacturer", /^(manufacturer|manufactured by|marketed by|company)$/i],
+  ["Indicative price", /^(indicative |selling |unit |product )?price$/i],
+  ["Strength", /^strength$/i],
+  ["Pack size", /^pack(aging)?( size)?$/i],
+  ["Form", /^(product )?form$/i],
+  ["Composition", /^(salt )?composition$/i],
+  ["Prescription", /^prescription( required)?$/i],
+  ["Available schemes", /^(available schemes?|patient assistance program(?:me)?|pap)$/i],
+] as const;
+
+export function normalizeProduct(doc: Record<string, unknown>) {
+  const images = Array.isArray(doc.images)
+    ? doc.images.map(src => str(src, 1000).trim()).filter(Boolean) : [];
+  const specs = Array.isArray(doc.specs) ? doc.specs.filter(Array.isArray)
+    .map(row => [str(row[0], 200).trim(), str(row[1], 1000).trim()])
+    .filter(([label, value]) => value || (label && !productFields.some(([, pattern]) => pattern.test(label)))) : [];
+  return { ...doc, specs, images, image: images[0] ?? "", mrp: str(doc.mrp).trim() };
+}
+
+// Keeps only the fields the schema knows about, with the right types.
+export function clean(fields: Field[], input: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) {
+    const v = input?.[f.name];
+    switch (f.type) {
+      case "number": out[f.name] = Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : 0; break;
+      case "bool": out[f.name] = v === true; break;
+      case "images": out[f.name] = Array.isArray(v) ? v.map(x => str(x, 1000)).filter(Boolean).slice(0, 8) : []; break;
+      case "strings": out[f.name] = Array.isArray(v) ? v.map(x => str(x, 300)).filter(Boolean) : []; break;
+      case "specs": out[f.name] = Array.isArray(v)
+        ? v.filter(r => Array.isArray(r)).map(r => [str(r[0], 200), str(r[1], 1000)]).filter(r => r[0] || r[1]) : []; break;
+      case "list": out[f.name] = Array.isArray(v) && f.fields ? v.map(x => clean(f.fields!, x as Record<string, unknown>)) : []; break;
+      default: out[f.name] = str(v, f.type === "textarea" ? 20000 : 2000);
+    }
+  }
+  return out;
+}

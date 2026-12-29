@@ -1,5 +1,6 @@
 "use client";
 
+import { team } from "@/lib/team";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import styles from "./AboutContent.module.css";
@@ -31,6 +32,8 @@ const serve = [
   { title: "Importers", text: "Export documentation guidance for your country.", icon: <Ic><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Ic> },
   { title: "Patients & Caregivers", text: "Help finding a medicine and where to source it.", icon: <Ic><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M17 11a3 3 0 1 0 0-6M21 20v-1a5 5 0 0 0-3-4.500" /></Ic> },
 ];
+
+
 
 export default function AboutContent() {
   const root = useRef<HTMLDivElement>(null);
@@ -147,6 +150,43 @@ export default function AboutContent() {
         </div>
       </section>
 
+      {/* Team */}
+      <section className={styles.sec}>
+        <div className={styles.inner}>
+          <div className={styles.head} data-reveal>
+            <span className={styles.eyebrow}>Our people</span>
+            <h2>Meet Our <em>Team</em></h2>
+            <p>The people behind every enquiry, quotation and delivery at BioZest Healthcare.</p>
+          </div>
+          <div className={styles.team}>
+            {team.map((m, i) => (
+              <figure key={m.img} className={styles.member} data-reveal style={d((i % 4) * 110)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/team/${m.img}.webp`} alt={`${m.name}, ${m.role}`} width={428} height={534} loading="lazy" />
+                <figcaption><strong>{m.name}</strong><span>{m.role}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Exhibition */}
+      <section className={`${styles.sec} ${styles.tint}`}>
+        <div className={`${styles.inner} ${styles.offer}`}>
+          <div className={styles.shot} data-reveal>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/team/iphex.webp" alt="BioZest Healthcare team at the iPHEX pharma exhibition" width={1200} height={900} loading="lazy" />
+            <span className={styles.tag}>iPHEX</span>
+          </div>
+          <div className={styles.otext} data-reveal style={d(150)}>
+            <span className={styles.eyebrow}>Exhibitions &amp; events</span>
+            <h3>Our team at iPHEX</h3>
+            <p>We visited iPHEX, the pharmaceutical exhibition organised by Pharmexcil with the support of the Ministry of Commerce &amp; Industry, Government of India.</p>
+            <p>Events like this help us meet industry partners, follow new developments in the pharma sector and serve our domestic and export customers better.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Process */}
       <section className={styles.sec}>
         <div className={styles.inner}>
@@ -193,6 +233,21 @@ export default function AboutContent() {
                 <span className={styles.sLine} aria-hidden="true" />
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Life at BioZest */}
+      <section className={styles.sec}>
+        <div className={styles.inner}>
+          <div className={styles.head} data-reveal>
+            <span className={styles.eyebrow}>Life at BioZest</span>
+            <h2>Growing and celebrating <em>together</em></h2>
+            <p>A supportive team makes better service. We make time to celebrate our work and each other.</p>
+          </div>
+          <div className={styles.life} data-reveal>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/team/life.webp" alt="BioZest Healthcare team on a group outing" width={1600} height={718} loading="lazy" />
           </div>
         </div>
       </section>

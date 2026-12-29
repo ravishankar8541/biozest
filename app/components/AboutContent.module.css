@@ -134,6 +134,19 @@
 .sCard h3 { margin: 26px 0 0; font-size: 23px; font-weight: 800; letter-spacing: -.01em; color: #35080b; }
 .sCard p { margin: 10px 0 0; color: #584f51; line-height: 1.7; font-size: 15.5px; }
 
+/* team */
+.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 28px); }
+.member { margin: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; border: 1px solid #ead9dc; box-shadow: 0 16px 36px -26px #35080b80; }
+.member img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.member figcaption { flex: 1; display: grid; align-content: center; gap: 4px; padding: 16px 10px; text-align: center; color: #fff; background: linear-gradient(135deg, #751b26, #3d0d15); }
+.member strong { font-size: clamp(15px, 1.6vw, 19px); }
+.member span { font-size: clamp(12px, 1.2vw, 14px); color: #ffdadc; }
+
+/* life */
+.life { overflow: hidden; border-radius: 30px; box-shadow: 0 40px 70px -40px #35080b99; }
+.life img { display: block; width: 100%; height: auto; }
+.otext p + p { margin-top: 12px; }
+
 /* cta */
 .cta { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; padding: clamp(32px, 5vw, 60px); border-radius: 32px; color: #fff; background: linear-gradient(120deg, #6b1523, #3d0d15 55%, #1f070b); box-shadow: 0 40px 80px -40px #35080bcc; }
 .cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("/images/footer-molecules.svg") 0 10px / 150px 86.6px repeat; opacity: .45; mask-image: radial-gradient(ellipse 70% 120% at 100% 0%, #000, transparent 75%); }
@@ -151,6 +164,7 @@
   .flip .shot { order: 0; }
   .steps { grid-template-columns: repeat(2, 1fr); row-gap: 40px; } .steps::before { display: none; }
   .serve { grid-template-columns: repeat(2, 1fr); }
+  .team { grid-template-columns: repeat(2, 1fr); }
   .statsGrid { grid-template-columns: repeat(2, 1fr); row-gap: 36px; } .stat:nth-child(3)::before { display: none; }
 }
 @media (max-width: 600px) {

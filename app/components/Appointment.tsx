@@ -18,7 +18,14 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export default function Appointment() {
+const defaultCopy = {
+  pill: "Get in touch", title: "Talk to our", titleAccent: "pharma team",
+  text: "Speak with us about medicine availability, pricing, cold chain and export requirements. Our team replies quickly.",
+  points: ["Medicine availability and pricing", "Export documentation guidance", "Cold chain and packaging support"],
+  callLabel: "Call anytime", availability: "Available 24 hours · Export enquiries welcome",
+};
+
+export default function Appointment({ copy = defaultCopy }: { copy?: typeof defaultCopy }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [ok, setOk] = useState(false);
@@ -54,13 +61,11 @@ export default function Appointment() {
       <div className={styles.banner}>
         <div className={styles.layout}>
           <div className={styles.copy}>
-            <span className={styles.pill}>Get in touch</span>
-            <h2 id="appointment-title">Talk to our <em>pharma team</em></h2>
-            <p>Speak with us about medicine availability, pricing, cold chain and export requirements. Our team replies quickly.</p>
+            <span className={styles.pill}>{copy.pill}</span>
+            <h2 id="appointment-title">{copy.title} <em>{copy.titleAccent}</em></h2>
+            <p>{copy.text}</p>
             <ul className={styles.points}>
-              <li>Medicine availability and pricing</li>
-              <li>Export documentation guidance</li>
-              <li>Cold chain and packaging support</li>
+              {copy.points.map(p => <li key={p}>{p}</li>)}
             </ul>
             <div className={styles.hours}>
               <div className={styles.phoneIcon}>
@@ -69,9 +74,9 @@ export default function Appointment() {
                 </svg>
               </div>
               <div>
-                <small>Call anytime</small>
+                <small>{copy.callLabel}</small>
                 <a href="tel:+919999501258">+91 99995 01258</a>
-                <p>Available 24 hours · Export enquiries welcome</p>
+                <p>{copy.availability}</p>
               </div>
             </div>
           </div>

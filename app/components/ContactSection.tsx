@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./ContactSection.module.css";
 
 const officeName = "BioZest Healthcare Pvt. Ltd.";
-const address = "Unit No. 101, First Floor, Plot No. 8, Service Centre, Aggarwal Arcade, Sector 5, Rohini, New Delhi - 110085, India";
+const address = "Unit No. 101, First Floor, DDA Service Centre, Above Muthoot Finance, Aggrawal Arcade, Sector 5, Rohini, Delhi – 110085, India";
 const officePin = "28.70104,77.09777";
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${officeName}, ${address}`)}`;
 const pinUrl = `https://www.google.com/maps/search/?api=1&query=${officePin}`;
@@ -202,7 +202,7 @@ export function OfficeMap() {
           <p className="mt-2 max-w-2xl text-muted">{address}</p>
         </div>
         <a className="rounded-full border border-line px-6 py-3 font-semibold text-brand hover:bg-tint"
-          href={directionsUrl} target="_blank" rel="noopener noreferrer">Get directions ?</a>
+          href={directionsUrl} target="_blank" rel="noopener noreferrer">Get directions →</a>
       </div>
       <div className={styles.mapFrame}>
         <div className={styles.mapBox}>

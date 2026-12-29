@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { groups, categoryHref } from "../products/data";
+import { categoryHref, type ProductGroup } from "../products/data";
 import styles from "./ProductMenu.module.css";
 
-export default function ProductMenu({ visible }: { visible: boolean }) {
+export default function ProductMenu({ visible, groups }: { visible: boolean; groups: ProductGroup[] }) {
   const [active, setActive] = useState(0);
   const group = groups[active] ?? groups[0];
 

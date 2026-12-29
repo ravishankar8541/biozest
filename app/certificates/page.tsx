@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Navbar from "../components/Navbar";
 import CertificateGallery, { type Certificate } from "../components/CertificateGallery";
+import { getBanners, getCertificates } from "@/lib/data";
 
 export const metadata = {
   title: "Certificates & Licenses | BioZest Healthcare",
@@ -8,69 +9,28 @@ export const metadata = {
     "Company registration, GST, import-export, FSSAI and ISO 9001:2015 certificates of BioZest Healthcare Pvt. Ltd.",
 };
 
-const certificates: Certificate[] = [
-  {
-    slug: "incorporation",
-    title: "Certificate of Incorporation",
-    authority: "Ministry of Corporate Affairs",
-    idLabel: "CIN",
-    idValue: "U24100DL2013PTC260776",
-    note: "Incorporated on 23 November 2013, Delhi.",
-    image: "/certificates/incorporation.webp",
-  },
-  {
-    slug: "gst",
-    title: "GST Registration Certificate",
-    authority: "Government of India · GST",
-    idLabel: "GSTIN",
-    idValue: "07AAFCB7330L1ZK",
-    note: "Regular registration, valid from 01 July 2017.",
-    image: "/certificates/gst.webp",
-  },
-  {
-    slug: "iec",
-    title: "Importer-Exporter Code (IEC)",
-    authority: "Directorate General of Foreign Trade",
-    idLabel: "IEC",
-    idValue: "AAFCB7330L",
-    note: "Issued 13 May 2023.",
-    image: "/certificates/iec.webp",
-  },
-  {
-    slug: "fssai",
-    title: "FSSAI Registration",
-    authority: "Food Safety and Standards Authority of India",
-    idLabel: "Registration No.",
-    idValue: "23325001004405",
-    note: "Wholesaler & distributor. Valid up to 23 September 2031.",
-    image: "/certificates/fssai.webp",
-  },
-  {
-    slug: "iso-9001",
-    title: "ISO 9001:2015",
-    authority: "International Benchmarking & Certifications",
-    idLabel: "Certificate No.",
-    idValue: "QM/2611BE/4216",
-    note: "Quality Management System. Valid up to 03 November 2029.",
-    image: "/certificates/iso-9001.webp",
-  },
-];
+export default async function Certificates() {
+  const b = await getBanners();
+  const certificates = (await getCertificates()).map((c, i) => ({
+    slug: String((c as { slug?: string }).slug ?? (c as { id?: string }).id ?? i),
+    title: String(c.title ?? ""), authority: String(c.authority ?? ""),
+    idLabel: String(c.idLabel ?? ""), idValue: String(c.idValue ?? ""),
+    note: String(c.note ?? ""), image: String(c.image ?? ""),
+  })) satisfies Certificate[];
+  const stats = [
+    { value: String(certificates.length).padStart(2, "0"), label: "Certifications & licences" },
+    { value: "2013", label: "Incorporated in Delhi" },
+    { value: "ISO 9001", label: "Quality management certified" },
+    { value: "IEC", label: "Authorised to import & export" },
+  ];
 
-const stats = [
-  { value: "05", label: "Certifications & licences" },
-  { value: "2013", label: "Incorporated in Delhi" },
-  { value: "ISO 9001", label: "Quality management certified" },
-  { value: "IEC", label: "Authorised to import & export" },
-];
-
-export default function Certificates() {
   return (
     <>
       <Navbar />
       <main className="bg-[#fffbfb] pb-24 text-wine">
         <section
           className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
-          style={{ backgroundImage: "url(/about-banner.webp)" }}
+          style={{ backgroundImage: `url(${b.certificatesImage})` }}
           aria-label="Certificates banner"
         >
           <div className="mx-auto w-full max-w-6xl px-6">
@@ -78,11 +38,9 @@ export default function Certificates() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#c9a46a]" /> Verified &amp; compliant
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-              Certificates <span className="font-serif italic text-brand">&amp; Licenses</span>
+              {b.certificatesTitle} <span className="font-serif italic text-brand">{b.certificatesAccent}</span>
             </h1>
-            <p className="mt-3 max-w-md text-base text-muted sm:text-lg">
-              Registered, compliant and quality certified.
-            </p>
+            <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.certificatesText}</p>
           </div>
         </section>
         <section className="relative z-10 mx-auto -mt-12 max-w-[1560px] px-4 sm:px-8" aria-label="Highlights">

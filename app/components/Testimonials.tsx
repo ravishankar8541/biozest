@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import styles from "./Testimonials.module.css";
 
-type Review = {
+export type Review = {
   id: number;
   quote: string;
   name: string;
@@ -11,106 +11,6 @@ type Review = {
   country: string;
 };
 
-const reviews: Review[] = [
-  {
-    id: 1,
-    quote:
-      "Quick delivery and helpful support from the team. A positive customer service experience.",
-    name: "Annu Kumari",
-    location: "Delhi",
-    country: "India",
-  },
-  {
-    id: 2,
-    quote:
-      "A positive service experience with prompt assistance, timely delivery and reasonable pricing.",
-    name: "Johny",
-    location: "Faridabad, Haryana",
-    country: "India",
-  },
-  {
-    id: 3,
-    quote:
-      "The team handled the order efficiently and provided helpful assistance throughout the process. Neelam was cooperative and supportive.",
-    name: "Koushik Mandaa",
-    location: "Kolkata, West Bengal",
-    country: "India",
-  },
-  {
-    id: 4,
-    quote:
-      "Helpful communication and affordable medicine prices. The assistance provided by the team was appreciated.",
-    name: "Saran Pradhan",
-    location: "Lucknow, Uttar Pradesh",
-    country: "India",
-  },
-  {
-    id: 5,
-    quote:
-      "Professional staff, timely delivery and helpful customer coordination contributed to a positive purchasing experience.",
-    name: "Gaurav",
-    location: "Delhi",
-    country: "India",
-  },
-  {
-    id: 6,
-    quote:
-      "Responsive communication, efficient delivery and good cooperation from the team throughout the ordering process.",
-    name: "Sunil Kumar",
-    location: "Ambala, Haryana",
-    country: "India",
-  },
-  {
-    id: 7,
-    quote:
-      "Timely delivery and helpful assistance from the staff throughout the ordering process made for a positive experience.",
-    name: "Teena Rani",
-    location: "Haridwar, Uttarakhand",
-    country: "India",
-  },
-  {
-    id: 8,
-    quote:
-      "Satisfied with the deal and the helpful assistance provided by Shalu during the purchasing process.",
-    name: "Sukhwinder",
-    location: "Ludhiana, Punjab",
-    country: "India",
-  },
-  {
-    id: 9,
-    quote:
-      "A positive experience across multiple orders, with consistent customer service, helpful communication and timely delivery.",
-    name: "Md Alle Mustafa",
-    location: "Faridabad, Haryana",
-    country: "India",
-  },
-  {
-    id: 10,
-    quote:
-      "Prompt responses, attentive customer support and competitive pricing. The assistance provided by the team was appreciated.",
-    name: "Khageshwar Patel",
-    location: "Jashpurnagar, Chhattisgarh",
-    country: "India",
-  },
-  {
-    id: 11,
-    quote:
-      "Quick and dependable delivery service, including delivery to distant locations. A positive experience with the delivery process.",
-    name: "Prashant",
-    location: "New Delhi",
-    country: "India",
-  },
-  {
-    id: 12,
-    quote:
-      "Reasonable pricing, proper packaging and timely delivery, along with responsive customer support during the ordering process.",
-    name: "Umesh",
-    location: "Belagavi, Karnataka",
-    country: "India",
-  },
-];
-
-// Add authentic international client reviews here.
 function Avatar({ id }: { id: number }) {
   const [background, skin, shirt] = [
     ["#f6dcd9", "#d89165", "#882940"],
@@ -138,7 +38,7 @@ function Avatar({ id }: { id: number }) {
   );
 }
 
-export default function Testimonials() {
+export default function Testimonials({ reviews, label, title }: { reviews: Review[]; label: string; title: string }) {
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(3);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -176,8 +76,8 @@ export default function Testimonials() {
     <section className={styles.section} aria-labelledby="testimonials-title"
       onFocus={event => setFocused(event.target.matches(":focus-visible"))}
       onBlur={() => setFocused(false)}>
-      <p className={styles.label}>What our customers say</p>
-      <h2 id="testimonials-title">Real People. Real Health Journeys.</h2>
+      <p className={styles.label}>{label}</p>
+      <h2 id="testimonials-title">{title}</h2>
       <div className={styles.slider}>
         <button type="button" aria-label="Previous reviews" onClick={() => move(-1)}>‹</button>
         <div key={page} className={styles.cards} aria-live={paused ? "polite" : "off"}

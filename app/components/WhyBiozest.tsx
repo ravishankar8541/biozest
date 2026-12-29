@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-function Counter({ value, suffix, meter = false }: { value: number; suffix: string; meter?: boolean }) {
+function Counter({ value, suffix, meter = false, label = "" }: { value: number; suffix: string; meter?: boolean; label?: string }) {
   const ref = useRef<HTMLElement>(null);
   const [display, setDisplay] = useState(value);
 
@@ -36,7 +36,7 @@ function Counter({ value, suffix, meter = false }: { value: number; suffix: stri
     return (
       <div className="mb-9 max-w-[620px]">
         <div className="mb-3 flex items-center justify-between gap-3 text-lg font-semibold text-wine">
-          <span>Customer Satisfaction</span>
+          <span>{label}</span>
           <strong ref={ref} className="tabular-nums text-brand">{display}{suffix}</strong>
         </div>
         <div className="h-2.5 overflow-hidden rounded-full bg-brand/10" aria-hidden="true">
@@ -63,34 +63,32 @@ const stats = [
   },
 ];
 
-export default function WhyBiozest() {
+export type WhyData = typeof import("@/lib/defaults").homeDefaults.why;
+
+export default function WhyBiozest({ c }: { c: WhyData }) {
   return (
     <section aria-labelledby="why-title" className="wb-section">
       <div className="wb-inner">
         <div className="wb-content">
           <p className="wb-pill">
-            <span /> Who We Are
+            <span /> {c.pill}
           </p>
           <h2 id="why-title" className="wb-title">
-            From New Delhi to <em>global markets</em>
+            {c.title} <em>{c.titleAccent}</em>
           </h2>
-          <p className="wb-text">
-            BioZest Healthcare supplies tablets, capsules and injections to
-            hospitals and pharmaceutical distributors. Our team helps buyers
-            confirm availability and arrange export documentation.
-          </p>
+          <p className="wb-text">{c.text}</p>
 
-          <Counter value={99} suffix="%" meter />
+          <Counter value={c.meterValue} suffix="%" meter label={c.meterLabel} />
 
           <div className="wb-stats">
-            {stats.map((s) => (
-              <div key={s.value} className="wb-stat">
+            {c.stats.map((st, i) => (
+              <div key={i} className="wb-stat">
                 <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  {s.icon}
+                  {stats[i % stats.length].icon}
                 </svg>
                 <div>
-                  <Counter value={s.value} suffix={s.suffix} />
-                  <span>{s.label}</span>
+                  <Counter value={st.value} suffix={st.suffix} />
+                  <span>{st.label}</span>
                 </div>
               </div>
             ))}
@@ -98,7 +96,7 @@ export default function WhyBiozest() {
 
           <div className="wb-actions">
             <Link href="/molecules" className="wb-btn">
-              Explore Molecules <i aria-hidden="true">&#8599;</i>
+              {c.button} <i aria-hidden="true">&#8599;</i>
             </Link>
             <a href="tel:+919999501258" className="wb-call">
               <span className="wb-call-icon">
@@ -107,7 +105,7 @@ export default function WhyBiozest() {
                 </svg>
               </span>
               <span>
-                <small>Call BioZest</small>
+                <small>{c.callLabel}</small>
                 <b>99995 01258</b>
               </span>
             </a>
@@ -116,7 +114,7 @@ export default function WhyBiozest() {
 
         <div className="wb-visual" aria-hidden="true">
           <div className="wb-orbit" />
-          <Image src="/images/pharma-team.png" alt="" width={1254} height={1254}
+          <Image src={c.image} alt="" width={1254} height={1254}
             sizes="(max-width: 960px) 90vw, 560px" />
         </div>
       </div>

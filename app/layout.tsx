@@ -4,6 +4,8 @@ import "./globals.css";
 import Footer from "./components/Footer";
 import Preloader from "./components/Preloader";
 import CustomCursor from "./components/CustomCursor";
+import { getSettings } from "@/lib/data";
+import HideOnAdmin from "./components/HideOnAdmin";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,10 +17,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "BioZest Healthcare Pvt. Ltd.",
-  description: "BioZest Healthcare supplies and exports pharmaceutical tablets, capsules and injections from New Delhi, India.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const st = await getSettings();
+  return {
+    title: st.siteTitle,
+    description: st.siteDescription,
+    ...(st.favicon ? { icons: { icon: st.favicon } } : {}),
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -28,10 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       {/* Browser extensions may add cz-shortcut-listen before hydration. */}
       <body suppressHydrationWarning className="min-h-full flex flex-col">
-        <Preloader />
-        <CustomCursor />
+        <HideOnAdmin><Preloader /></HideOnAdmin>
+        <HideOnAdmin><CustomCursor /></HideOnAdmin>
         {children}
-        <Footer />
+        <HideOnAdmin><Footer /></HideOnAdmin>
       </body>
     </html>
   );

@@ -98,3 +98,7 @@ export const findCategory = (slug: string) => {
   const category = categories.find(c => c.slug === slug);
   return category && { category, group: groups.find(g => g.slug === category.group)! };
 };
+
+// Built-in defaults for lib/data.ts (the live lists come from MongoDB once edited in /admin).
+export const staticCategories: ProductCategory[] = categories;
+export const staticGroups: Omit<ProductGroup, "items">[] = groups.map(({ items, ...g }) => g);

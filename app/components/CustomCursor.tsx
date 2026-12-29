@@ -64,7 +64,7 @@ function CursorEffect() {
     function over(e: PointerEvent) {
       const node = e.target as Element;
       setState(
-        node.closest(".main-header, .site-footer")
+        node.closest(".main-header, .site-footer, #contact, form")
           ? "off"
           : node.closest("a, button, input, textarea, select, label, summary, [role='button']")
           ? "link"

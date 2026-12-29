@@ -1,5 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { getDb } from "@/lib/mongo";
 
 export async function POST(request: Request) {
   if (request.headers.get("content-type") !== "application/json" ||
@@ -16,11 +15,9 @@ export async function POST(request: Request) {
       !/^\+?[\d ()-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))) {
     return new Response(null, { status: 400 });
   }
-  const dir = join(process.cwd(), "appointment-data");
   try {
-    await mkdir(dir, { recursive: true, mode: 0o700 });
-    const record = { first, last, email, phone, message, received: new Date() };
-    await writeFile(join(dir, crypto.randomUUID() + ".json"), JSON.stringify(record), { flag: "wx", mode: 0o600 });
+    const db = await getDb();
+    await db.collection("enquiries").insertOne({ first, last, email, phone, message, received: new Date() });
     return new Response(null, { status: 201 });
   } catch {
     return new Response(null, { status: 503 });

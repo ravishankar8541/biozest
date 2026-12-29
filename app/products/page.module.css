@@ -204,3 +204,30 @@
 }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes float { 50% { translate: 0 -8px; } }
+
+@keyframes rangeRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rangeLine {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rangeIntro > * {
+    animation: rangeRise 650ms ease-out backwards;
+  }
+
+  .rangeIntro > div { animation: rangeLine 600ms ease-out 140ms backwards; }
+  .rangeIntro > p { animation-delay: 220ms; }
+  .rangeIntro > span { animation-delay: 320ms; }
+
+  @supports (animation-timeline: view()) {
+    .rangeIntro > * {
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+}

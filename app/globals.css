@@ -71,7 +71,9 @@ body {
   .main-header {
     transition: background .3s, box-shadow .3s;
   }
-  .nav-container { transition: height .3s ease; }
+  /* Animate only while shrinking. Growing back is instant, otherwise a fast
+     scroll to the top shows a gap between the header and the page content. */
+  .main-header[data-scrolled="true"] .nav-container { transition: height .3s ease; }
 }
 .main-header {
   position: fixed;
@@ -114,6 +116,7 @@ body {
   .nav-container { column-gap: clamp(24px, 100vw - 1460px, 80px); }
   .nav-menu { flex: 1; min-width: 0; justify-content: space-between; }
   .nav-search { order: 1; min-width: 0; }
+  .nav-list { margin-inline: auto; } /* menu sits centred between logo and search */
   .nav-list > .nav-item > .nav-link { padding-inline: clamp(7px, calc(3vw - 34px), 14px); }
 }
 .nav-item {
@@ -291,7 +294,7 @@ button.nav-link { cursor: pointer; text-align: left; }
 }
 .hero-video-wrapper {
   position: absolute;
-  inset: 0;
+  inset: var(--nav-height) 0 0 0; /* video starts right below the navbar */
   z-index: 0;
 }
 .hero-bg-video {
@@ -693,7 +696,7 @@ button.nav-link { cursor: pointer; text-align: left; }
   background: linear-gradient(90deg, transparent, var(--rose), var(--blush), var(--rose), transparent);
 }
 .footer-cta {
-  max-width: 1320px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 56px 0 44px;
   display: flex;
@@ -743,7 +746,7 @@ button.nav-link { cursor: pointer; text-align: left; }
 .footer-cta-btn:hover span { transform: translateX(5px); }
 
 .footer-grid {
-  max-width: 1320px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 56px 0 48px;
   display: grid;
@@ -830,7 +833,7 @@ button.nav-link { cursor: pointer; text-align: left; }
   border: 1px solid rgba(255, 218, 220, 0.2);
 }
 .footer-bottom {
-  max-width: 1320px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 22px 0 26px;
   display: flex;
@@ -1023,7 +1026,7 @@ button.nav-link { cursor: pointer; text-align: left; }
   inset: 0;
   background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%)
     no-repeat 150% 0 / 250% 100%;
-  mask: url("/images/biozest-logo-new.png") center / 100% 100% no-repeat;
+  mask: var(--logo) center / 100% 100% no-repeat;
   animation: preloader-shine 0.9s ease-in-out 1.15s forwards;
 }
 .preloader-bar {
@@ -1298,3 +1301,27 @@ html { overflow-x: clip; }
   transition: transform 0.2s, background 0.2s;
 }
 .hero-sound-toggle:hover { transform: scale(1.08); background: rgb(53 8 11 / 70%); }
+
+/* search suggestions under the navbar search bar */
+.nav-search { overflow: visible; }
+.nav-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 100%;
+  min-width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 60;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgb(53 8 11 / 18%);
+  text-align: left;
+}
+.nav-suggestions li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 14px; color: #2a1a1b; cursor: pointer; }
+.nav-suggestions li + li { border-top: 1px solid var(--line); }
+.nav-suggestions li[aria-selected="true"] { background: #f7e7e9; }
+.nav-suggestions li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-suggestions li small { flex: none; padding: 2px 8px; border-radius: 6px; background: #f1ecec; color: #6b5557; font-size: 11px; }
+@media (max-width: 480px) { .nav-suggestions { min-width: 0; } }

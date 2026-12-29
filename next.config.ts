@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForDev: false,
   },
   cacheComponents: true,
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
