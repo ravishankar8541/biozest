@@ -59,20 +59,21 @@ export default function HealthcareHighlights({ items }: { items: { title: string
   }, []);
 
   return (
-    <section aria-label="Our commitments" className="mx-[var(--frame-gap)] bg-[#fff8f7] px-4 py-3 md:py-9">
-      <ul ref={list} className="mx-auto grid max-w-[1440px] divide-y divide-[#751b2621] md:grid-cols-5 md:divide-x md:divide-y-0">
+    <section aria-label="Our commitments" className="mx-[var(--frame-gap)] bg-[#fff8f7] px-4 py-9 max-md:px-1 max-md:py-5">
+      {/* one row of five on every screen; phones only get smaller icons and text */}
+      <ul ref={list} className="mx-auto grid max-w-[1440px] grid-cols-5 divide-x divide-[#751b2621]">
         {highlights.map(({ title, description, icon, motion }) => (
           <li key={title} data-motion={motion}
             onPointerEnter={event => animateIcon(event.currentTarget, motion)}
-            className="group flex items-center gap-4 px-2 py-4 md:flex-col md:justify-start md:py-0 md:text-center">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f7e6e6] text-[#751b26] motion-safe:transition-colors duration-300 group-hover:bg-[#751b26] group-hover:text-white lg:size-16">
-              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            className="group flex min-w-0 flex-col items-center justify-start gap-4 px-2 text-center max-md:gap-2 max-md:px-0.5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f7e6e6] text-[#751b26] motion-safe:transition-colors duration-300 group-hover:bg-[#751b26] group-hover:text-white max-md:size-10 lg:size-16">
+              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="max-md:size-5">
                 <path d={icon} />
               </svg>
             </span>
             <div>
-              <h2 className="font-semibold leading-tight text-[#460f16] md:mx-auto md:max-w-[9em] lg:text-lg">{title}</h2>
-              <p className="mt-1 max-w-[21rem] text-sm leading-relaxed text-[#685455] md:mx-auto md:mt-2 md:max-w-[12em]">{description}</p>
+              <h2 className="mx-auto max-w-[9em] font-semibold leading-tight text-[#460f16] max-md:text-[clamp(8px,2.5vw,14px)] lg:text-lg">{title}</h2>
+              <p className="mx-auto mt-2 max-w-[12em] text-sm leading-relaxed text-[#685455] max-md:mt-1 max-md:text-[clamp(7.5px,2.3vw,12px)] max-md:leading-snug">{description}</p>
             </div>
           </li>
         ))}

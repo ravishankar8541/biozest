@@ -17,6 +17,16 @@ const stats = [
   { to: 0, text: "Global", label: "Export Reach" },
 ];
 
+// Each of these has its certificate on the /certificates page.
+const credentials = [
+  ["Drug Licence", "Wholesale, Form 20B"],
+  ["ISO 9001:2015", "Quality management"],
+  ["GST Registered", "Since 2017"],
+  ["IEC Holder", "Import-export code"],
+  ["FSSAI", "Registered"],
+  ["Pvt. Ltd.", "Incorporated 2013"],
+];
+
 const steps = [
   { n: "01", title: "Share your requirement", text: "Send us the medicine name, strength, quantity and destination." },
   { n: "02", title: "Availability & quotation", text: "We confirm stock and share a clear, competitive quote quickly." },
@@ -80,13 +90,18 @@ export default function AboutContent() {
           <div data-reveal style={d(150)} className={styles.copy}>
             <span className={styles.eyebrow}>Who we are</span>
             <h2>Trusted pharmaceutical supply, <em>delivered with care</em></h2>
-            <p>BioZest Healthcare Pvt. Ltd. is a New Delhi based supplier and exporter of pharmaceutical injections, tablets, capsules and infusion solutions. Since 2013 we have helped hospitals, distributors and retailers find the medicines they need — at fair prices and on dependable timelines.</p>
-            <p>We combine careful sourcing with responsive service, so every enquiry gets a clear answer and every order is handled with the same attention to quality.</p>
+            <p>BioZest Healthcare Pvt. Ltd. is a New Delhi based wholesaler, distributor and exporter of pharmaceutical medicines, incorporated in 2013. We source and supply injections, tablets, capsules and infusions, including anti-cancer, antibiotic, antifungal, nephrology, IVF and critical care medicines.</p>
+            <p>Hospitals, healthcare institutions, pharmacies, distributors and international buyers come to us for careful sourcing, clear pricing and dependable supply.</p>
             <ul className={styles.checks}>
               {["Quality-checked medicines", "Clear and fair pricing", "Export documentation support", "Round-the-clock phone assistance"].map((t) => (
                 <li key={t}><span><svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="m5 12 4 4 10-10" /></svg></span>{t}</li>
               ))}
             </ul>
+            <Link href="/certificates" className={styles.creds}>
+              {credentials.map(([name, detail]) => (
+                <span key={name}><b>{name}</b><small>{detail}</small></span>
+              ))}
+            </Link>
             <div className={styles.btns}>
               <Link href="/contact" className={styles.btn}>Get in Touch <span aria-hidden="true">→</span></Link>
               <a href="tel:+919999501258" className={`${styles.btn} ${styles.ghost}`}>Call +91 99995 01258</a>

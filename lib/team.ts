@@ -6,5 +6,6 @@ export const team = [
   { img: "shalu-rai", name: "Shalu Rai", role: "Sales Manager" },
   { img: "babli-kumari", name: "Babli Kumari", role: "Sales Executive" },
   { img: "sanjana", name: "Sanjana", role: "Sales Executive" },
-  { img: "ketan", name: "Ketan", role: "Delivery & Office Coordinator" },
+  { img: "sapna-rana-team", name: "Sapna Rana", role: "Sales Executive" },
+  { img: "ketan",name: "Ketan", role: "Delivery & Office Coordinator" },
 ];

@@ -1,4 +1,5 @@
 import { categories as galleryCategories } from "./gallery";
+import { staticGroups } from "../app/products/data";
 // Shared by the admin UI (to draw forms) and the API (to validate what gets saved).
 export type FieldType = "text" | "textarea" | "image" | "images" | "images" | "number" | "select" | "bool" | "specs" | "strings" | "list";
 export type Field = {
@@ -13,14 +14,7 @@ export type Field = {
 export type CollectionDef = { key: string; label: string; icon: string; title: string; subtitle?: string; fields: Field[]; readOnly?: boolean; slugFrom?: string };
 export type SingletonDef = { key: string; label: string; icon: string; fields: Field[]; hint?: string };
 
-export const groupOptions = [
-  { value: "injectables-tablets", label: "Injectables & Tablets" },
-  { value: "oncology-cancer-care", label: "Oncology & Cancer Care" },
-  { value: "anti-infectives", label: "Anti-Infectives" },
-  { value: "antifungal", label: "Antifungal" },
-  { value: "womens-health-ivf", label: "Women's Health & IVF" },
-  { value: "critical-care-hematology", label: "Critical Care & Hematology" },
-];
+export const groupOptions = staticGroups.map(g => ({ value: g.slug, label: g.label }));
 
 export const collections: CollectionDef[] = [
   { key: "products", label: "Products", icon: "💊", title: "name", subtitle: "category", fields: [

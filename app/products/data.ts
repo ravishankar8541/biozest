@@ -75,22 +75,27 @@ const raw: [label: string, slug: string][] = [
 ];
 
 const defs = [
-  { slug: "oncology-cancer-care", label: "Oncology & Cancer Care", blurb: "Anti cancer injections, tablets and targeted therapies", icon: "🎗️", image: "/range-oncology.webp", test: /^(?!pharma).*(cancer|azacitidine|gemcitabain|trastuzumab|denosumab)/i },
-  { slug: "anti-infectives", label: "Anti-Infectives", blurb: "Antibiotics, carbapenems and anti-viral medicines", icon: "🧫", image: "/range-antibiotic.webp", test: /antibiotic|meropenem|ceftazidime|doripenem|infective|hiv|arteether/i },
-  { slug: "antifungal", label: "Antifungal", blurb: "Antifungal injections and medicines", icon: "💊", image: "/range-antifungal.webp", test: /fungal|fluconazole|posaconazole/i },
-  { slug: "womens-health-ivf", label: "Women's Health & IVF", blurb: "Fertility, progesterone and vaginal care", icon: "🌸", image: "/range-pharma.webp", test: /ivf|crinone|vaginal|progesterone/i },
-  { slug: "critical-care-hematology", label: "Critical Care & Hematology", blurb: "Anticoagulants, erythropoietin, iron and critical care", icon: "🩸", image: "/vials.webp", test: /enoxaparin|erythropo|ferric|streptokinase|critical|anti d|methylpred/i },
+  { slug: "oncology", label: "Oncology Division", blurb: "Anti cancer injections, tablets and targeted therapies", icon: "🎗️", image: "/range-oncology.webp", test: /^(?!pharma).*(cancer|azacitidine|gemcitabain|trastuzumab)/i },
+  { slug: "medical-devices", label: "Medical Devices", blurb: "Devices for hospital and patient care", icon: "🩺", image: "/vials.webp", test: /device/i },
+  { slug: "rheumatology", label: "Rheumatology Division", blurb: "Bone, joint and inflammation care", icon: "🦴", image: "/range-pharma.webp", test: /denosumab|teriparatide|diclofenac|methylpred/i },
+  { slug: "nephrology", label: "Nephrology Division", blurb: "Erythropoietin and kidney care support", icon: "💧", image: "/vials.webp", test: /erythropo/i },
+  { slug: "hematology", label: "Hematology Division", blurb: "Anticoagulants, iron and blood care", icon: "🩸", image: "/vials.webp", test: /enoxaparin|ferric|anti d\b/i },
+  { slug: "diabetes", label: "Diabetes Division", blurb: "Insulin and anti-diabetic medicines", icon: "🍬", image: "/range-pharma.webp", test: /diabet|insulin/i },
+  { slug: "antibiotics", label: "Antibiotics Division", blurb: "Antibiotics, antifungals and anti-viral medicines", icon: "🧫", image: "/range-antibiotic.webp", test: /antibiotic|meropenem|ceftazidime|doripenem|infective|hiv|arteether|fungal|fluconazole|posaconazole/i },
+  { slug: "cardiology", label: "Cardiology Division", blurb: "Heart and vascular medicines", icon: "❤️", image: "/vials.webp", test: /streptokinase|cardi/i },
+  { slug: "vaccines", label: "Vaccines Division", blurb: "Vaccines and immunisation products", icon: "💉", image: "/vials.webp", test: /vaccine/i },
+  { slug: "womens-health", label: "Women's Health & IVF", blurb: "Fertility, progesterone and vaginal care", icon: "🌸", image: "/range-pharma.webp", test: /ivf|crinone|vaginal|progesterone/i },
   // Catch-all: keep last so it only receives what no other group matched.
-  { slug: "injectables-tablets", label: "Injectables & Tablets", blurb: "General pharmaceutical injections, tablets and capsules", icon: "💉", image: "/range-pharma.webp", test: /.*/ },
+  { slug: "general-medicines", label: "General Medicines", blurb: "General pharmaceutical injections, tablets, capsules and critical care", icon: "💊", image: "/range-pharma.webp", test: /.*/ },
 ];
 
 export const groups: ProductGroup[] = defs.map(({ test, ...g }) => ({ ...g, items: [] }));
+// Division for a category whose saved group is missing or no longer exists.
+export const divisionFor = (label: string) => defs.find(d => d.test.test(label))!.slug;
 for (const [label, slug] of raw) {
-  const i = defs.findIndex(d => d.test.test(label));
-  groups[i].items.push({ slug, label, group: groups[i].slug });
+  const group = groups.find(g => g.slug === divisionFor(label))!;
+  group.items.push({ slug, label, group: group.slug });
 }
-// Catch-all group is shown first.
-groups.unshift(groups.pop()!);
 
 export const categories = groups.flatMap(g => g.items);
 export const categoryHref = (slug: string) => `/products/${slug}`;

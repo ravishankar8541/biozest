@@ -2,7 +2,7 @@ import { defaultGallery, type Photo } from "./gallery";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "./mongo";
 import { defaultCertificates, defaultFaqs, defaultHero, defaultBanners, defaultProductPage, defaultHighlights, defaultSettings, homeDefaults, homeSectionOrder, type HomeKey, defaultTestimonials, defaultMolecules } from "./defaults";
-import { staticCategories, staticGroups, type ProductGroup } from "../app/products/data";
+import { divisionFor, staticCategories, staticGroups, type ProductGroup } from "../app/products/data";
 import { specialProducts } from "./specialProducts";
 import catalogue from "../app/products/catalogue.json";
 import { defaultBlogs } from "./blogDefaults";
@@ -135,7 +135,7 @@ type Category = { slug: string; label: string; group: string };
 
 function buildGroups(cats: Category[]): ProductGroup[] {
   const groups: ProductGroup[] = staticGroups.map(g => ({ ...g, items: [] as Category[] }));
-  for (const c of cats) (groups.find(g => g.slug === c.group) ?? groups[0]).items.push(c);
+  for (const c of cats) (groups.find(g => g.slug === c.group) ?? groups.find(g => g.slug === divisionFor(c.label))!).items.push(c);
   return groups;
 }
 

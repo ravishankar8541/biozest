@@ -74,16 +74,6 @@ export default async function Footer() {
   const tel = (p: string) => "tel:+" + (p.replace(/\D/g, "").length === 10 ? "91" : "") + p.replace(/\D/g, "");
   return (
     <footer className="site-footer">
-      <div className="footer-cta">
-        <div className="footer-cta-text">
-          <h2>Quality medicines. Trusted worldwide.</h2>
-        </div>
-        {/* a plain link, so it also opens the top of the page when you are already on Contact */}
-        <a href="/contact" className="footer-cta-btn">
-          Get in Touch <span aria-hidden="true">&rarr;</span>
-        </a>
-      </div>
-
       <div className="footer-grid">
         <div className="footer-col footer-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}

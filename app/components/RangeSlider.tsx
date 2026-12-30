@@ -32,7 +32,7 @@ export default function RangeSlider({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-w-0 overflow-clip py-1 -my-1">
-      <div ref={track} className="group/range grid grid-flow-col auto-cols-[calc((100%-12px)/2)] gap-3 sm:auto-cols-[calc((100%-36px)/4)] xl:auto-cols-[calc((100%-60px)/4)] max-sm:has-[:focus-visible]:grid-flow-row max-sm:has-[:focus-visible]:grid-cols-2 motion-reduce:grid-flow-row motion-reduce:grid-cols-2 sm:motion-reduce:grid-cols-4">
+      <div ref={track} className="group/range grid grid-flow-col auto-cols-[calc((100%-12px)/2)] gap-3 max-sm:auto-cols-[calc((100%-16px)/3)] max-sm:gap-2 sm:auto-cols-[calc((100%-36px)/4)] xl:auto-cols-[calc((100%-60px)/4)] max-sm:has-[:focus-visible]:grid-flow-row max-sm:has-[:focus-visible]:grid-cols-2 motion-reduce:grid-flow-row motion-reduce:grid-cols-2 max-sm:motion-reduce:grid-cols-3 sm:motion-reduce:grid-cols-4">
         {ordered}
         {count > 1 && (
           <div aria-hidden="true" className="flex flex-col [&>a]:grow max-sm:group-has-[:focus-visible]/range:hidden motion-reduce:hidden" inert>

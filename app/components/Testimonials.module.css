@@ -87,3 +87,21 @@
   .card blockquote { grid-column: span 2; }
   .controls button { width: min(7vw, 24px); }
 }
+/* phones: compact reviews */
+@media (max-width: 639px) {
+  .section { padding: 24px 8px 14px; }
+  .label { font-size: 10px; }
+  .section h2 { margin: 6px auto 14px; font-size: 20px; }
+  .slider { max-width: 340px; }
+  .slider > button { flex-basis: 26px; font-size: 26px; }
+  .card { gap: 8px; grid-template-rows: auto auto; align-content: center; min-height: 160px; padding: 14px; border-radius: 12px; }
+  .avatar { width: 34px; }
+  .card figcaption { font-size: 12.5px; }
+  .card figcaption span { font-size: 10.5px; }
+  .card blockquote { font-size: 12.5px; line-height: 1.6; }
+  .card blockquote::before { font-size: 20px; }
+  .controls { margin-top: 6px; }
+  .controls button { height: 26px; }
+  .controls button:empty::after { width: 5px; height: 5px; }
+  .controls button[aria-current]::after { width: 14px; }
+}

@@ -62,7 +62,7 @@ function DotMap() {
         <span key={name} title={name} className="reach-pin group absolute -translate-x-1/2 -translate-y-full"
           style={{ left: `${(x / 1200) * 100}%`, top: `${(y / 540) * 100}%`, "--i": i } as React.CSSProperties}>
           <span aria-hidden="true" className="reach-pulse" />
-          <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true" className="relative drop-shadow-[0_3px_6px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1">
+          <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true" className="relative max-sm:h-[19px] max-sm:w-[14px] drop-shadow-[0_3px_6px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1">
             <path d="M11 29C4 20 1 15.5 1 11a10 10 0 0 1 20 0c0 4.500-3 9-10 18Z" fill={i === 0 ? "#ffdadc" : "#e0606f"} stroke="#ffdadc" strokeWidth="1.500" />
             <circle cx="11" cy="11" r="3.800" fill={i === 0 ? "#751b26" : "#fff"} />
           </svg>
@@ -103,11 +103,11 @@ export default function OurReach({ c }: { c: ReachData }) {
       <div aria-hidden="true" className="reach-float pointer-events-none absolute -top-40 right-[18%] -z-10 size-[900px] rounded-full bg-[#ad4353]/10" />
       <div aria-hidden="true" className="reach-float reach-float-b pointer-events-none absolute -bottom-72 right-[-10%] -z-10 size-[1000px] rounded-full bg-[#ad4353]/10" />
 
-      <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 py-16 sm:px-10 lg:grid-cols-[1.25fr_auto_1fr] lg:gap-10 lg:py-24">
+      <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 py-16 max-sm:gap-6 max-sm:py-8 sm:px-10 lg:grid-cols-[1.25fr_auto_1fr] lg:gap-10 lg:py-24">
         <div>
           <h2 id="reach-title" style={{ "--d": "0ms" } as React.CSSProperties} className="reach-rise text-5xl font-semibold tracking-tight text-[#ffdadc] lg:text-7xl">{c.title}</h2>
-          <p style={{ "--d": "120ms" } as React.CSSProperties} className="reach-rise mt-2 text-lg text-white/65 lg:text-xl">{c.subtitle}</p>
-          <div className="mt-8 lg:mt-12"><DotMap /></div>
+          <p style={{ "--d": "120ms" } as React.CSSProperties} className="reach-rise mt-2 text-lg text-white/65 max-sm:mt-1 max-sm:text-[13px] lg:text-xl">{c.subtitle}</p>
+          <div className="mt-8 max-sm:mt-4 lg:mt-12"><DotMap /></div>
         </div>
 
         <div aria-hidden="true" className="reach-vline relative hidden h-[75%] w-px self-center bg-white/60 lg:block">
@@ -116,16 +116,16 @@ export default function OurReach({ c }: { c: ReachData }) {
         </div>
 
         <div className="lg:pl-6">
-          <Link href="/about" style={{ "--d": "350ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">{c.indiaTitle} {arrow}</Link>
-          <p style={{ "--d": "500ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">{c.indiaText}</p>
+          <Link href="/about" style={{ "--d": "350ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold max-sm:gap-2.5 max-sm:text-base max-sm:[&>svg]:h-[13px] max-sm:[&>svg]:w-6 text-[#ffdadc] transition-colors hover:text-white">{c.indiaTitle} {arrow}</Link>
+          <p style={{ "--d": "500ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 max-sm:mt-1.5 max-sm:text-[12.5px] max-sm:leading-[1.65] text-white/75">{c.indiaText}</p>
 
-          <div aria-hidden="true" className="reach-hline relative my-10 h-px w-[85%] bg-white/60">
+          <div aria-hidden="true" className="reach-hline relative my-10 h-px max-sm:my-5 w-[85%] bg-white/60">
             <span className="absolute -top-[3px] -left-1 size-[7px] rounded-full bg-white" />
             <span className="absolute -top-[3px] -right-1 size-[7px] rounded-full bg-white" />
           </div>
 
-          <Link href="/contact" style={{ "--d": "900ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold text-[#ffdadc] transition-colors hover:text-white">{c.intlTitle} {arrow}</Link>
-          <p style={{ "--d": "1050ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 text-white/75">{c.intlText}</p>
+          <Link href="/contact" style={{ "--d": "900ms" } as React.CSSProperties} className="reach-rise reach-link inline-flex items-center gap-4 text-3xl font-semibold max-sm:gap-2.5 max-sm:text-base max-sm:[&>svg]:h-[13px] max-sm:[&>svg]:w-6 text-[#ffdadc] transition-colors hover:text-white">{c.intlTitle} {arrow}</Link>
+          <p style={{ "--d": "1050ms" } as React.CSSProperties} className="reach-rise mt-5 text-lg leading-8 max-sm:mt-1.5 max-sm:text-[12.5px] max-sm:leading-[1.65] text-white/75">{c.intlText}</p>
         </div>
       </div>
     </section>

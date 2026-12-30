@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 
 export const metadata = {
   title: "Products | BioZest Healthcare",
-  description: "Browse BioZest Healthcare pharmaceutical products by category: oncology, anti-infectives, antifungal, women's health, critical care, injectables and tablets.",
+  description: "Browse BioZest Healthcare pharmaceutical products by category: oncology, rheumatology, nephrology, hematology, antibiotics, cardiology, women's health and general medicines.",
 };
 
 export default async function ProductsPage() {

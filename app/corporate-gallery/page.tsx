@@ -18,16 +18,28 @@ export default async function CorporateGallery() {
         </header>
         <div className="mx-auto -mt-16 max-w-[1720px] px-[clamp(16px,2vw,36px)] pb-20">
           {photos.length > 0 && <Gallery photos={photos} />}
-          <h2 className="mt-14 mb-7 text-3xl font-bold tracking-tight">Meet our team</h2>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
-            {team.map(({ img, name, role }) => (
-              <figure key={img}>
-                <Image src={`/team/${img}.webp`} alt={name} width={428} height={534}
-                  sizes="(max-width: 768px) 48vw, (max-width: 1720px) 24vw, 398px" className="aspect-[4/5] w-full rounded-2xl object-cover" />
-                <figcaption className="mt-3 font-semibold">{name}<span className="block text-sm font-normal text-muted">{role}</span></figcaption>
-              </figure>
+          <section aria-labelledby="team-title" className="mx-auto mt-20 max-w-[1240px]">
+            <div className="text-center">
+              <p className="text-xs font-bold tracking-[0.24em] text-berry uppercase">The people behind BioZest</p>
+              <h2 id="team-title" className="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Meet our <em className="font-normal text-brand">team</em></h2>
+              <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-20 rounded-full bg-linear-to-r from-transparent via-berry to-transparent" />
+            </div>
+            {/* the first two are the directors: shown larger, on their own row */}
+            {[team.slice(0, 2), team.slice(2)].map((row, i) => (
+              <ul key={i} className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-7">
+                {row.map(({ img, name, role }) => (
+                  <li key={img} className={`group w-[calc(50%-6px)] rounded-[22px] border border-line bg-white p-2 text-center shadow-[0_10px_30px_-18px_#35080b66] transition duration-300 hover:border-berry/40 hover:shadow-[0_24px_45px_-20px_#35080b80] motion-safe:hover:-translate-y-1.5 sm:p-3 ${i ? "md:w-[calc(25%-21px)]" : "md:w-[340px]"}`}>
+                    <div className="overflow-hidden rounded-2xl bg-tint">
+                      <Image src={`/team/${img}.webp`} alt={name} width={428} height={534}
+                        sizes="(max-width: 767px) 48vw, 340px" className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                    </div>
+                    <h3 className="mt-4 font-serif text-base font-semibold leading-snug sm:text-xl">{name}</h3>
+                    <p className="mt-1.5 mb-2 text-[10px] font-semibold tracking-[0.14em] text-berry uppercase sm:text-xs">{role}</p>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </div>
+          </section>
         </div>
       </main>
     </>

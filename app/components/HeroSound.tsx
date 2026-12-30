@@ -69,8 +69,8 @@ export default function HeroSound() {
 
   return (
     <button ref={button} type="button" aria-pressed={on}
-      className="absolute bottom-5 right-5 z-10 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-semibold text-wine shadow-lg transition hover:bg-white">
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      className="absolute bottom-5 right-5 z-10 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-semibold text-wine max-sm:bottom-4 max-sm:right-4 max-sm:gap-1.5 max-sm:px-3 max-sm:py-2 max-sm:text-[11.5px] shadow-lg transition hover:bg-white">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 max-sm:size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M11 5 6 9H3v6h3l5 4V5Z" />
         {on ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12" /> : <path d="m16 9 6 6m0-6-6 6" />}
       </svg>

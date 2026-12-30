@@ -134,7 +134,7 @@ export const defaultSettings = {
   favicon: "",
   siteTitle: "BioZest Healthcare Pvt. Ltd.",
   siteDescription: "BioZest Healthcare supplies and exports pharmaceutical tablets, capsules and injections from New Delhi, India.",
-  footerAbout: "BioZest Healthcare is committed to making quality, affordable medicines accessible to patients across the globe, backed by rigorous quality standards and a growing portfolio of molecules.",
+  footerAbout: "BioZest Healthcare is a New Delhi based trader, distributor and exporter of pharmaceutical medicines, established in 2013. We source a wide range of injections, tablets and capsules and supply them to hospitals, pharmacies, distributors and international buyers.",
   contactPerson: "Ved Prakash",
   address: "Unit No. 101, First Floor, DDA Service Centre, Above Muthoot Finance, Aggrawal Arcade, Sector 5, Rohini, Delhi – 110085, India",
   phone1: "+91 99995 01258",

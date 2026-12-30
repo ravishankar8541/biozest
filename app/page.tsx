@@ -29,7 +29,7 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-      <main>
+      <main className="home-page">
         {order.filter(key => !hidden.includes(key)).map(key => <div key={key} style={{ display: "contents" }}>{sections[key]}</div>)}
       </main>
     </>

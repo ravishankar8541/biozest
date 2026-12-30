@@ -228,3 +228,29 @@
   .phoneIcon { width: 46px; height: 46px; }
   .hours a { font-size: 20px; white-space: nowrap; }
 }
+/* phones: compact section; First and Last name share a row */
+@media (max-width: 639px) {
+  .wrap { margin-top: 24px; }
+  .banner { padding: 20px 14px; border-radius: 18px; }
+  .layout { gap: 18px; }
+  .pill { padding: 5px 12px; font-size: 11px; }
+  .copy h2 { margin: 10px 0 8px; font-size: 23px; }
+  .copy > p { font-size: 12.5px; line-height: 1.6; }
+  .points { gap: 8px; margin-top: 12px; }
+  .points li { gap: 10px; font-size: 12.5px; }
+  .points li::before { width: 20px; height: 20px; font-size: 10px; }
+  .hours { gap: 12px; margin-top: 16px; padding-top: 14px; }
+  .phoneIcon { width: 36px; height: 36px; box-shadow: 0 0 0 4px #ffffff14; }
+  .phoneIcon svg { width: 16px; height: 16px; }
+  .hours small { font-size: 10px; }
+  .hours a { font-size: 17px; }
+  .hours p { font-size: 11px; }
+  .form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 14px; }
+  .icon { left: 11px; top: 13px; width: 15px; height: 15px; }
+  /* 16px typed text stops iPhones zooming in on focus; the placeholder stays small */
+  .form input, .form textarea { height: 42px; padding: 0 8px 0 32px; border-radius: 10px; font-size: 16px; }
+  .form :is(input, textarea)::placeholder { font-size: 12px; }
+  .form textarea { height: 64px; padding-block: 11px; padding-right: 36px; }
+  .form button { gap: 8px; padding: 11px; font-size: 13px; }
+  .status { font-size: 11px; }
+}

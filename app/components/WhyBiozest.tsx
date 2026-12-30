@@ -34,12 +34,12 @@ function Counter({ value, suffix, meter = false, label = "" }: { value: number; 
 
   if (meter) {
     return (
-      <div className="mb-9 max-w-[620px]">
-        <div className="mb-3 flex items-center justify-between gap-3 text-lg font-semibold text-wine">
+      <div className="mb-9 max-w-[620px] max-sm:mb-4">
+        <div className="mb-3 flex items-center justify-between gap-3 text-lg font-semibold text-wine max-sm:mb-1.5 max-sm:text-[13px]">
           <span>{label}</span>
           <strong ref={ref} className="tabular-nums text-brand">{display}{suffix}</strong>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-brand/10" aria-hidden="true">
+        <div className="h-2.5 overflow-hidden rounded-full bg-brand/10 max-sm:h-1.5" aria-hidden="true">
           <div className="h-full rounded-full bg-linear-to-r from-brand to-berry"
             style={{ width: display + "%" }} />
         </div>

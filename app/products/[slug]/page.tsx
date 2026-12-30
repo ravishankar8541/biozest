@@ -107,6 +107,9 @@ async function GroupContent({ slug }: { slug: string }) {
           <i aria-hidden="true">{group.icon}</i>
           <div><h3>{group.label}</h3><p>{group.blurb}</p></div>
         </div>
+        {!group.items.length && (
+          <p className="text-center text-muted">Looking for a medicine from this division? <Link href="/contact" className="text-brand underline">Send us an enquiry</Link>.</p>
+        )}
         <div className={styles.chips}>
           {group.items.map(c => (
             <Link key={c.slug} href={categoryHref(c.slug)} className={styles.chip}>{c.label}<span aria-hidden="true">→</span></Link>
