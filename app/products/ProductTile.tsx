@@ -1,72 +1,77 @@
+import { productRoutes } from "@/lib/productRoutes";
 import Link from "next/link";
+import { getSettings } from "@/lib/data";
+import { waHref } from "@/lib/contact";
 import styles from "./PackPhoto.module.css";
 
 type Props = {
   category: string;
-  product: { slug: string; name: string; image: string; specs: string[][]; availability?: string };
+  product: { slug: string; name: string; image: string; specs: string[][]; mrp?: string; availability?: string };
   badges?: string[];
   eyebrow?: string; // small line above the name; the manufacturer when not given
 };
 
 export const spec = (specs: string[][], label: RegExp) => specs.find(([l]) => label.test(l))?.[1];
-export const quoteHref = (name: string) => "https://wa.me/919999501258?text=" +
-  encodeURIComponent(`Hello BioZest, please share the current price, pack details, batch expiry and availability for ${name}.`);
+export const quoteHref = (phone: string, name: string) =>
+  waHref(phone, `Hello BioZest, please share the current price, pack details, batch expiry and availability for ${name}.`);
 
-export default function ProductTile({ category, product: p, badges, eyebrow }: Props) {
-  const href = `/products/${category}/${p.slug}`;
+export default async function ProductTile({ category, product: p, badges, eyebrow }: Props) {
+  const { phone1 } = await getSettings();
+  const href = (await productRoutes()).legacy.get(category + "/" + p.slug)?.href ?? `/products/${category}/${p.slug}`;
   const top = eyebrow ?? spec(p.specs, /manufactur|marketed|company/i);
-  const price = spec(p.specs, /price|mrp/i);
+  const mrp = p.mrp?.trim() || spec(p.specs, /^m\.?r\.?p\.?$/i);
+  const price = spec(p.specs, /price/i) || (mrp ? "MRP " + mrp : undefined);
   const out = p.availability === "out";
-  const facts = [
-    ["Strength", spec(p.specs, /^strength$/i)],
-    ["Composition", spec(p.specs, /composition/i)],
-    ["Pack", spec(p.specs, /^pack(aging)?( size)?$/i)],
-  ].filter(f => f[1]);
+  // [value, icon path, is price]
+  const facts = ([
+    [spec(p.specs, /^strength$/i), "m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7", false],
+    [spec(p.specs, /composition/i), "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9", false],
+    [spec(p.specs, /^pack(aging)?( size)?$/i), "M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8", false],
+    [price, "M3 12V4h8l10 10-8 8L3 12ZM7.500 8h.01", true],
+  ] as const).filter(f => f[0]);
+  const button = "flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-white transition hover:brightness-125";
 
   return (
-    <li className="group flex w-full max-w-[390px] flex-col rounded-[26px] border border-[#35080b12] bg-white p-3 text-wine shadow-[0_1px_2px_#35080b14,0_12px_24px_-8px_#35080b1f,0_36px_64px_-24px_#35080b40] transition duration-300 hover:-translate-y-1.5 hover:border-brand/40 hover:shadow-[0_2px_4px_#35080b1a,0_20px_36px_-10px_#35080b2e,0_50px_84px_-26px_#35080b66]">
-      <Link prefetch={false} href={href} aria-label={p.name} className="relative block overflow-hidden rounded-[18px]">
+    <li className="group flex w-full max-w-[340px] flex-col overflow-hidden rounded-2xl border border-[#35080b14] bg-white text-left text-wine shadow-[0_2px_6px_#35080b12,0_14px_30px_-16px_#35080b33] transition duration-300 hover:-translate-y-1.5 hover:border-brand/35 hover:shadow-[0_24px_44px_-20px_#35080b66] max-sm:max-w-[360px]">
+      <Link prefetch={false} href={href} aria-label={p.name} className="relative block">
         {p.image ? (
           <span className={styles.studio + " !h-auto !p-0"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.image} alt={p.name} loading="lazy" className={styles.pack + " aspect-5/4 w-full object-contain px-5 pt-12 pb-5 transition-transform duration-500 group-hover:scale-105"} />
+            <img src={p.image} alt={p.name} loading="lazy" className={styles.pack + " aspect-5/4 w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"} />
           </span>
         ) : <span className="grid aspect-5/4 w-full place-items-center bg-tint text-sm text-muted">Photo on request</span>}
-        <span className="absolute top-3 right-3 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-[0_6px_16px_-4px_#35080b40]">
-          <span aria-hidden="true" className={"size-2 rounded-full " + (out ? "bg-[#9b8587]" : "bg-[#1f9d57] ring-4 ring-[#1f9d57]/15")} />
+        <span className={"absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold text-white shadow-[0_4px_10px_-3px_#35080b66] " + (out ? "bg-[#8d7a7c]" : "bg-[#1f9d57]")}>
           {out ? "Out of stock" : "Available"}
         </span>
       </Link>
 
-      <div className="flex flex-1 flex-col px-2 pt-4 pb-1">
-        {top && <span className="text-[11px] font-bold tracking-[0.12em] text-brand uppercase">{top}</span>}
+      <div className="flex flex-1 flex-col p-4">
+        {top && <span className="text-[11px] tracking-wide text-muted uppercase">{top}</span>}
         {badges && <span className="mt-1 flex flex-wrap gap-1">{badges.map(b => <span key={b} className="rounded-full bg-[#f7e7e9] px-2.5 py-0.5 text-[11px] font-semibold text-brand">{b}</span>)}</span>}
-        <h3 className="mt-1 text-xl leading-snug font-bold tracking-tight"><Link prefetch={false} href={href} className="hover:text-brand">{p.name}</Link></h3>
-        <dl className="mt-3 divide-y divide-line text-sm">
-          {facts.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 py-2">
-              <dt className="shrink-0 text-muted">{label}</dt>
-              <dd className="min-w-0 text-right font-semibold wrap-anywhere">{value}</dd>
-            </div>
+        <h3 className="mt-1.5 text-[17px] leading-snug font-bold tracking-tight"><Link prefetch={false} href={href} className="hover:text-brand">{p.name}</Link></h3>
+        <ul className="mt-3 mb-4 grid grid-cols-2 gap-x-3 gap-y-2 text-[13px]">
+          {facts.map(([value, path, isPrice]) => (
+            <li key={path} title={value} className={"flex min-w-0 items-center gap-1.5 " + (isPrice ? "font-bold text-brand" : "text-muted")}>
+              <svg aria-hidden="true" className="size-3.5 shrink-0 text-berry" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+              <span className={isPrice ? "leading-tight" : "truncate"}>{value}</span>
+            </li>
           ))}
-        </dl>
-        <div className="mt-auto pt-3">
-          {price && (
-            <p className="flex flex-wrap items-center justify-between gap-x-3 rounded-2xl border border-brand/10 bg-linear-to-r from-[#fbeef0] to-[#fdf8f7] px-4 py-3">
-              <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Indicative price</span>
-              <span className="text-lg font-bold text-brand">{price}</span>
-            </p>
-          )}
-          <div className="mt-3 grid grid-cols-2 gap-2.5 text-sm font-semibold">
-            <Link prefetch={false} href={href} aria-label={"View " + p.name} className="rounded-full border border-[#35080b26] py-3 text-center transition hover:border-brand hover:bg-[#fbeef0]">
-              View <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
+        </ul>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+          <span className={"flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap " + (out ? "text-[#8d7a7c]" : "text-[#1f9d57]")}>
+            <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+            {out ? "Sold out" : "In Stock"}
+          </span>
+          <span className="flex gap-2">
+            <Link prefetch={false} href={href} aria-label={"View " + p.name} className={button + " bg-wine"}>
+              <svg aria-hidden="true" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0" /></svg>
+              View
             </Link>
-            <a href={quoteHref(p.name)} target="_blank" rel="noopener noreferrer" aria-label={"Get a quote for " + p.name}
-              className="flex items-center justify-center gap-2 rounded-full bg-linear-to-br from-brand to-wine py-3 text-white shadow-[0_12px_22px_-10px_#751b26] transition hover:brightness-125">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700s1.900 2.900 4.500 4c1.700.7 2.300.8 3.100.6.5-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200-.3-.2-.5-.3Z" /></svg>
+            <a href={quoteHref(phone1, p.name)} target="_blank" rel="noopener noreferrer" aria-label={"Get a quote for " + p.name} className={button + " bg-brand"}>
+              <svg aria-hidden="true" className="size-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h7v6l-3 5H4.500l2-5H4V7Zm9 0h7v6l-3 5h-3.500l2-5H13V7Z" /></svg>
               Quote
             </a>
-          </div>
+          </span>
         </div>
       </div>
     </li>

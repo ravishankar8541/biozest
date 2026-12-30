@@ -30,9 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      {/* Browser extensions may add cz-shortcut-listen before hydration. */}
+      {/* Browser extensions may add attributes to <html> or <body> before hydration (data-qb-installed, cz-shortcut-listen). */}
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <HideOnAdmin><Preloader /></HideOnAdmin>
         <HideOnAdmin><CustomCursor /></HideOnAdmin>

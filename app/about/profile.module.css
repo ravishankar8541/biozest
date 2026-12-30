@@ -1,5 +1,5 @@
 .profile {
-  width: min(1160px, 90%);
+  width: min(var(--page-width), 90%);
   margin: auto;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -71,7 +71,7 @@
 .band dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  max-width: 1200px;
+  max-width: var(--page-width);
   margin: auto;
   text-align: center;
 }

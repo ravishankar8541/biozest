@@ -103,7 +103,7 @@ export default function OurReach({ c }: { c: ReachData }) {
       <div aria-hidden="true" className="reach-float pointer-events-none absolute -top-40 right-[18%] -z-10 size-[900px] rounded-full bg-[#ad4353]/10" />
       <div aria-hidden="true" className="reach-float reach-float-b pointer-events-none absolute -bottom-72 right-[-10%] -z-10 size-[1000px] rounded-full bg-[#ad4353]/10" />
 
-      <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 py-16 max-sm:gap-6 max-sm:py-8 sm:px-10 lg:grid-cols-[1.25fr_auto_1fr] lg:gap-10 lg:py-24">
+      <div className="mx-auto grid max-w-[var(--page-width)] items-center gap-12 px-5 py-16 max-sm:gap-6 max-sm:py-8 sm:px-10 lg:grid-cols-[1.25fr_auto_1fr] lg:gap-10 lg:py-24">
         <div>
           <h2 id="reach-title" style={{ "--d": "0ms" } as React.CSSProperties} className="reach-rise text-5xl font-semibold tracking-tight text-[#ffdadc] lg:text-7xl">{c.title}</h2>
           <p style={{ "--d": "120ms" } as React.CSSProperties} className="reach-rise mt-2 text-lg text-white/65 max-sm:mt-1 max-sm:text-[13px] lg:text-xl">{c.subtitle}</p>

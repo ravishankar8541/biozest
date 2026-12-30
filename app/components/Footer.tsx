@@ -78,9 +78,10 @@ export default async function Footer() {
         <div className="footer-col footer-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={st.logo} alt="BioZest Healthcare Pvt. Ltd." />
-          <p>
-            {st.footerAbout}
-          </p>
+          <p>{st.footerAbout}</p>
+          <Link href="/certificates" className="footer-creds">
+            {["Drug Licence", "ISO 9001:2015", "GST Registered", "IEC Holder", "FSSAI"].map(c => <span key={c}>{c}</span>)}
+          </Link>
           {links.length > 0 && (
             <div className="footer-social">
               {links.map((s) => (
@@ -92,7 +93,7 @@ export default async function Footer() {
           )}
         </div>
 
-        <div className="footer-col">
+        <nav className="footer-col" aria-label="Quick links">
           <h3>Quick Links</h3>
           <ul>
             {quickLinks.map((l) => (
@@ -101,9 +102,9 @@ export default async function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
 
-        <div className="footer-col">
+        <nav className="footer-col" aria-label="Product divisions">
           <h3>Our Products</h3>
           <ul>
             {products.map((l) => (
@@ -112,26 +113,23 @@ export default async function Footer() {
               </li>
             ))}
           </ul>
-          <h3 className="footer-sub-h">Working Hours</h3>
-          <ul className="footer-hours">
-            <li>Available 24 Hours</li>
-          </ul>
-        </div>
+        </nav>
 
-        <div className="footer-col">
+        <div className="footer-col footer-reach">
           <h3>Contact Details</h3>
           <ul className="footer-contact">
             <li>
               <span className="fc-icon"><Icon d={iconPerson} /></span>
-              <span>Contact Person: {st.contactPerson}</span>
+              <span><small>Contact Person</small>{st.contactPerson}</span>
             </li>
             <li>
               <span className="fc-icon"><Icon d={iconPin} /></span>
-              <span>{st.address}</span>
+              <span><small>Office</small>{st.address}</span>
             </li>
             <li>
               <span className="fc-icon"><Icon d={iconPhone} /></span>
               <span>
+                <small>Phone</small>
                 <a href={tel(st.phone1)}>{st.phone1}</a>
                 <br />
                 <a href={tel(st.phone2)}>{st.phone2}</a>
@@ -139,13 +137,11 @@ export default async function Footer() {
             </li>
             <li>
               <span className="fc-icon"><Icon d={iconMail} /></span>
-              <a href={"mailto:" + st.email} style={{ overflowWrap: "anywhere" }}>
-                {st.email}
-              </a>
+              <span><small>Email</small><a href={"mailto:" + st.email}>{st.email}</a></span>
             </li>
             <li>
               <span className="fc-icon"><Icon d={iconClock} /></span>
-              <span>{st.supportLine}</span>
+              <span><small>Available 24 Hours</small>{st.supportLine}</span>
             </li>
           </ul>
         </div>
@@ -153,6 +149,7 @@ export default async function Footer() {
 
       <div className="footer-bottom">
         <p>&copy; 2026 BioZest Healthcare Pvt. Ltd. All Rights Reserved.</p>
+        <a href="#" className="footer-top">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
   );

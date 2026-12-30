@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
 import ProductTile from "../../products/ProductTile";
-import { getAllProducts, getGroups, getMolecules } from "@/lib/data";
+import { getAllProducts, getGroups, getMolecules, getSettings } from "@/lib/data";
+import { waHref } from "@/lib/contact";
 import { slugify } from "@/lib/schema";
 import { compositionsOf } from "@/lib/molecule";
 import { unsegment } from "@/lib/urls";
@@ -30,7 +31,7 @@ async function Results({ params, searchParams }: { params: Params; searchParams:
   const term = (await params).term ?? [];
   if (term.length > 1) notFound();
   const text = unsegment(term[0]).trim().slice(0, 100);
-  const [all, groups, molecules] = await Promise.all([getAllProducts(), getGroups(), getMolecules()]);
+  const [all, groups, molecules, { phone1 }] = await Promise.all([getAllProducts(), getGroups(), getMolecules(), getSettings()]);
   // a molecule's address ("abiraterone-acetate") shows its proper name
   const known = text ? molecules.find(m => slugify(m) === slugify(text)) : undefined;
   const q = known ?? text;
@@ -44,7 +45,7 @@ async function Results({ params, searchParams }: { params: Params; searchParams:
   ) : [];
   const matches = needle ? molecules.filter(m => m.toLowerCase().includes(needle)) : [];
   const exact = molecules.find(m => m.toLowerCase() === needle);
-  const quoteFor = (name: string) => "https://wa.me/919999501258?text=" + encodeURIComponent(`Please send me a quote for ${name}`);
+  const quoteFor = (name: string) => waHref(phone1, `Please send me a quote for ${name}`);
   const quote = quoteFor(q);
   const showProducts = type !== "molecules", showMolecules = type !== "products";
   const total = (showProducts ? products.length : 0) + (showMolecules ? matches.length : 0);
@@ -70,7 +71,7 @@ async function Results({ params, searchParams }: { params: Params; searchParams:
         </form>
       </section>
 
-      <div className="mx-auto w-full max-w-6xl px-4">
+      <div className="mx-auto w-full max-w-[var(--page-width)] px-4">
         {!q && <p className="mt-10 text-center text-muted">You can also browse the <Link href="/molecules" className="font-semibold underline">Molecules Directory</Link>.</p>}
 
         {showProducts && products.length > 0 && (

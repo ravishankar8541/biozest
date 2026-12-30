@@ -2,12 +2,12 @@ import { defaultGallery, type Photo } from "./gallery";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "./mongo";
 import { defaultCertificates, defaultFaqs, defaultHero, defaultBanners, defaultProductPage, defaultHighlights, defaultSettings, homeDefaults, homeSectionOrder, type HomeKey, defaultTestimonials, defaultMolecules } from "./defaults";
-import { divisionFor, staticCategories, staticGroups, type ProductGroup } from "../app/products/data";
+import { staticCategories, staticGroups, type ProductGroup } from "../app/products/data";
 import { specialProducts } from "./specialProducts";
 import catalogue from "../app/products/catalogue.json";
 import { defaultBlogs } from "./blogDefaults";
 import { compositionsOf } from "./molecule";
-import { normalizeProduct, slugify } from "./schema";
+import { divisionOf, normalizeProduct, slugify, withSlugs } from "./schema";
 import { moleculeInfo } from "./moleculeInfo";
 
 export type Doc = Record<string, unknown> & { id: string };
@@ -102,17 +102,22 @@ export async function getBlog(slug: string) {
 async function singleton(key: string) {
   try {
     const db = await getDb();
-    const d = await db.collection("content").findOne({ _id: key } as never);
-    if (!d) return null;
-    const { _id, ...rest } = d as Record<string, unknown>;
-    return rest;
+    return await db.collection("content").findOne({ _id: key } as never, { projection: { _id: 0 } }) as Record<string, unknown> | null;
   } catch { return null; }
 }
 
 export async function getHero() {
   "use cache";
   cacheTag("content:hero"); cacheLife("minutes");
-  return { ...defaultHero, ...(await singleton("hero")) } as typeof defaultHero;
+  // like every other section, an emptied field shows the built-in value
+  const saved = Object.entries((await singleton("hero")) ?? {}).filter(([, v]) => v !== "");
+  const hero = { ...defaultHero, ...Object.fromEntries(saved) } as typeof defaultHero;
+  // Keep custom banner copy while upgrading saved versions of the original defaults.
+  if (hero.rotatorLabel === "We supply") hero.rotatorLabel = defaultHero.rotatorLabel;
+  if (hero.text === "Supplier and exporter of pharmaceutical injections, tablets and capsules, committed to quality healthcare at affordable prices.") {
+    hero.text = defaultHero.text;
+  }
+  return hero;
 }
 
 export async function getHighlights() {
@@ -135,7 +140,7 @@ type Category = { slug: string; label: string; group: string };
 
 function buildGroups(cats: Category[]): ProductGroup[] {
   const groups: ProductGroup[] = staticGroups.map(g => ({ ...g, items: [] as Category[] }));
-  for (const c of cats) (groups.find(g => g.slug === c.group) ?? groups.find(g => g.slug === divisionFor(c.label))!).items.push(c);
+  for (const c of cats) groups.find(g => g.slug === divisionOf(c.group, c.label))!.items.push(c);
   return groups;
 }
 
@@ -157,22 +162,12 @@ export async function getCategory(slug: string) {
 
 export type Product = {
   slug: string; name: string; image: string; images: string[]; specs: string[][]; description: string;
+  mechanism?: string; precautions?: string; packNotes?: string;
+  extraSections?: { heading: string; body: string }[];
   mrp?: string; availability?: string; keyBenefits?: string; uses?: string; goodToKnow?: string; allergen?: string;
   directions?: string; sideEffects?: string; safety?: string; storage?: string;
   faqs?: { question: string; answer: string }[];
 };
-
-// Address of each product inside its category; repeated names get -2, -3…
-function withSlugs<T extends { name: string; category?: string }>(rows: T[]) {
-  const used = new Map<string, number>();
-  return rows.map(r => {
-    const base = slugify(r.name ?? "") || "product";
-    const key = (r.category ?? "") + "/" + base;
-    const n = (used.get(key) ?? 0) + 1;
-    used.set(key, n);
-    return { ...r, slug: n > 1 ? `${base}-${n}` : base };
-  });
-}
 
 export async function getProducts(slug: string): Promise<Product[]> {
   "use cache";
@@ -195,7 +190,7 @@ export async function getProducts(slug: string): Promise<Product[]> {
 export async function getAllProducts() {
   "use cache";
   cacheTag("products"); cacheLife("minutes");
-  type Row = { category: string; name: string; availability?: string; image?: string; images?: string[]; specs?: string[][] };
+  type Row = { category: string; name: string; mrp?: string; availability?: string; image?: string; images?: string[]; specs?: string[][] };
   let rows: Row[] | null = null;
   try { rows = (await load("products")) as unknown as Row[] | null; } catch { /* built-in data below */ }
   rows ??= [
@@ -204,7 +199,7 @@ export async function getAllProducts() {
       .filter(([category]) => !specialProducts.some(p => p.category === category))
       .map(([category, p]) => ({ category, name: p.name, image: p.src, specs: p.specs })),
   ];
-  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, availability: r.availability, image: r.images?.[0] || r.image || "", specs: r.specs ?? [] }));
+  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, mrp: r.mrp, availability: r.availability, image: r.images?.[0] || r.image || "", specs: r.specs ?? [] }));
 }
 
 // Text / pictures of one home page section: what was saved in the admin, with the built-in value for anything left empty.
@@ -248,6 +243,7 @@ export async function getProductPage() {
   return {
     sourcedFrom: d.sourcedFrom || defaultProductPage.sourcedFrom,
     priceNote: d.priceNote || defaultProductPage.priceNote,
+    whyIntro: d.whyIntro || defaultProductPage.whyIntro,
     why: d.why?.length ? d.why : defaultProductPage.why,
     delivery: d.delivery || defaultProductPage.delivery,
     disclaimer: d.disclaimer || defaultProductPage.disclaimer,

@@ -1,6 +1,7 @@
 "use client";
 
 import { team } from "@/lib/team";
+import { telHref } from "@/lib/contact";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import styles from "./AboutContent.module.css";
@@ -45,7 +46,7 @@ const serve = [
 
 
 
-export default function AboutContent() {
+export default function AboutContent({ phone }: { phone: string }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -81,8 +82,11 @@ export default function AboutContent() {
         <div className={`${styles.inner} ${styles.who}`}>
           <div className={styles.collage} data-reveal>
             <div className={styles.blob} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.main} src="/about-pharmacist.webp" alt="BioZest pharmacist" />
+            <div className={styles.main}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/about-pharmacist.webp" alt="BioZest pharmacist" />
+              <span aria-hidden="true" />
+            </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={styles.sub} src="/about-vials.webp" alt="Pharmaceutical vials" />
             <div className={styles.badge}><b>Since</b><strong>2013</strong></div>
@@ -104,7 +108,7 @@ export default function AboutContent() {
             </Link>
             <div className={styles.btns}>
               <Link href="/contact" className={styles.btn}>Get in Touch <span aria-hidden="true">→</span></Link>
-              <a href="tel:+919999501258" className={`${styles.btn} ${styles.ghost}`}>Call +91 99995 01258</a>
+              <a href={telHref(phone)} className={`${styles.btn} ${styles.ghost}`}>Call {phone}</a>
             </div>
           </div>
         </div>
@@ -175,9 +179,11 @@ export default function AboutContent() {
           </div>
           <div className={styles.team}>
             {team.map((m, i) => (
-              <figure key={m.img} className={styles.member} data-reveal style={d((i % 4) * 110)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/team/${m.img}.webp`} alt={`${m.name}, ${m.role}`} width={428} height={534} loading="lazy" />
+              <figure key={m.img} className={styles.member} data-reveal style={d((i % 5) * 90)}>
+                <div className={styles.photo}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/team/${m.img}.webp`} alt={`${m.name}, ${m.role}`} width={428} height={534} loading="lazy" />
+                </div>
                 <figcaption><strong>{m.name}</strong><span>{m.role}</span></figcaption>
               </figure>
             ))}
@@ -277,7 +283,7 @@ export default function AboutContent() {
             </div>
             <div className={styles.btns}>
               <Link href="/contact" className={`${styles.btn} ${styles.white}`}>Contact Us <span aria-hidden="true">→</span></Link>
-              <a href="tel:+919999501258" className={`${styles.btn} ${styles.outline}`}>Call Now</a>
+              <a href={telHref(phone)} className={`${styles.btn} ${styles.outline}`}>Call Now</a>
             </div>
           </div>
         </div>

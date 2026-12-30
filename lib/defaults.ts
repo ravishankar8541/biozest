@@ -1,5 +1,6 @@
 // Built-in content. The site uses these until an item is edited in the admin panel
 // (the first admin visit copies them into MongoDB so they can be edited / deleted).
+import { staticGroups } from "../app/products/data";
 
 export const defaultTestimonials = [
   {
@@ -110,9 +111,8 @@ export const defaultHero = {
   eyebrow: "Established 2013 · New Delhi, India",
   line1: "Quality Medicines,",
   accent: "Within Reach.",
-  rotatorLabel: "We supply",
-  rotator: ["Anticancer Injections", "Antibiotic Injections", "Antifungal Medicines", "Tablets & Capsules"],
-  text: "Supplier and exporter of pharmaceutical injections, tablets and capsules, committed to quality healthcare at affordable prices.",
+  rotatorLabel: "Explore",
+  text: "We supply and export medicines, vaccines and medical devices. Explore our range by division, from oncology and cardiology to diabetes care and women’s health.",
   primaryButton: "Send Enquiry",
   secondaryButton: "About Us",
   video: "/images/hero-video.mp4",
@@ -162,6 +162,8 @@ export const homeDefaults = {
       { name: "Antifungal Medicines", image: "/range-antifungal.webp" },
       { name: "Pharmaceutical Injections", image: "/range-pharma.webp" },
     ],
+    // picture of each division box (image_oncology, image_cardiology, …)
+    ...Object.fromEntries(staticGroups.map(g => ["image_" + g.slug, `/divisions/${g.slug}.webp`])),
   },
   about: {
     label: "About Us",
@@ -253,6 +255,7 @@ export const defaultMolecules = [
 export const defaultProductPage = {
   sourcedFrom: "",
   priceNote: "",
+  whyIntro: "From checking the pack and batch details to arranging delivery, our team can help you plan your order.",
   why: [
     { title: "Genuine Sourcing", text: "Products are supplied in the manufacturer's original pack with batch and expiry details." },
     { title: "Quality Checks", text: "Ask us for the batch number and expiry date before you confirm your order." },

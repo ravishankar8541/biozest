@@ -16,9 +16,9 @@ export default async function CorporateGallery() {
           <p className="text-xs font-semibold tracking-[0.22em] text-rose-200 uppercase">BioZest Healthcare</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Corporate Gallery</h1>
         </header>
-        <div className="mx-auto -mt-16 max-w-[1720px] px-[clamp(16px,2vw,36px)] pb-20">
+        <div className="mx-auto -mt-16 max-w-[var(--page-width)] px-[clamp(16px,2vw,36px)] pb-20">
           {photos.length > 0 && <Gallery photos={photos} />}
-          <section aria-labelledby="team-title" className="mx-auto mt-20 max-w-[1240px]">
+          <section aria-labelledby="team-title" className="mx-auto mt-20 max-w-[var(--page-width)]">
             <div className="text-center">
               <p className="text-xs font-bold tracking-[0.24em] text-berry uppercase">The people behind BioZest</p>
               <h2 id="team-title" className="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Meet our <em className="font-normal text-brand">team</em></h2>

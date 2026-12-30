@@ -1,79 +1,69 @@
-﻿"use client";
+"use client";
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { categoryHref, type ProductGroup } from "../products/data";
+import { useRouter } from "next/navigation";
+import { categoryHref, mainDivision, type ProductGroup } from "../products/data";
 import styles from "./ProductMenu.module.css";
 
 export default function ProductMenu({ visible, groups }: { visible: boolean; groups: ProductGroup[] }) {
-  const [active, setActive] = useState(0);
-  const group = groups[active] ?? groups[0];
   // small screens: the divisions are an accordion, all closed to begin with
   const [open, setOpen] = useState<number | null>(null);
+  const router = useRouter();
 
   return (
     <section id="product-menu" hidden={!visible} aria-label="Product categories" className={styles.panel}>
-      <div className={styles.rail} role="tablist" aria-orientation="vertical">
-        {groups.map((g, i) => (
+      <div className={styles.rail}>
+        {groups.map((g, i) => {
+          // products added straight to the division have no sub-category of their own to list
+          const subs = g.items.filter(item => !mainDivision(item.slug));
+          return (
           <Fragment key={g.label}>
           <button
             type="button"
-            role="tab"
-            id={`pm-tab-${i}`}
-            aria-selected={i === active}
-            aria-controls="pm-panel"
             className={styles.tab}
-            data-active={i === active}
             data-open={i === open}
-            onMouseEnter={() => { if (window.matchMedia("(hover: hover)").matches) setActive(i); }}
-            onFocus={() => setActive(i)}
             onClick={(e) => {
               const tab = e.currentTarget;
-              setActive(i);
+              // wide screens: a click opens the division's page
+              if (window.matchMedia("(min-width: 1360px)").matches) {
+                tab.blur();
+                router.push(categoryHref(g.slug));
+                return;
+              }
               setOpen(i === open ? null : i);
               // a list closing above can push the tapped row out of view
-              if (window.matchMedia("(max-width: 1359px)").matches) requestAnimationFrame(() => tab.scrollIntoView({ block: "nearest" }));
+              requestAnimationFrame(() => tab.scrollIntoView({ block: "nearest" }));
             }}
           >
             <span className={styles.ico} aria-hidden="true">{g.icon}</span>
             <span className={styles.tabText}>
               <b>{g.label}</b>
-              <small>{g.items.length ? `${g.items.length} ${g.items.length > 1 ? "categories" : "category"}` : "On enquiry"}</small>
+              <small>{subs.length ? `${subs.length} ${subs.length > 1 ? "categories" : "category"}` : g.items.length ? "View products" : "On enquiry"}</small>
             </span>
             <svg className={styles.chev} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
           {i === open && (
             <ul className={styles.sub}>
-              {g.items.map(item => (
+              {subs.map(item => (
                 <li key={item.slug}><Link href={categoryHref(item.slug)} prefetch={false}>{item.label}</Link></li>
               ))}
+              {g.items.length > 0 && <li><Link href={categoryHref(g.slug)} prefetch={false}><b>View all products →</b></Link></li>}
               {!g.items.length && <li><Link href="/contact" prefetch={false}>Send us an enquiry</Link></li>}
             </ul>
           )}
           </Fragment>
-        ))}
-      </div>
-
-      <div className={styles.body} role="tabpanel" id="pm-panel" aria-labelledby={`pm-tab-${active}`}>
-        <div className={styles.head}>
-          <div>
-            <h3>{group.label}</h3>
-            <p>{group.blurb}</p>
-          </div>
-        </div>
-        {!group.items.length && (
-          <p className={styles.empty}>Looking for a medicine from this division? <Link href="/contact" prefetch={false}>Send us an enquiry</Link>.</p>
-        )}
-        <ul className={styles.list} key={group.label}>
-          {group.items.map((item, i) => (
-            <li key={item.slug} style={{ "--i": i } as React.CSSProperties}>
-              <Link href={categoryHref(item.slug)} prefetch={false}>
-                <span>{item.label}</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-              </Link>
-            </li>
-          ))}
-        </ul>
+          );
+        })}
+        <Link href="/products" className={styles.tab}>
+          <span className={styles.ico} aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+            </svg>
+          </span>
+          <span className={styles.tabText}><b>All Products</b></span>
+          <span className={styles.chev} aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   );

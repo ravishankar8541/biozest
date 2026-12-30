@@ -1,4 +1,4 @@
-import { getBanners } from "@/lib/data";
+import { getBanners, getSettings } from "@/lib/data";
 import Navbar from "../components/Navbar";
 import ContactSection, { OfficeMap } from "../components/ContactSection";
 import FAQ from "../components/FAQ";
@@ -6,7 +6,7 @@ import FAQ from "../components/FAQ";
 export const metadata = { title: "Contact Us | BioZest Healthcare" };
 
 export default async function Contact() {
-  const b = await getBanners();
+  const [b, { phone1, phone2, email, address }] = await Promise.all([getBanners(), getSettings()]);
   return (
     <>
       <Navbar />
@@ -16,14 +16,14 @@ export default async function Contact() {
           style={{ backgroundImage: `url(${b.contactImage})` }}
           aria-label="Contact Us banner"
         >
-          <div className="mx-auto w-full max-w-[1320px]">
+          <div className="mx-auto w-full max-w-[var(--page-width)]">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{b.contactTitle}</h1>
             <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.contactText}</p>
           </div>
         </section>
-        <ContactSection />
+        <ContactSection phone1={phone1} phone2={phone2} email={email} address={address} />
         <FAQ />
-        <OfficeMap />
+        <OfficeMap address={address} />
       </main>
     </>
   );

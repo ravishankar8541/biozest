@@ -1,6 +1,6 @@
 ﻿.directory {
   position: relative;
-  max-width: 1152px;
+  max-width: var(--page-width);
   margin: -44px auto 0;
   padding: 0 clamp(16px,3vw,24px);
   scroll-margin-top: calc(var(--nav-height) + 16px);

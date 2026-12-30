@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getSection } from "@/lib/data";
 import Link from "next/link";
+import { externalImage } from "@/lib/media";
 
 const benefitIcons = [
   "M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13ZM3 11h5l2-3 3 6 2-3h6",
@@ -12,9 +13,9 @@ export default async function FamilyWellness() {
   const c = await getSection("wellness");
   return (
     <section aria-labelledby="wellness-title" className="bg-white">
-      <div className="mx-auto grid max-w-[1480px] items-center gap-8 px-5 py-12 max-sm:gap-5 max-sm:py-7 sm:px-10 md:grid-cols-2 lg:py-16 xl:grid-cols-[36%_1fr_25%] xl:gap-12">
+      <div className="mx-auto grid max-w-[var(--page-width)] items-center gap-8 px-5 py-12 max-sm:gap-5 max-sm:py-7 sm:px-10 md:grid-cols-2 lg:py-16 xl:grid-cols-[36%_1fr_25%] xl:gap-12">
         <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-[#fff1f2] max-sm:aspect-[16/9] max-sm:rounded-2xl md:aspect-[5/4] xl:aspect-[3/2]">
-          <Image src={c.image} alt="A smiling family outdoors with their daughter on her father's shoulders" fill sizes="(min-width: 1280px) 510px, (min-width: 768px) 50vw, 100vw" className="object-cover object-left" />
+          <Image src={c.image} unoptimized={externalImage(c.image)} alt="A smiling family outdoors with their daughter on her father's shoulders" fill sizes="(min-width: 1280px) 510px, (min-width: 768px) 50vw, 100vw" className="object-cover object-left" />
         </div>
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#962f43] max-sm:mb-1.5 max-sm:text-[10px]">{c.label}</p>
@@ -26,7 +27,7 @@ export default async function FamilyWellness() {
         </div>
         <ul className="grid gap-5 border-[#751b2626] max-xl:border-t max-xl:pt-7 max-sm:grid-cols-3 max-sm:gap-2 max-sm:pt-4 md:col-span-2 md:grid-cols-3 xl:col-span-1 xl:grid-cols-1 xl:gap-7 xl:border-l xl:pl-9">
           {c.benefits.map((name, i) => { const path = benefitIcons[i % benefitIcons.length]; return (
-            <li key={name} className="flex items-center gap-4 text-base font-semibold text-[#460f16] max-sm:flex-col max-sm:gap-1.5 max-sm:text-center max-sm:text-[11px] max-sm:leading-snug xl:text-lg">
+            <li key={i} className="flex items-center gap-4 text-base font-semibold text-[#460f16] max-sm:flex-col max-sm:gap-1.5 max-sm:text-center max-sm:text-[11px] max-sm:leading-snug xl:text-lg">
               <span className="grid size-12 shrink-0 max-sm:size-9 place-items-center rounded-full bg-[#f6dfe3] text-[#751b26]">
                 <svg aria-hidden="true" className="max-sm:size-[18px]" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                   <path d={path} />

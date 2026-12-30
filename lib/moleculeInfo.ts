@@ -106,13 +106,21 @@ export const moleculeInfo: Record<string, MoleculeText> = {
     "Nausea, vomiting, diarrhoea, constipation, tiredness and low blood counts.",
     "Low blood counts raise the risk of infection and bleeding.",
     "Regular blood tests are needed. Not for use in pregnancy; effective contraception is required."),
+  "sunitinib": info(
+    "Sunitinib blocks signals that help tumour cells grow and form new blood vessels. This can slow tumour growth.",
+    "Doctors may prescribe sunitinib for certain kidney cancers, pancreatic neuroendocrine tumours and gastrointestinal stromal tumours (GIST). For GIST, it is an option when imatinib has stopped working or cannot be tolerated.",
+    "Swallow the capsule whole, with or without food. Some treatment plans include breaks and others are continuous. Follow the calendar your oncology team gives you.",
+    "Diarrhoea, changes in taste, tiredness and sore hands or feet can occur. Tell your care team if symptoms interfere with eating, walking or daily activities.",
+    "Sunitinib can cause severe liver injury. Contact your doctor immediately for yellowing of the skin or eyes, dark urine or pain in the upper right abdomen.",
+    "Your team will monitor liver function and blood pressure. Tell them about planned surgery or dental procedures and review your medicines with them before starting treatment."),
   "palbociclib": info(
-    "Palbociclib is a CDK4/6 inhibitor that slows the growth of cancer cells.",
-    "Hormone receptor positive, HER2 negative advanced breast cancer, together with hormone therapy.",
-    "Taken once a day, usually for 21 days followed by 7 days off, as prescribed.",
-    "Low white blood cells, infections, tiredness, nausea, mouth ulcers and hair thinning.",
-    "Severe low white cell counts and lung inflammation can occur. Report fever or breathlessness at once.",
-    "Blood counts must be checked regularly. Avoid grapefruit and use effective contraception."),
+    "Cells use proteins called CDK4 and CDK6 to move through the stages of cell division. Palbociclib blocks these proteins, which can slow the growth of breast cancer cells.",
+    "Palbociclib is used with hormone therapy for certain advanced or metastatic breast cancers that are hormone receptor positive and HER2 negative. Your oncology team uses tumour test results to decide whether it is suitable.",
+    "Follow the treatment calendar from your oncology team, including planned breaks. Take capsules with food. Tablets may be taken with or without food. Swallow the medicine whole. If you miss a dose or vomit after taking it, skip that dose and resume at the next scheduled time.",
+    "Palbociclib can lower white blood cell counts, making infections more likely. Other possible effects include tiredness, nausea, mouth sores and thinning hair.",
+    "Contact your oncology team immediately for fever, chills, a new or worsening cough or difficulty breathing. These symptoms can indicate infection or inflammation in the lungs.",
+    "Blood tests help your team check whether your blood cell counts have recovered before continuing treatment. Avoid grapefruit and grapefruit juice. Review all medicines and supplements with your pharmacist for interactions."),
+
   "olaparib": info(
     "Olaparib is a PARP inhibitor that stops some cancer cells from repairing their DNA.",
     "Certain ovarian, breast, pancreatic and prostate cancers, often where a BRCA or related gene change is present.",

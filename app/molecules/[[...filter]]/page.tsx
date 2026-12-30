@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
 import SearchForm from "../SearchForm";
-import { getBanners, getMolecules } from "@/lib/data";
+import { getBanners, getMolecules, getSettings } from "@/lib/data";
+import { waHref } from "@/lib/contact";
 import { moleculesPath, unsegment } from "@/lib/urls";
 import { slugify } from "@/lib/schema";
 import styles from "../directory.module.css";
@@ -36,7 +37,7 @@ export default function Molecules({ params }: { params: Params }) {
 }
 
 async function MoleculesContent({ params }: { params: Params }) {
-  const [b, molecules] = await Promise.all([getBanners(), getMolecules()]);
+  const [b, molecules, { phone1 }] = await Promise.all([getBanners(), getMolecules(), getSettings()]);
   const { alpha, q, page: asked } = parse((await params).filter ?? []);
   const results = molecules.filter(name =>
     name.toUpperCase().startsWith(alpha) && name.toLowerCase().includes(q.toLowerCase())
@@ -63,7 +64,7 @@ async function MoleculesContent({ params }: { params: Params }) {
       <main className="bg-[#fffbfb] pb-20 text-wine">
         <section className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
           style={{ backgroundImage: `url(${b.moleculesImage})` }}>
-          <div className="mx-auto w-full max-w-6xl px-6">
+          <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
               {b.moleculesTitle} <span className="text-brand">{b.moleculesAccent}</span>
             </h1>
@@ -135,7 +136,7 @@ async function MoleculesContent({ params }: { params: Params }) {
               <p className="mt-1 text-sm text-white/85">Contact our team to confirm availability and pricing.</p>
             </div>
             <Link href="/contact">Contact us</Link>
-            <a href="https://wa.me/919999501258?text=Please%20send%20me%20a%20quote%20for%20" target="_blank" rel="noopener noreferrer">Request quote ↗</a>
+            <a href={waHref(phone1, "Please send me a quote for ")} target="_blank" rel="noopener noreferrer">Request quote ↗</a>
           </aside>
         </section>
       </main>

@@ -33,7 +33,7 @@ export default async function Certificates() {
           style={{ backgroundImage: `url(${b.certificatesImage})` }}
           aria-label="Certificates banner"
         >
-          <div className="mx-auto w-full max-w-6xl px-6">
+          <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c9a46a]/60 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a6425] backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#c9a46a]" /> Verified &amp; compliant
             </p>
@@ -43,7 +43,7 @@ export default async function Certificates() {
             <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.certificatesText}</p>
           </div>
         </section>
-        <section className="relative z-10 mx-auto -mt-12 max-w-[1560px] px-4 sm:px-8" aria-label="Highlights">
+        <section className="relative z-10 mx-auto -mt-12 max-w-[var(--page-width)] px-4 sm:px-8" aria-label="Highlights">
           <dl className="grid grid-cols-2 divide-[#efe3cf] overflow-hidden rounded-3xl border border-[#e9d9c4] bg-white shadow-[0_24px_60px_#45091820] lg:grid-cols-4 lg:divide-x">
             {stats.map((x) => (
               <div key={x.label} className="px-6 py-7 text-center">
@@ -53,7 +53,7 @@ export default async function Certificates() {
             ))}
           </dl>
         </section>
-        <section className="mx-auto mt-20 max-w-[1560px] px-4 sm:px-8" aria-label="Company certificates">
+        <section className="mx-auto mt-20 max-w-[var(--page-width)] px-4 sm:px-8" aria-label="Company certificates">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#a8803f]">
             <span className="h-px w-10 bg-[#c9a46a]" /> Trust, verified
           </p>
@@ -69,7 +69,7 @@ export default async function Certificates() {
           </p>
           <CertificateGallery items={certificates} />
         </section>
-        <section className="mx-auto mt-24 max-w-[1560px] px-4 sm:px-8" aria-label="Request documents">
+        <section className="mx-auto mt-24 max-w-[var(--page-width)] px-4 sm:px-8" aria-label="Request documents">
           <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#4a0d15] via-[#751b26] to-[#35080b] px-8 py-14 text-center text-white shadow-[0_30px_80px_#35080b55] sm:px-16">
             <span aria-hidden className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-[#e3c88f] to-transparent" />
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#e3c88f]">Documentation on request</p>

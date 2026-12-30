@@ -96,7 +96,7 @@ export default function Testimonials({ reviews, label, title }: { reviews: Revie
               <blockquote>{review.quote}</blockquote>
               <figcaption>
                 <strong>{review.name}</strong>
-                <span>{review.location}, {review.country}</span>
+                <span>{[review.location, review.country].filter(Boolean).join(", ")}</span>
               </figcaption>
             </figure>
           ))}

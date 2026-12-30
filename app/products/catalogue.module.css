@@ -1,0 +1,109 @@
+﻿.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  background: #300510;
+  color: white;
+}
+.banner img { object-fit: contain; object-position: right; z-index: -2; }
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#300510 12%,#300510ed 32%,transparent 60%);
+  z-index: -1;
+}
+.banner > div { padding: clamp(44px,5vw,80px) 7% 78px; }
+.banner .kicker { text-transform: uppercase; letter-spacing: .2em; font-size: 12px; font-weight: 700; color: #f9ccd0; }
+.banner h1 { font: 500 clamp(42px,5vw,80px)/1.1 Georgia,serif; margin: 14px 0; letter-spacing: -.045em; }
+.banner p { max-width: min(48%,470px); line-height: 1.65; color: #fae9eb; }
+.banner a, .search button { display: inline-block; padding: 13px 24px; border-radius: 30px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.banner a { background: white; color: #661324; margin-top: 26px; }
+.banner a:hover { background: #ffe0e4; }
+.search {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(92%, 810px);
+  margin: -36px auto 0;
+  padding: 9px 9px 9px 26px;
+  background: white;
+  border: 1px solid #ead7da;
+  border-radius: 48px;
+  box-shadow: 0 14px 36px #490e191a, 0 3px 8px #490e190a;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search:focus-within {
+  border-color: #aa4557;
+  box-shadow: 0 0 0 4px #e598a540, 0 14px 36px #490e1921;
+}
+.search > svg { width: 23px; height: 23px; opacity: 1; color: #842037; }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  color: #351019;
+  caret-color: #921836;
+}
+.search input::placeholder { color: #78686b; }
+.search button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-inline: 28px;
+  color: white;
+  background: linear-gradient(115deg,#95283e,#560e1b);
+  box-shadow: 0 4px 10px #751b2633;
+  font-size: 16px;
+}
+.search button:hover { background: #570f1e; }
+.search button:focus-visible { outline: 2px solid #871933; outline-offset: 3px; }
+.search ul { border-color: #eddce0; border-radius: 20px; padding: 6px; }
+.search ul li { border-radius: 14px; }
+.search ul li small { background: #fff0f2; color: #791d30; }
+.catalogue { width: min(92%, var(--page-width)); margin: 54px auto 80px; color: #400c15; }
+.catalogue h2 { text-align: center; font: 500 clamp(32px,3vw,48px)/1.15 Georgia,serif; margin-bottom: 34px; }
+.catalogue em { color: #942c41; }
+.grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; align-items: start; }
+.grid article { border: 1px solid #eddee1; border-radius: 18px; overflow: hidden; scroll-margin-top: calc(var(--nav-height) + 20px); box-shadow: 0 6px 20px #400c1508; }
+.grid article:is(:hover,:target,:focus-within) { border-color: #bb7883; }
+.card { display: grid; grid-template-columns: 36% 1fr; align-items: center; gap: 5%; padding: 16px; min-height: 184px; }
+.card img { width: 100%; border-radius: 12px; }
+.card h3 { font-size: 19px; line-height: 1.2; font-weight: 650; }
+.card p { margin: 8px 0 12px; color: #705960; font-size: 14px; }
+.card strong { color: #841f32; font-size: 14px; }
+.grid details { background: #fff8f8; border-top: 1px solid #f4e5e7; font-size: 14px; }
+.grid summary, .grid details a { display: block; padding: 12px 20px; cursor: pointer; }
+.grid summary::after { content: "+"; float: right; }
+.grid details[open] summary::after { content: "−"; }
+.grid details a:hover { text-decoration: underline; }
+@media (max-width: 1130px) {
+  .grid { grid-template-columns: repeat(2,1fr); }
+  .banner img { object-fit: cover; }
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; gap: 14px; }
+  .banner > div { padding: 32px 6% 65vw; }
+  .banner p { max-width: 100%; font-size: 14px; }
+  .banner img { object-position: right bottom; object-fit: cover; max-height: 77vw; top: auto !important; }
+  .banner::before { background: linear-gradient(0deg,transparent 54vw,#300510 76vw); }
+  .search { padding: 6px 6px 6px 16px; gap: 9px; margin-top: -31px; }
+  .search > svg { width: 19px; height: 19px; }
+  .search input::placeholder { font-size: clamp(12px, 3.4vw, 15px); }
+  .search button { min-height: 46px; padding: 0 15px; }
+  .card { min-height: 0; }
+  .card img { max-width: 160px; }
+  .catalogue { margin-block: 36px; }
+}
+
+@media (max-width: 520px) {
+  .search button span { display: none; }
+}

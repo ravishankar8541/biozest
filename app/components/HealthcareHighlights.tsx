@@ -60,10 +60,11 @@ export default function HealthcareHighlights({ items }: { items: { title: string
 
   return (
     <section aria-label="Our commitments" className="mx-[var(--frame-gap)] bg-[#fff8f7] px-4 py-9 max-md:px-1 max-md:py-5">
-      {/* one row of five on every screen; phones only get smaller icons and text */}
-      <ul ref={list} className="mx-auto grid max-w-[1440px] grid-cols-5 divide-x divide-[#751b2621]">
-        {highlights.map(({ title, description, icon, motion }) => (
-          <li key={title} data-motion={motion}
+      {/* one row (up to five wide) on every screen; phones only get smaller icons and text */}
+      <ul ref={list} style={{ gridTemplateColumns: `repeat(${Math.min(items.length, 5)}, minmax(0, 1fr))` }}
+        className="mx-auto grid max-w-[var(--page-width)] gap-y-6 divide-x divide-[#751b2621]">
+        {highlights.map(({ title, description, icon, motion }, i) => (
+          <li key={i} data-motion={motion}
             onPointerEnter={event => animateIcon(event.currentTarget, motion)}
             className="group flex min-w-0 flex-col items-center justify-start gap-4 px-2 text-center max-md:gap-2 max-md:px-0.5">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f7e6e6] text-[#751b26] motion-safe:transition-colors duration-300 group-hover:bg-[#751b26] group-hover:text-white max-md:size-10 lg:size-16">

@@ -17,7 +17,7 @@ export default async function ServicesPage() {
           style={{ backgroundImage: `url(${b.servicesImage})` }}
           aria-label="Services banner"
         >
-          <div className="mx-auto w-full max-w-6xl px-6">
+          <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{b.servicesTitle}</h1>
             <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.servicesText}</p>
           </div>

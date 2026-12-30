@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Navbar from "../../components/Navbar";
-import { categories, categoryHref } from "../data";
+import { categories } from "../data";
 import { getBanners, getCategory, getGroups, getProducts } from "@/lib/data";
 import styles from "../page.module.css";
 
@@ -75,7 +75,7 @@ async function CategoryContent({ params }: Props) {
             <span aria-hidden="true" className="h-px w-16 bg-linear-to-l from-transparent to-berry/60 sm:w-24" />
           </h2>
           {products.length > 0 ? (
-            <ul className="mx-auto flex max-w-[1240px] flex-wrap justify-center gap-8">
+            <ul className="mx-auto flex max-w-[var(--page-width)] flex-wrap justify-center gap-6 xl:*:w-[calc(25%-1.125rem)]">
               {products.map(p => <ProductTile key={p.slug} product={p} category={category.slug} />)}
             </ul>
           ) : <p className="text-center text-muted">Products in this category are being updated. Contact our team for availability.</p>}
@@ -89,11 +89,15 @@ async function CategoryContent({ params }: Props) {
   );
 }
 
-// a product group (e.g. Oncology) lists the categories inside it
+// a product group (e.g. Oncology) shows the products of all its categories on one page
 async function GroupContent({ slug }: { slug: string }) {
   const [groups, b] = await Promise.all([getGroups(), getBanners()]);
   const group = groups.find(g => g.slug === slug);
   if (!group) notFound();
+  const lists = await Promise.all(group.items.map(async c =>
+    (await getProducts(c.slug)).map(product => ({ product, category: c.slug }))));
+  // the same product listed in two categories is shown once
+  const products = [...new Map(lists.flat().map(x => [x.product.name.trim().toLowerCase(), x])).values()];
   return (
     <>
       <section className={styles.hero} aria-labelledby="group-title"
@@ -102,19 +106,28 @@ async function GroupContent({ slug }: { slug: string }) {
           <div><h1 id="group-title">{group.label}</h1></div>
         </div>
       </section>
-      <section className={styles.section}>
-        <div className={styles.groupHead}>
-          <i aria-hidden="true">{group.icon}</i>
-          <div><h3>{group.label}</h3><p>{group.blurb}</p></div>
+      <section aria-labelledby="group-products" className="bg-linear-to-b from-white via-[#fbf4f3] to-white px-4 pt-12 pb-16 text-wine sm:px-8 lg:pt-16">
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <h2 id="group-products" className="text-3xl font-bold tracking-tight sm:text-4xl">Explore Our {group.label}</h2>
+          <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-24 rounded-full bg-linear-to-r from-brand to-berry" />
+          <p className="mt-5 text-lg leading-relaxed text-muted">Genuine medicines from trusted brands, carefully sourced and supplied to you on time.</p>
+          <dl className="mt-7 flex justify-center gap-6 sm:gap-12">
+            {[[String(products.length), "Products Available"], ["100%", "Quality Assured"], ["24/7", "Support Available"]]
+              .filter(([value]) => value !== "0").map(([value, label]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-xs text-muted sm:text-sm">{label}</dt>
+                <dd className="text-2xl font-bold text-brand">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        {!group.items.length && (
+        {products.length > 0 ? (
+          <ul className="mx-auto flex max-w-[var(--page-width)] flex-wrap justify-center gap-6 xl:*:w-[calc(25%-1.125rem)]">
+            {products.map(({ product, category }) => <ProductTile key={`${category}/${product.slug}`} product={product} category={category} />)}
+          </ul>
+        ) : (
           <p className="text-center text-muted">Looking for a medicine from this division? <Link href="/contact" className="text-brand underline">Send us an enquiry</Link>.</p>
         )}
-        <div className={styles.chips}>
-          {group.items.map(c => (
-            <Link key={c.slug} href={categoryHref(c.slug)} className={styles.chip}>{c.label}<span aria-hidden="true">→</span></Link>
-          ))}
-        </div>
       </section>
     </>
   );

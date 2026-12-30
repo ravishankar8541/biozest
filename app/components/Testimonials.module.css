@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   margin: auto;
-  max-width: 1520px;
+  max-width: var(--page-width);
 }
 .section button { cursor: pointer; color: #7a1e33; }
 .slider > button {

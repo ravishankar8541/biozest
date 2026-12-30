@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./Appointment.module.css";
+import { localPhone, telHref } from "@/lib/contact";
+import type { homeDefaults } from "@/lib/defaults";
 
 const icons = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
@@ -18,14 +20,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-const defaultCopy = {
-  pill: "Get in touch", title: "Talk to our", titleAccent: "pharma team",
-  text: "Speak with us about medicine availability, pricing, cold chain and export requirements. Our team replies quickly.",
-  points: ["Medicine availability and pricing", "Export documentation guidance", "Cold chain and packaging support"],
-  callLabel: "Call anytime", availability: "Available 24 hours · Export enquiries welcome",
-};
-
-export default function Appointment({ copy = defaultCopy }: { copy?: typeof defaultCopy }) {
+export default function Appointment({ copy, phone }: { copy: typeof homeDefaults.contact; phone: string }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [ok, setOk] = useState(false);
@@ -50,7 +45,7 @@ export default function Appointment({ copy = defaultCopy }: { copy?: typeof defa
       setOk(true);
       setMessage("Request received. Our team will contact you shortly.");
     } catch {
-      setMessage("We couldn't save your request. Please try again or call 99995 01258.");
+      setMessage("We couldn't save your request. Please try again or call " + localPhone(phone) + ".");
     } finally {
       setPending(false);
     }
@@ -65,7 +60,7 @@ export default function Appointment({ copy = defaultCopy }: { copy?: typeof defa
             <h2 id="appointment-title">{copy.title} <em>{copy.titleAccent}</em></h2>
             <p>{copy.text}</p>
             <ul className={styles.points}>
-              {copy.points.map(p => <li key={p}>{p}</li>)}
+              {copy.points.map((p, i) => <li key={i}>{p}</li>)}
             </ul>
             <div className={styles.hours}>
               <div className={styles.phoneIcon}>
@@ -75,7 +70,7 @@ export default function Appointment({ copy = defaultCopy }: { copy?: typeof defa
               </div>
               <div>
                 <small>{copy.callLabel}</small>
-                <a href="tel:+919999501258">+91 99995 01258</a>
+                <a href={telHref(phone)}>{phone}</a>
                 <p>{copy.availability}</p>
               </div>
             </div>

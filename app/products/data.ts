@@ -97,6 +97,13 @@ for (const [label, slug] of raw) {
   group.items.push({ slug, label, group: group.slug });
 }
 
+// A product can be put straight into a division. It is then stored in one category that carries the
+// division's name (made the first time it is used), which the website does not list as a sub-category.
+export const mainCategory = (division: string) => division + "-range";
+// the division when `category` is such a choice ("main:…" while it has not been made yet), else ""
+export const mainDivision = (category: unknown) =>
+  defs.find(d => category === mainCategory(d.slug) || category === "main:" + d.slug)?.slug ?? "";
+
 export const categories = groups.flatMap(g => g.items);
 export const categoryHref = (slug: string) => `/products/${slug}`;
 export const findCategory = (slug: string) => {

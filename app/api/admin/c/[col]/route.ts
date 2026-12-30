@@ -1,10 +1,11 @@
+import { checkCategory, checkProduct } from "@/app/api/admin/catalogueRules";
 import { withDatabaseErrors } from "@/app/api/admin/databaseErrors";
 import { validPhoto } from "@/lib/gallery";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { isAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/mongo";
-import { clean, collections, normalizeProduct, slugify } from "@/lib/schema";
+import { clean, collections, divisionOf, normalizeProduct, slugify } from "@/lib/schema";
 import { ensureSeeded } from "@/lib/seed";
 
 type Ctx = { params: Promise<{ col: string }> };
@@ -18,8 +19,11 @@ async function handleGET(_req: Request, { params }: Ctx) {
   await ensureSeeded(d.key);
   const db = await getDb();
   const sort = d.key === "enquiries" ? { received: -1 } : { order: 1, _id: 1 };
-  const rows = await db.collection(d.key).find({}).sort(sort as never).limit(1000).toArray();
-  return NextResponse.json(rows.map(({ _id, ...r }) => ({ ...r, id: String(_id) })));
+  const cursor = db.collection(d.key).find({}).sort(sort as never);
+  if (!["products", "categories", "molecules"].includes(d.key)) cursor.limit(1000);
+  const rows = await cursor.toArray();
+  // categories are shown with the division the website actually lists them under
+  return NextResponse.json(rows.map(({ _id, ...r }) => ({ ...r, ...(d.key === "categories" && { group: divisionOf(r.group, r.label) }), id: String(_id) })));
 }
 
 async function handlePOST(req: Request, { params }: Ctx) {
@@ -33,6 +37,8 @@ async function handlePOST(req: Request, { params }: Ctx) {
   if (d.key === "products") Object.assign(doc, normalizeProduct(doc));
   if (!doc[d.title]) return NextResponse.json({ error: "Please fill in the main field" }, { status: 400 });
   const db = await getDb();
+  const problem = d.key === "products" ? await checkProduct(db, doc) : d.key === "categories" ? checkCategory(doc) : undefined;
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   if (d.key === "molecules") {
     doc.name = String(doc.name).trim();
     if (await db.collection(d.key).findOne({ name: doc.name }, { collation: { locale: "en", strength: 2 } })) {
@@ -45,6 +51,7 @@ async function handlePOST(req: Request, { params }: Ctx) {
   if (!("order" in doc)) doc.order = 0;
   const r = await db.collection(d.key).insertOne(doc);
   revalidateTag(d.key, { expire: 0 });
+  if (d.key === "products") revalidateTag("categories", { expire: 0 }); // saving can add a division's category
   return NextResponse.json({ ...doc, id: String(r.insertedId) });
 }
 

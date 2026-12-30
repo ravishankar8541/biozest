@@ -16,7 +16,9 @@ async function handleGET(_req: Request, { params }: Ctx) {
   const db = await getDb();
   const d = (await db.collection("content").findOne({ _id: key } as never)) as Record<string, unknown> | null;
   const { _id, ...rest } = d ?? {};
-  return NextResponse.json({ ...(defaults[key] as object), ...rest });
+  // the website shows the built-in value for an emptied field, so show that here too
+  const saved = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== "" && !(Array.isArray(v) && !v.length)));
+  return NextResponse.json({ ...(defaults[key] as object), ...saved });
 }
 
 async function handlePUT(req: Request, { params }: Ctx) {

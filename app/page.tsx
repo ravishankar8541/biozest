@@ -26,11 +26,13 @@ const sections: Record<string, ReactNode> = {
 
 export default async function Home() {
   const { order, hidden } = await getHomeLayout();
+  const shown = order.filter(key => !hidden.includes(key));
   return (
     <>
       <Navbar />
-      <main className="home-page">
-        {order.filter(key => !hidden.includes(key)).map(key => <div key={key} style={{ display: "contents" }}>{sections[key]}</div>)}
+      {/* the hero leaves room for the fixed header itself; any other first section needs it here */}
+      <main className={shown[0] === "hero" ? "home-page" : "home-page pt-[var(--nav-height)]"}>
+        {shown.map(key => <div key={key} style={{ display: "contents" }}>{sections[key]}</div>)}
       </main>
     </>
   );

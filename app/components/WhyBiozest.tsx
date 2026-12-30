@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { localPhone, telHref } from "@/lib/contact";
+import { externalImage } from "@/lib/media";
 
 function Counter({ value, suffix, meter = false, label = "" }: { value: number; suffix: string; meter?: boolean; label?: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -65,7 +67,7 @@ const stats = [
 
 export type WhyData = typeof import("@/lib/defaults").homeDefaults.why;
 
-export default function WhyBiozest({ c }: { c: WhyData }) {
+export default function WhyBiozest({ c, phone }: { c: WhyData; phone: string }) {
   return (
     <section aria-labelledby="why-title" className="wb-section">
       <div className="wb-inner">
@@ -98,7 +100,7 @@ export default function WhyBiozest({ c }: { c: WhyData }) {
             <Link href="/molecules" className="wb-btn">
               {c.button} <i aria-hidden="true">&#8599;</i>
             </Link>
-            <a href="tel:+919999501258" className="wb-call">
+            <a href={telHref(phone)} className="wb-call">
               <span className="wb-call-icon">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                   <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z" />
@@ -106,7 +108,7 @@ export default function WhyBiozest({ c }: { c: WhyData }) {
               </span>
               <span>
                 <small>{c.callLabel}</small>
-                <b>99995 01258</b>
+                <b>{localPhone(phone)}</b>
               </span>
             </a>
           </div>
@@ -114,7 +116,7 @@ export default function WhyBiozest({ c }: { c: WhyData }) {
 
         <div className="wb-visual" aria-hidden="true">
           <div className="wb-orbit" />
-          <Image src={c.image} alt="" width={1254} height={1254}
+          <Image src={c.image} unoptimized={externalImage(c.image)} alt="" width={1254} height={1254}
             sizes="(max-width: 960px) 90vw, 560px" />
         </div>
       </div>

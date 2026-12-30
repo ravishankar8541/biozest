@@ -3,25 +3,41 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./ContactSection.module.css";
+import { localPhone, telHref, waHref } from "@/lib/contact";
+import { defaultSettings } from "@/lib/defaults";
 
 const officeName = "BioZest Healthcare Pvt. Ltd.";
-const address = "Unit No. 101, First Floor, DDA Service Centre, Above Muthoot Finance, Aggrawal Arcade, Sector 5, Rohini, Delhi – 110085, India";
 const officePin = "28.70104,77.09777";
-const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${officeName}, ${address}`)}`;
-const pinUrl = `https://www.google.com/maps/search/?api=1&query=${officePin}`;
+
+// Directions and map links for the address saved in the admin. The exact map pin and the
+// short caption belong to the built-in address only.
+function office(address: string) {
+  const builtIn = address === defaultSettings.address;
+  const query = builtIn ? officePin : encodeURIComponent(address);
+  return {
+    short: builtIn ? "Sector 5, Rohini, New Delhi" : address,
+    directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${officeName}, ${address}`)}`,
+    embed: `https://maps.google.com/maps?q=${query}&z=16&output=embed`,
+    search: `https://www.google.com/maps/search/?api=1&query=${query}`,
+  };
+}
+
+// taken from Admin → Logo & site settings
+type Details = { phone1: string; phone2: string; email: string; address: string };
+
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const Svg = ({ children }: { children: React.ReactNode }) => (
   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" {...P}>{children}</svg>
 );
 
-const cards = [
-  { title: "Call us", text: "+91 99995 01258", sub: "+91 84485 55626", cta: "Call our team", href: "tel:+919999501258",
+const cards = ({ phone1, phone2, email, address }: Details) => [
+  { title: "Call us", text: phone1, sub: phone2, cta: "Call our team", href: telHref(phone1),
     icon: <Svg><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></Svg> },
-  { title: "Email us", text: "biozesthelthcare@gmail.com", cta: "Write to us", href: "mailto:biozesthelthcare@gmail.com",
+  { title: "Email us", text: email, cta: "Write to us", href: "mailto:" + email,
     icon: <Svg><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Svg> },
-  { title: "WhatsApp", text: "+91 99995 01258", cta: "Start a chat", href: "https://wa.me/919999501258", external: true,
+  { title: "WhatsApp", text: phone1, cta: "Start a chat", href: waHref(phone1), external: true,
     icon: <Svg><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z" /><path d="M9 9.5c.3 2 2.200 4 4.500 4.500l1.200-1.200-1.800-.9-.8.6a4 4 0 0 1-1.700-1.700l.6-.8-.9-1.800L9 9.500Z" /></Svg> },
-  { title: "Visit our office", text: "Sector 5, Rohini, New Delhi", cta: "Get directions", href: directionsUrl, external: true,
+  { title: "Visit our office", text: office(address).short, cta: "Get directions", href: office(address).directions, external: true,
     icon: <Svg><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12Z" /><circle cx="12" cy="9" r="2.500" /></Svg> },
 ];
 
@@ -36,7 +52,8 @@ const features = [
     icon: <Svg><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></Svg> },
 ];
 
-export default function ContactSection() {
+export default function ContactSection(details: Details) {
+  const { phone1, phone2, address } = details;
   const root = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -66,7 +83,7 @@ export default function ContactSection() {
       form.reset(); setOk(true);
       setMessage("Request received. Our team will contact you shortly.");
     } catch {
-      setMessage("We couldn't save your request. Please try again or call 99995 01258.");
+      setMessage("We couldn't save your request. Please try again or call " + localPhone(phone1) + ".");
     } finally { setPending(false); }
   }
 
@@ -81,7 +98,7 @@ export default function ContactSection() {
     <section ref={root} id="contact" className={`${styles.wrap} ${seen ? styles.in : ""}`} aria-label="Contact details and enquiry form">
       <div className={styles.inner}>
         <div className={styles.cards}>
-          {cards.map((c, i) => (
+          {cards(details).map((c, i) => (
             <a key={c.title} href={c.href} className={`${styles.card} ${styles.reveal}`} style={d(i * 100)}
                onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}
                {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -158,7 +175,7 @@ export default function ContactSection() {
                 </li>
                 <li>
                   <span className={styles.ri}><svg aria-hidden="true" viewBox="0 0 24 24" {...P}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span>
-                  <span><a href="tel:+919999501258">+91 99995 01258</a> · <a href="tel:+918448555626">+91 84485 55626</a></span>
+                  <span><a href={telHref(phone1)}>{phone1}</a> · <a href={telHref(phone2)}>{phone2}</a></span>
                 </li>
                 <li>
                   <span className={styles.ri}><svg aria-hidden="true" viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
@@ -166,7 +183,7 @@ export default function ContactSection() {
                 </li>
               </ul>
               <div className={styles.oact}>
-                <a className={styles.obtn} href={directionsUrl} target="_blank" rel="noopener noreferrer">Get Directions <span aria-hidden="true">→</span></a>
+                <a className={styles.obtn} href={office(address).directions} target="_blank" rel="noopener noreferrer">Get Directions <span aria-hidden="true">→</span></a>
                 <button type="button" className={`${styles.obtn} ${styles.obtnGhost}`} onClick={copyAddress}>{copied ? "Copied ✓" : "Copy address"}</button>
               </div>
             </div>
@@ -193,28 +210,29 @@ export default function ContactSection() {
   );
 }
 
-export function OfficeMap() {
+export function OfficeMap({ address }: { address: string }) {
+  const map = office(address);
   return (
     <section id="office-map" aria-labelledby="office-title" className="mt-16 scroll-mt-28 px-[clamp(16px,4vw,48px)] pb-12 lg:mt-24">
-      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id="office-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Find our office</h2>
           <p className="mt-2 max-w-2xl text-muted">{address}</p>
         </div>
         <a className="rounded-full border border-line px-6 py-3 font-semibold text-brand hover:bg-tint"
-          href={directionsUrl} target="_blank" rel="noopener noreferrer">Get directions →</a>
+          href={map.directions} target="_blank" rel="noopener noreferrer">Get directions →</a>
       </div>
       <div className={styles.mapFrame}>
         <div className={styles.mapBox}>
-          <iframe title="BioZest Healthcare location map" src={`https://maps.google.com/maps?q=${officePin}&z=16&output=embed`}
+          <iframe title="BioZest Healthcare location map" src={map.embed}
             loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-          <a className={styles.mapTag} href={pinUrl} target="_blank" rel="noopener noreferrer">
+          <a className={styles.mapTag} href={map.search} target="_blank" rel="noopener noreferrer">
             <span className={styles.mapPlace}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                 <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span><strong>{officeName}</strong>Sector 5, Rohini, New Delhi</span>
+              <span><strong>{officeName}</strong>{map.short}</span>
             </span>
             <span className={styles.mapAction}>Open in Google Maps <span aria-hidden="true">↗</span></span>
           </a>

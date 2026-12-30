@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { searchPath } from "@/lib/urls";
 
 type Suggestion = { text: string; type: string };
 
-export default function NavSearch({ onSearch }: { onSearch: () => void }) {
+export default function NavSearch({ onSearch, catalogueClass }: { onSearch?: () => void; catalogueClass?: string }) {
+  const listId = useId();
   const router = useRouter();
   const box = useRef<HTMLFormElement>(null);
   const [q, setQ] = useState("");
@@ -32,23 +33,24 @@ export default function NavSearch({ onSearch }: { onSearch: () => void }) {
     setShow(false);
     setQ("");
     setItems([]);
-    onSearch();
+    onSearch?.();
     router.push(searchPath(term === "." || term === ".." ? "" : term));
   }
 
   return (
-    <form ref={box} className="nav-search" action="/search" role="search"
+    <form ref={box} className={catalogueClass ?? "nav-search"} autoComplete="off" aria-label={catalogueClass ? "Product catalogue" : "Site search"} action="/search" role="search"
       onSubmit={e => { e.preventDefault(); go(list[active]?.text ?? q); }}
       onBlur={e => { if (!box.current?.contains(e.relatedTarget)) setShow(false); }}>
       <svg className="nav-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
       </svg>
-      <input type="search" name="q" value={q} placeholder="Search medicines, molecules…" aria-label="Search" autoComplete="off"
-        role="combobox" aria-expanded={list.length > 0} aria-controls="nav-suggestions" aria-autocomplete="list"
-        aria-activedescendant={list[active] ? "nav-suggestion-" + active : undefined}
+      <input type="search" name="q" required={!!catalogueClass} pattern={catalogueClass ? ".*\\S.*" : undefined} enterKeyHint="search" value={q} placeholder={catalogueClass ? "Search medicines or molecules" : "Search medicines, molecules…"} aria-label="Search" autoComplete="off"
+        role="combobox" aria-expanded={list.length > 0} aria-controls={list.length ? listId : undefined} aria-autocomplete="list"
+        aria-activedescendant={list[active] ? listId + "-" + active : undefined}
         onChange={e => {
           setQ(e.target.value);
+          setItems([]);
           setActive(-1);
           setShow(e.target.value.trim().length >= 2);
         }}
@@ -66,14 +68,15 @@ export default function NavSearch({ onSearch }: { onSearch: () => void }) {
           }
         }} />
       <button type="submit" aria-label="Search">
+        {catalogueClass && <span>Search</span>}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </button>
       {list.length > 0 && (
-        <ul id="nav-suggestions" role="listbox" className="nav-suggestions">
+        <ul id={listId} role="listbox" className="nav-suggestions">
           {list.map((s, i) => (
-            <li key={s.type + s.text} id={"nav-suggestion-" + i} role="option" aria-selected={i === active}
+            <li key={s.type + s.text} id={listId + "-" + i} role="option" aria-selected={i === active}
               onMouseDown={e => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => go(s.text)}>
               <span>{s.text}</span><small>{s.type}</small>
             </li>

@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { productFields, collections, homeSectionList, singletons, type CollectionDef, type Field, type SingletonDef } from "@/lib/schema";
+import { bulkColumns, parseProductRows } from "@/lib/bulkProducts";
+import { buildProductRoutes } from "@/lib/catalogueRoutes";
+import { createContext, useContext, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { productFields, collections, divisionOf, groupOptions, homeSectionList, mainCategory, mainDivision, singletons, withSlugs, type CollectionDef, type Field, type SingletonDef } from "@/lib/schema";
 
 type Row = Record<string, unknown> & { id?: string };
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; group?: string };
 
 const inputCls = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-[#751b26] focus:ring-2 focus:ring-[#751b26]/15";
 const btn = "rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50";
@@ -31,6 +33,57 @@ async function uploadToCloudinary(file: File): Promise<string> {
   const json = await res.json();
   if (!res.ok) throw new Error(json.error?.message || "Upload failed");
   return json.secure_url as string;
+}
+
+/* ---------- categories and divisions ---------- */
+
+const divisionName = (slug: unknown) => groupOptions.find(g => g.value === slug)?.label;
+
+// what to store when a whole division is picked for a product
+const mainValue = (division: string, categories: Option[]) =>
+  categories.some(c => c.value === mainCategory(division)) ? mainCategory(division) : "main:" + division;
+
+const selectedDivision = (value: string, categories: Option[]) =>
+  value.startsWith("div:") ? value.slice(4)
+    : mainDivision(value) || categories.find(c => c.value === value)?.group || "";
+
+function ProductCategorySelect({ categories, value, onChange, filter = false }: {
+  categories: Option[]; value: string; onChange: (value: string) => void; filter?: boolean;
+}) {
+  const division = selectedDivision(value, categories);
+  const direct = (slug: string) => filter ? "div:" + slug : mainValue(slug, categories);
+  return (
+    <select aria-label={filter ? "Filter by division" : "Category"} className={filter ? inputCls + " max-w-64" : inputCls}
+      value={division} onChange={e => onChange(e.target.value ? direct(e.target.value) : "")}>
+      {!filter && <option value="">Choose a division</option>}
+      {groupOptions.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
+      {filter && <option value="">All Products</option>}
+    </select>
+  );
+}
+
+// `filter` is empty, a category address, or "div:…" for a whole division.
+const inFilter = (r: Row, filter: string, categories: Option[]) => !filter || (filter.startsWith("div:")
+  ? categories.find(c => c.value === r.category)?.group === filter.slice(4)
+  : r.category === filter);
+
+/* ---------- product page summary cards ---------- */
+
+// Found the same way as on app/products/[slug]/[product]/page.tsx. An empty card says "On enquiry" there.
+const summaryCards: [string, RegExp][] = [
+  ["Price", /price|^m\.?r\.?p\.?$/i],
+  ["Strength", /^strength$/i],
+  ["Pack size", /^pack( size)?$|packag/i],
+  ["Manufacturer", /^(manufacturer|manufactured by|manufacturer name)$/i],
+  ["Active ingredient", /composition|salt|molecule|generic/i],
+];
+function emptyCards(product: Row) {
+  const specs = Array.isArray(product.specs) ? (product.specs as string[][]) : [];
+  const missing = summaryCards
+    .filter(([name, pattern]) => !(name === "Price" && product.mrp) && !specs.some(([label, value]) => value?.trim() && pattern.test(label.trim())))
+    .map(([name]) => name);
+  if (!product.category) missing.push("Category");
+  return missing;
 }
 
 /* ---------- field inputs ---------- */
@@ -64,23 +117,29 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
+const UploadStatus = createContext<(pending: boolean) => void>(() => {});
+
 function ImagesField({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const list = value ?? [];
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState("");
   const [link, setLink] = useState("");
   const MAX = 8;
+  const reportUpload = useContext(UploadStatus);
 
   async function upload(file: File, at?: number) {
+    reportUpload(true);
     setBusy(at ?? list.length); setErr("");
     try {
       const url = await uploadToCloudinary(file);
       onChange(at === undefined ? [...list, url] : list.map((x, i) => (i === at ? url : x)));
     } catch (e) { setErr((e as Error).message); }
     setBusy(null);
+    reportUpload(false);
   }
   async function addMany(files: FileList | null) {
     if (!files) return;
+    reportUpload(true);
     let next = [...list];
     setErr("");
     for (const f of Array.from(files).slice(0, MAX - list.length)) {
@@ -88,6 +147,7 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (v: strin
       try { next = [...next, await uploadToCloudinary(f)]; onChange(next); } catch (e) { setErr((e as Error).message); break; }
     }
     setBusy(null);
+    reportUpload(false);
   }
   const move = (i: number, d: number) => {
     const j = i + d;
@@ -96,7 +156,7 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (v: strin
   };
 
   return (
-    <div className="space-y-3">
+    <fieldset disabled={busy !== null} className="space-y-3">
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {list.map((src, i) => (
           <div key={i} className="rounded-xl border border-neutral-200 bg-neutral-50 p-2">
@@ -130,7 +190,7 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (v: strin
         </div>
       )}
       {err && <p className="text-sm text-red-600">{err}</p>}
-    </div>
+    </fieldset>
   );
 }
 
@@ -223,11 +283,12 @@ function FieldRow({ field, value, onChange, categories, suggest }: { field: Fiel
     case "specs": input = <SpecsField product={field.name === "specs"} value={value as string[][]} onChange={onChange} />; break;
     case "list": input = <ListField field={field} value={value as Row[]} onChange={onChange} categories={categories} />; break;
     case "select": {
-      const options = field.optionsFrom === "categories" ? categories : field.options ?? [];
-      input = (
+      input = field.optionsFrom === "categories" ? (
+        <ProductCategorySelect categories={categories} value={String(v)} onChange={onChange} />
+      ) : (
         <select className={inputCls} value={String(v)} onChange={e => onChange(e.target.value)}>
-          <option value="">— choose —</option>
-          {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">{field.name === "availability" ? "Available" : "Choose"}</option>
+          {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
       break;
@@ -263,6 +324,132 @@ function FieldRow({ field, value, onChange, categories, suggest }: { field: Fiel
   );
 }
 
+function BulkProducts({ categories, existing, initial, onClose }: {
+  categories: Option[]; existing: Row[]; initial: string; onClose: (saved: number) => void;
+}) {
+  const [category, setCategory] = useState(initial.startsWith("div:") ? mainValue(initial.slice(4), categories) : initial);
+  const [drafts, setDrafts] = useState<Row[]>([]);
+  const [paste, setPaste] = useState("");
+  const [saved, setSaved] = useState<Row[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const nextId = useRef(1);
+  const locked = saving || uploading;
+  const dirty = !!(drafts.length || paste.trim());
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function append(rows: Row[]) {
+    if (rows.length + drafts.length > 100) {
+      setError("Add up to 100 products at a time. Split the list into smaller batches.");
+      return;
+    }
+    const added = rows.map(row => ({ ...row, id: String(nextId.current++) }));
+    setDrafts(prev => [...prev, ...added]);
+    setError("");
+  }
+  function importRows() {
+    try {
+      const rows = parseProductRows(paste);
+      append(rows);
+      if (rows.length + drafts.length <= 100) setPaste("");
+    } catch (e) { setError((e as Error).message); }
+  }
+  function update(id: string | undefined, field: string, value: unknown) {
+    setDrafts(prev => prev.map(row => row.id === id ? { ...row, [field]: value } : row));
+    setError("");
+  }
+
+  const storedCategory = category.startsWith("main:") ? mainCategory(category.slice(5)) : category;
+  const key = (r: Row) => String(r.name ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  const known = new Set([...existing, ...saved].filter(r => r.category === storedCategory).map(key));
+  const issues = drafts.map(row => {
+    const name = key(row);
+    if (!name) return "Product name required";
+    if (known.has(name)) return "Duplicate name in this category. Include the strength or pack size.";
+    known.add(name);
+    return "";
+  });
+
+  async function saveAll() {
+    if (locked || !category || !drafts.length || issues.some(Boolean) || paste.trim()) return;
+    setError("");
+    setSaving(true);
+    try {
+      for (const row of drafts) {
+        const product = await api("/api/admin/c/products", "POST", { ...row, id: undefined, category });
+        setSaved(prev => [...prev, product]);
+        setDrafts(prev => prev.filter(d => d.id !== row.id));
+      }
+    } catch (e) {
+      setError("Stopped at the first remaining row. " + (e as Error).message + " Check the list before retrying.");
+    } finally { setSaving(false); }
+  }
+
+  const fields = collections.find(c => c.key === "products")!.fields.filter(f => !["name", "category"].includes(f.name));
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+      <section role="dialog" aria-modal="true" aria-label="Add multiple products" className="flex h-full w-full max-w-5xl flex-col bg-white text-neutral-900 shadow-xl">
+        <header className="flex items-center justify-between border-b p-5">
+          <h2 className="text-xl font-bold">Add multiple products</h2>
+          <button className={ghost} disabled={locked} onClick={() => {
+            if (!dirty || confirm("Discard the unsaved rows? Saved products will remain.")) onClose(saved.length);
+          }}>{saved.length && !dirty ? "Done" : "Close"}</button>
+        </header>
+        <div className="flex-1 overflow-y-auto p-5">
+          <fieldset disabled={locked} className="space-y-3">
+            <legend className="mb-2 font-semibold">Category for this batch</legend>
+            <ProductCategorySelect categories={categories} value={category} onChange={setCategory} />
+            <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-4">
+              <label htmlFor="bulk-paste" className="font-semibold">Paste from Excel or enter one product name per line</label>
+              <p className="my-2 text-sm text-neutral-600">Copy columns in this order. Only the name is required.</p>
+              <p className="mb-2 text-xs font-semibold text-[#751b26]">{bulkColumns.join("  /  ")}</p>
+              <textarea id="bulk-paste" rows={4} className={inputCls} value={paste} onChange={e => setPaste(e.target.value)} />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button className={primary} disabled={!paste.trim()} onClick={importRows}>Preview rows</button>
+                <button className={ghost} onClick={() => append([{ name: "" }])}>+ Add row manually</button>
+              </div>
+            </div>
+          </fieldset>
+          <UploadStatus.Provider value={setUploading}>
+            {drafts.map((row, index) => (
+              <fieldset key={row.id} disabled={locked} className="mt-3 min-w-0 rounded-xl border p-4">
+                <div className="flex items-center gap-2">
+                  <span>{index + 1}.</span>
+                  <input className={inputCls} aria-label={"Product name " + (index + 1)} placeholder="Product name" value={String(row.name)} onChange={e => update(row.id, "name", e.target.value)} />
+                  <button className={danger} onClick={() => setDrafts(prev => prev.filter(d => d.id !== row.id))}>Remove</button>
+                </div>
+                {issues[index] && <p className="mt-1 text-sm text-red-700">{issues[index]}</p>}
+                <p className="my-2 text-sm text-neutral-600">{[...((row.specs ?? []) as string[][]).filter(pair => pair[1]).map(pair => pair.join(": ")), row.mrp && "MRP " + row.mrp].filter(Boolean).join(" / ")}</p>
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold text-[#751b26]">Pictures, pricing and full product details</summary>
+                  <div className="mt-4 space-y-4">{fields.map(f => (
+                    <FieldRow key={f.name} field={f} categories={categories} value={row[f.name]} onChange={value => update(row.id, f.name, value)} />
+                  ))}</div>
+                </details>
+              </fieldset>
+            ))}
+          </UploadStatus.Provider>
+        </div>
+        <footer className="border-t p-5">
+          {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-sm">{saved.length} saved &middot; {drafts.length} pending {paste.trim() ? " - Preview pasted rows first" : !category ? " - Choose a division" : issues.some(Boolean) ? " - Check highlighted rows" : ""}</p>
+            <button className={primary} disabled={locked || !category || !drafts.length || issues.some(Boolean) || !!paste.trim()} onClick={saveAll}>
+              {saving ? "Saving..." : uploading ? "Uploading..." : "Save all (" + drafts.length + ")"}
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 /* ---------- collection manager ---------- */
 
 function CollectionManager({ def, categories, reloadCategories, goProducts, initialCat = "", initialEdit = "" }: { def: CollectionDef; categories: Option[]; reloadCategories: () => void; goProducts?: (cat: string) => void; initialCat?: string; initialEdit?: string }) {
@@ -272,47 +459,85 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
+  const [bulk, setBulk] = useState<string | null>(null);
   const [cat, setCat] = useState(initialCat);
   const [swCat, setSwCat] = useState<string | null>(null);
   const [swQ, setSwQ] = useState("");
   const opened = useRef(false);
-
-  const load = useCallback(async () => {
-    setErr("");
-    setRows(null);
-    try { setRows(await api(`/api/admin/c/${def.key}`)); } catch (e) { setErr((e as Error).message); }
-  }, [def.key]);
-  useEffect(() => { load(); setEditing(null); setQ(""); }, [load]);
-  useEffect(() => { if (!editing) { setSwCat(null); setSwQ(""); } }, [editing]);
-  // arriving from "Edit this product" on the website: open that product straight away
+  const [uploading, setUploading] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const locked = busy || uploading;
+  function canLeave() {
+    if (locked) return false;
+    if (changed && !confirm("Discard unsaved changes?")) return false;
+    setChanged(false);
+    return true;
+  }
+  function closeEditor() {
+    if (canLeave()) { setEditing(null); setSwCat(null); setSwQ(""); }
+  }
   useEffect(() => {
-    if (!initialEdit || opened.current || !rows) return;
-    const r = rows.find(x => x.id === initialEdit);
-    if (r) { opened.current = true; setIsNew(false); setErr(""); setEditing({ ...r, ...(def.key === "products" && !(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) }); }
-  }, [rows, initialEdit, def.key]);
+    if (!editing) return;
+    function warn(e: BeforeUnloadEvent) {
+      if (changed || uploading) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [editing, uploading, changed]);
+
+  const load = useCallback(() => api(`/api/admin/c/${def.key}`).then((result: Row[]) => {
+      setRows(result);
+      setErr("");
+      if (initialEdit && !opened.current) {
+        opened.current = true;
+        const r = result.find(x => x.id === initialEdit);
+        if (r) setEditing({ ...r, ...(def.key === "products" && !(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) });
+        else setErr("Product not found. Select a product from the list.");
+      }
+  }).catch(e => setErr(e.message)), [def.key, initialEdit]);
+  useEffect(() => { void load(); }, [load]);
 
   const shown = useMemo(() => (rows ?? []).filter(r => {
-    if (cat && r.category !== cat) return false;
+    if (!inFilter(r, cat, categories)) return false;
     return !q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase());
-  }), [rows, q, cat]);
+  }), [rows, q, cat, categories]);
+
+  // each saved product's address on the website
+  const pageLinks = useMemo(() => {
+    if (def.key !== "products") return new Map<string, string>();
+    const divisions = new Map(categories.map(c => [c.value, { slug: c.group ?? "", label: divisionName(c.group) ?? "" }]));
+    const list = withSlugs((rows ?? []).map(r => ({ id: String(r.id), name: String(r.name ?? ""), category: String(r.category ?? "") })));
+    const { legacy } = buildProductRoutes(divisions, list);
+    const links = new Map<string, string>();
+    for (const r of list) {
+      const route = legacy.get(r.category + "/" + r.slug);
+      if (route) links.set(r.id, route.href);
+    }
+    return links;
+  }, [rows, categories, def.key]);
 
   function startNew() {
     const blank: Row = {};
     def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? true : ""; });
-    if (cat) blank.category = cat;
+    if (cat) blank.category = cat.startsWith("div:") ? mainValue(cat.slice(4), categories) : cat;
     if (def.key === "blogs") blank.date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     setIsNew(true); setErr(""); setEditing(blank);
   }
 
   async function save() {
-    if (!editing) return;
+    if (!editing || locked) return;
     setBusy(true); setErr("");
     try {
       if (isNew) await api(`/api/admin/c/${def.key}`, "POST", editing);
       else await api(`/api/admin/c/${def.key}/${editing.id}`, "PUT", editing);
+      setChanged(false); setSwCat(null); setSwQ("");
       setEditing(null);
       await load();
-      if (def.key === "categories") reloadCategories();
+      // saving a product straight into a division can add that division's category
+      if (def.key === "categories" || def.key === "products") reloadCategories();
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   }
@@ -323,22 +548,23 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
       await api(`/api/admin/c/${def.key}/${r.id}`, "DELETE");
       await load();
       if (def.key === "categories") reloadCategories();
-    } catch (e) { setErr((e as Error).message); }
+    } catch (e) { alert((e as Error).message); } // e.g. a category that still has products; the list may be scrolled far down
   }
 
   function pickProduct(r: Row) {
     if (!editing) return;
-    const cur = isNew ? null : (rows ?? []).find(x => x.id === editing.id);
     if (!isNew && r.id === editing.id) return;
-    const dirty = isNew ? Object.values(editing).some(v => (Array.isArray(v) ? v.length : v)) : JSON.stringify({ ...cur, images: cur?.images ?? (cur?.image ? [cur.image] : []) }) !== JSON.stringify({ ...editing });
-    if (dirty && !confirm("You have unsaved changes. Switch anyway?")) return;
+    if (!canLeave()) return;
     setErr(""); setIsNew(false);
     setEditing({ ...r, ...(!(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) });
   }
 
   const label = (name: string, v: unknown) => {
-    if (name === "category") return categories.find(c => c.value === v)?.label ?? String(v ?? "");
-    return String(v ?? "");
+    if (name === "group") return divisionName(v) ?? String(v ?? "");
+    if (name !== "category" || !categories.length) return String(v ?? "");
+    if (mainDivision(v)) return divisionName(mainDivision(v))!;
+    const c = categories.find(c => c.value === v);
+    return c ? [divisionName(c.group), c.label].filter(Boolean).join(" › ") : "No category — not shown on the website";
   };
 
   return (
@@ -347,13 +573,15 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
         <h2 className="mr-auto text-2xl font-bold text-neutral-900">{def.icon} {def.label}</h2>
         <input className={`${inputCls} max-w-56`} placeholder="Search…" value={q} onChange={e => setQ(e.target.value)} />
         {def.key === "products" && (
-          <select className={`${inputCls} max-w-56`} value={cat} onChange={e => setCat(e.target.value)}>
-            <option value="">All categories</option>
-            {categories.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </select>
+          <ProductCategorySelect filter categories={categories} value={cat} onChange={setCat} />
         )}
+        {def.key === "products" && <button className={ghost} disabled={!rows} onClick={() => setBulk(cat)}>+ Add multiple</button>}
         {!def.readOnly && <button disabled={rows === null} className={primary} onClick={startNew}>+ Add new</button>}
       </div>
+      {bulk !== null && rows && <BulkProducts categories={categories} existing={rows} initial={bulk} onClose={count => {
+        setBulk(null);
+        if (count) { setCat(""); setQ(""); void load(); reloadCategories(); }
+      }} />}
       {err && !editing && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
       {rows === null && err ? (
         <button type="button" className={ghost} onClick={load}>Retry</button>
@@ -374,8 +602,10 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-neutral-900">{String(r[def.title] ?? "")}{def.key === "enquiries" && r.last ? ` ${r.last}` : ""}</p>
                 {def.subtitle && <p className="truncate text-sm text-neutral-500">{label(def.subtitle, r[def.subtitle])}</p>}
+                {def.key === "products" && emptyCards(r).length > 0 && <p className="truncate text-xs text-amber-700">Shows “On enquiry” for: {emptyCards(r).join(", ")}</p>}
                 {def.key === "enquiries" && <p className="truncate text-sm text-neutral-600">{String(r.phone ?? "")} · {String(r.message ?? "")}</p>}
               </div>
+              {pageLinks.has(r.id ?? "") && <a className={ghost} href={pageLinks.get(r.id ?? "")} target="_blank" rel="noreferrer">View ↗</a>}
               {def.key === "blogs" && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.published === false ? "bg-neutral-200 text-neutral-600" : "bg-green-100 text-green-700"}`}>{r.published === false ? "Draft" : "Live"}</span>}
               {def.key === "categories" && goProducts && <button className={ghost} onClick={() => goProducts(String(r.slug))}>Products →</button>}
               {!def.readOnly && <button className={ghost} onClick={() => { setIsNew(false); setErr(""); setEditing({ ...r, ...(def.key === "products" && !(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) }); }}>Edit</button>}
@@ -386,34 +616,36 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
       )}
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onMouseDown={e => { if (e.target === e.currentTarget) setEditing(null); }}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onMouseDown={e => { if (e.target === e.currentTarget) closeEditor(); }}>
           <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b px-6 py-4">
-              <h3 className="text-lg font-bold">{isNew ? "Add" : "Edit"} — {def.label}</h3>
-              <button className="text-2xl leading-none text-neutral-500" onClick={() => setEditing(null)} aria-label="Close">×</button>
+              <h3 className="mr-auto text-lg font-bold">{isNew ? "Add" : "Edit"} — {def.label}</h3>
+              {!isNew && pageLinks.has(editing.id ?? "") && <a className={`${ghost} mr-4`} href={pageLinks.get(editing.id ?? "")} target="_blank" rel="noreferrer">View product page ↗</a>}
+              <button className="text-2xl leading-none text-neutral-500" onClick={closeEditor} aria-label="Close">×</button>
             </div>
             <div className="flex-1 overflow-y-auto">
             {def.key === "products" && (() => {
               const catVal = String(editing.category ?? "");
-              const filt = swCat === null ? catVal : swCat;
-              const list = (rows ?? []).filter(x => !filt || x.category === filt);
+              // a division category that is not made yet filters by its division
+              const division = selectedDivision(catVal, categories);
+              const filt = swCat ?? (division ? "div:" + division : "");
+              const list = (rows ?? []).filter(x => inFilter(x, filt, categories));
               const switchTo = (r: Row | null) => {
-                const cur = isNew ? null : (rows ?? []).find(x => x.id === editing.id);
-                const dirty = isNew ? Object.values(editing).some(v => (Array.isArray(v) ? v.length : v)) : JSON.stringify({ ...cur, images: cur?.images ?? (cur?.image ? [cur.image] : []) }) !== JSON.stringify({ ...editing });
-                if (dirty && !confirm("You have unsaved changes. Switch anyway?")) return;
+                if (!canLeave()) return;
                 setErr("");
                 if (r) { setIsNew(false); setEditing({ ...r, ...(!(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) }); }
-                else { const blank: Row = {}; def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? true : ""; }); blank.category = filt || catVal; setIsNew(true); setEditing(blank); }
+                else { const blank: Row = {}; def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? true : ""; }); blank.category = filt.startsWith("div:") ? mainValue(filt.slice(4), categories) : filt || catVal; setIsNew(true); setEditing(blank); }
               };
               return (
                 <div className="border-b bg-neutral-50 px-8 py-4">
                   <div className="mb-3 flex flex-wrap items-center gap-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">Products in</span>
-                    <select className={`${inputCls} max-w-64 py-2 font-semibold`} value={filt} onChange={e => setSwCat(e.target.value)}>
-                      <option value="">All categories</option>
-                      {categories.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-                    </select>
+                    <ProductCategorySelect filter categories={categories} value={filt} onChange={setSwCat} />
                     <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-neutral-600 ring-1 ring-neutral-200">{list.length} {list.length === 1 ? "product" : "products"}</span>
+                    <button type="button" className={ghost} onClick={() => {
+                      if (!canLeave()) return;
+                      setEditing(null); setSwCat(null); setSwQ(""); setBulk(filt);
+                    }}>+ Add multiple</button>
                     <button type="button" onClick={() => switchTo(null)} className={`${isNew ? "bg-[#751b26] text-white" : "border border-dashed border-[#751b26] text-[#751b26] hover:bg-white"} ml-auto rounded-lg px-3.5 py-2 text-sm font-semibold`}>+ New product</button>
                   </div>
                   <input className={`${inputCls} mb-2 py-2`} placeholder={`Search ${list.length} products…`} value={swQ} onChange={e => setSwQ(e.target.value)} />
@@ -435,7 +667,7 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
                               </button>
                             );
                           })}
-                          {vis.length === 0 && <p className="p-3 text-sm text-neutral-500">{list.length === 0 ? "No products in this category yet." : "No product matches your search."}</p>}
+                          {vis.length === 0 && <p className="p-3 text-sm text-neutral-500">{list.length === 0 ? "No products here yet." : "No product matches your search."}</p>}
                         </div>
                         {idx >= 0 && vis.length > 1 && (
                           <div className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
@@ -450,18 +682,28 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
                 </div>
               );
             })()}
-            <div className="space-y-6 px-8 py-6">
+            <UploadStatus.Provider value={setUploading}>
+            <fieldset disabled={busy} key={editing.id ?? "new"} className="space-y-6 px-8 py-6">
               {def.fields.map(f => (
-                <FieldRow key={f.name} field={f} value={editing[f.name]} categories={categories} onChange={v => setEditing({ ...editing, [f.name]: v })}
-                  suggest={def.key === "products" && f.name === "name" ? { items: (rows ?? []).filter(x => !editing.category || x.category === editing.category), currentId: isNew ? undefined : String(editing.id ?? ""), onPick: r => pickProduct(r) } : undefined} />
+                <Fragment key={f.name}>
+                  <FieldRow field={f} value={editing[f.name]} categories={categories} onChange={v => {
+                    setChanged(true);
+                    setEditing(current => current ? { ...current, [f.name]: v } : null);
+                  }}
+                    suggest={def.key === "products" && f.name === "name" ? { items: (rows ?? []).filter(x => !editing.category || x.category === editing.category), currentId: isNew ? undefined : String(editing.id ?? ""), onPick: r => pickProduct(r) } : undefined} />
+                  {def.key === "products" && f.name === "mrp" && (emptyCards(editing).length
+                    ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">The product page will say <strong>“On enquiry”</strong> for: {emptyCards(editing).join(", ")}. Add what you know under “Product details” above.</p>
+                    : <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">All summary cards on the product page are filled ✓</p>)}
+                </Fragment>
               ))}
-            </div>
+            </fieldset>
+            </UploadStatus.Provider>
             </div>
             <div className="border-t px-6 py-4">
               {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
               <div className="flex gap-3">
-                <button className={primary} disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
-                <button className={ghost} onClick={() => setEditing(null)}>Cancel</button>
+                <button className={primary} disabled={locked} onClick={save}>{uploading ? "Uploading pictures..." : busy ? "Saving…" : "Save"}</button>
+                <button className={ghost} onClick={closeEditor}>Cancel</button>
               </div>
             </div>
           </div>
@@ -477,9 +719,7 @@ function EnquiriesManager() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [q, setQ] = useState("");
   const [err, setErr] = useState("");
-  const load = useCallback(async () => {
-    try { setRows(await api("/api/admin/c/enquiries")); } catch (e) { setErr((e as Error).message); setRows([]); }
-  }, []);
+  const load = useCallback(() => api("/api/admin/c/enquiries").then(setRows).catch(e => { setErr(e.message); setRows([]); }), []);
   useEffect(() => { load(); }, [load]);
 
   async function remove(r: Row) {
@@ -550,15 +790,24 @@ function EnquiriesManager() {
 
 /* ---------- single page content ---------- */
 
-function SingletonEditor({ def, embedded = false, canReset = false, onSaved }: { def: SingletonDef; embedded?: boolean; canReset?: boolean; onSaved?: () => void }) {
+function SingletonEditor({ def, embedded = false, canReset = false, onSaved, onDirty }: { def: SingletonDef; embedded?: boolean; canReset?: boolean; onSaved?: () => void; onDirty?: (dirty: boolean) => void }) {
   const [data, setData] = useState<Row | null>(null);
+  const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const load = useCallback(() => { setData(null); setMsg(""); api(`/api/admin/content/${def.key}`).then(setData).catch(e => setMsg(e.message)); }, [def.key]);
+  const load = useCallback(() => { api(`/api/admin/content/${def.key}`).then(result => { setData(result); setDirty(false); setMsg(""); }).catch(e => setMsg(e.message)); }, [def.key]);
   useEffect(() => { load(); }, [load]);
+  // tell the drawer, and warn before a refresh or closed tab throws typed changes away
+  useEffect(() => {
+    onDirty?.(dirty);
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, onDirty]);
   async function save() {
     setBusy(true); setMsg("");
-    try { await api(`/api/admin/content/${def.key}`, "PUT", data); setMsg("Saved ✓ — the website is updated."); onSaved?.(); } catch (e) { setMsg((e as Error).message); }
+    try { await api(`/api/admin/content/${def.key}`, "PUT", data); setDirty(false); setMsg("Saved ✓ — the website is updated."); onSaved?.(); } catch (e) { setMsg((e as Error).message); }
     setBusy(false);
   }
   async function reset() {
@@ -579,10 +828,11 @@ function SingletonEditor({ def, embedded = false, canReset = false, onSaved }: {
       {!embedded && <h2 className="mb-1 text-2xl font-bold text-neutral-900">{def.icon} {def.label}</h2>}
       {def.hint && <p className="mb-4 text-sm text-neutral-500">{def.hint}</p>}
       <div className={embedded ? "space-y-5" : "mt-4 rounded-xl border border-neutral-200 bg-white p-6 lg:p-8"}>
-        <div className={embedded ? "space-y-5" : "grid gap-x-10 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3"}>
+        <div className={embedded ? "grid gap-5 sm:grid-cols-2" : "grid gap-x-10 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3"}>
           {def.fields.map(f => (
-            <div key={f.name} className={!embedded && (f.type === "list" || f.type === "strings" || f.type === "specs") ? "lg:col-span-full" : ""}>
-              <FieldRow field={f} value={data[f.name]} categories={[]} onChange={v => setData({ ...data, [f.name]: v })} />
+            <div key={f.name} className={embedded ? (f.half ? "" : "sm:col-span-2") : f.type === "list" || f.type === "strings" || f.type === "specs" ? "lg:col-span-full" : ""}>
+              {/* from the latest values: a picture can finish uploading after other fields were edited */}
+              <FieldRow field={f} value={data[f.name]} categories={[]} onChange={v => { setData(current => ({ ...current, [f.name]: v })); setDirty(true); }} />
             </div>
           ))}
         </div>
@@ -602,11 +852,19 @@ function HomeSections({ go }: { go: (tab: string) => void }) {
   const [layout, setLayout] = useState<{ order: string[]; hidden: string[] } | null>(null);
   const [editKey, setEditKey] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const unsaved = useRef(false);
+  const markUnsaved = useCallback((value: boolean) => { unsaved.current = value; }, []);
   useEffect(() => { api("/api/admin/home-layout").then(setLayout).catch(e => setErr(e.message)); }, []);
 
   async function update(next: { order: string[]; hidden: string[] }) {
+    const previous = layout;
     setLayout(next);
-    try { await api("/api/admin/home-layout", "PUT", next); setErr(""); } catch (e) { setErr((e as Error).message); }
+    try { await api("/api/admin/home-layout", "PUT", next); setErr(""); } catch (e) { setLayout(previous); setErr("Not saved: " + (e as Error).message); }
+  }
+  function closeEditor() {
+    if (unsaved.current && !confirm("Discard unsaved changes?")) return;
+    unsaved.current = false;
+    setEditKey(null);
   }
   if (!layout) return <p className="text-neutral-500">{err || "Loading…"}</p>;
   const move = (i: number, d: number) => {
@@ -641,7 +899,7 @@ function HomeSections({ go }: { go: (tab: string) => void }) {
                 <p className="font-semibold text-neutral-900">{i + 1}. {meta.label}</p>
                 <p className={`text-xs font-semibold ${hidden ? "text-neutral-500" : "text-green-700"}`}>{hidden ? "Hidden on website" : "Visible on website"}</p>
               </div>
-              {"list" in meta && meta.list && <button className={ghost} onClick={() => go(meta.list as string)}>Manage items</button>}
+              {"list" in meta && meta.list && <button className={ghost} onClick={() => go(meta.list as string)}>{"listLabel" in meta ? meta.listLabel : "Manage items"}</button>}
               <button className={ghost} onClick={() => setEditKey(key)}>Edit content</button>
               <button className={hidden ? primary : danger} onClick={() => toggle(key)}>{hidden ? "Show" : "Hide"}</button>
             </li>
@@ -650,14 +908,14 @@ function HomeSections({ go }: { go: (tab: string) => void }) {
       </ol>
 
       {editDef && editMeta && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onMouseDown={e => { if (e.target === e.currentTarget) setEditKey(null); }}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onMouseDown={e => { if (e.target === e.currentTarget) closeEditor(); }}>
           <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b px-6 py-4">
               <h3 className="text-lg font-bold">{editMeta.icon} {editMeta.label}</h3>
-              <button className="text-2xl leading-none text-neutral-500" onClick={() => setEditKey(null)} aria-label="Close">×</button>
+              <button className="text-2xl leading-none text-neutral-500" onClick={closeEditor} aria-label="Close">×</button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              <SingletonEditor key={editDef.key} def={editDef} embedded canReset />
+              <SingletonEditor key={editDef.key} def={editDef} embedded canReset onDirty={markUnsaved} />
             </div>
           </div>
         </div>
@@ -838,23 +1096,20 @@ function Login({ onDone }: { onDone: () => void }) {
 
 export default function AdminApp() {
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState(() => typeof window === "undefined" ? "home" : tabFromUrl());
   const [jump, setJump] = useState<{ cat: string; edit: string }>({ cat: "", edit: "" });
   const [categories, setCategories] = useState<Option[]>([]);
   const [menu, setMenu] = useState(false);
 
-  const loadCategories = useCallback(async () => {
-    try {
-      const rows: Row[] = await api("/api/admin/c/categories");
-      setCategories(rows.map(r => ({ value: String(r.slug), label: String(r.label) })).sort((a, b) => a.label.localeCompare(b.label)));
-    } catch { /* ignore */ }
-  }, []);
+  const [categoryError, setCategoryError] = useState("");
+  const loadCategories = useCallback(() => api("/api/admin/c/categories").then((rows: Row[]) => {
+    setCategories(rows.map(r => ({ value: String(r.slug), label: String(r.label), group: divisionOf(r.group, r.label) })).sort((a, b) => a.label.localeCompare(b.label)));
+    setCategoryError("");
+  }).catch(e => setCategoryError(e.message)), []);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    setTab(tabFromUrl());
-    setJump({ cat: q.get("cat") ?? "", edit: q.get("edit") ?? "" });
-    fetch("/api/admin/me").then(r => setAuthed(r.ok)).catch(() => setAuthed(false));
+    fetch("/api/admin/me").then(r => { setJump({ cat: q.get("cat") ?? "", edit: q.get("edit") ?? "" }); setAuthed(r.ok); }).catch(() => setAuthed(false));
   }, []);
   useEffect(() => { if (authed) loadCategories(); }, [authed, loadCategories]);
   // every menu page gets its own address (/admin/products) so refresh, back button and sharing work
@@ -874,8 +1129,8 @@ export default function AdminApp() {
 
   const col = collections.find(c => c.key === tab);
   const single = singletons.find(s => s.key === tab);
-  const Item = ({ k, icon, label }: { k: string; icon: string; label: string }) => (
-    <button onClick={() => { setJump({ cat: "", edit: "" }); setTab(k); setMenu(false); }}
+  const menuItem = (k: string, icon: string, label: string) => (
+    <button key={k} onClick={() => { setJump({ cat: "", edit: "" }); setTab(k); setMenu(false); }}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium ${tab === k ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10"}`}>
       <span>{icon}</span>{label}
     </button>
@@ -890,10 +1145,10 @@ export default function AdminApp() {
       <aside className={`${menu ? "block" : "hidden"} w-full shrink-0 bg-[#751b26] p-4 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:overflow-y-auto`}>
         <p className="mb-6 hidden px-3 text-lg font-bold tracking-tight text-white lg:block">BioZest <span className="font-normal text-white/60">Admin</span></p>
         <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-white/50">Page content</p>
-        <Item k="home" icon="🏠" label="Home page (sections)" />
-        {singletons.filter(s => !homeSectionList.some(h => h.key === s.key)).map(s => <Item key={s.key} k={s.key} icon={s.icon} label={s.label} />)}
+        {menuItem("home", "🏠", "Home page (sections)")}
+        {singletons.filter(s => !homeSectionList.some(h => h.key === s.key)).map(s => menuItem(s.key, s.icon, s.label))}
         <p className="mb-1 mt-5 px-3 text-xs font-semibold uppercase tracking-wider text-white/50">Lists</p>
-        {collections.map(c => <Item key={c.key} k={c.key} icon={c.icon} label={c.label} />)}
+        {collections.map(c => menuItem(c.key, c.icon, c.label))}
         <div className="mt-6 space-y-1 border-t border-white/15 pt-4">
           <button onClick={() => { setTab("password"); setMenu(false); }}
             className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${tab === "password" ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10"}`}>🔑 Change password</button>
@@ -904,6 +1159,11 @@ export default function AdminApp() {
       </aside>
       <main className="min-w-0 flex-1 p-4 sm:p-8"><div key={tab}>
         {col && col.key === "enquiries" && <EnquiriesManager />}
+        {categoryError && tab === "products" && (
+          <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800">
+            Could not load categories. {categoryError} <button className={ghost} onClick={loadCategories}>Retry</button>
+          </p>
+        )}
         {col && col.key !== "enquiries" && <CollectionManager key={col.key + jump.cat + jump.edit} def={col} categories={categories} reloadCategories={loadCategories}
           initialCat={col.key === "products" ? jump.cat : ""} initialEdit={col.key === "products" ? jump.edit : ""}
           goProducts={cat => { setJump({ cat, edit: "" }); setTab("products"); }} />}

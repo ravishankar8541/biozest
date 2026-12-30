@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Navbar from "../../components/Navbar";
-import { getBlog, getBlogs } from "@/lib/data";
+import { getBlog, getBlogs, getSettings } from "@/lib/data";
 import { slugify } from "@/lib/schema";
 import { Cover, MedicineCta, readTime } from "../shared";
 
@@ -23,7 +23,7 @@ export default function BlogPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-[1720px] px-[clamp(16px,2vw,36px)] pb-20 pt-[calc(var(--nav-height)+3rem)] text-wine">
+      <main className="mx-auto w-full max-w-[var(--page-width)] px-[clamp(16px,2vw,36px)] pb-20 pt-[calc(var(--nav-height)+3rem)] text-wine">
         <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
           <Article params={params} />
         </Suspense>
@@ -65,7 +65,7 @@ function Body({ text }: { text: string }) {
 
 async function Article({ params }: Props) {
   const slug = (await params).slug;
-  const blogs = await getBlogs();
+  const [blogs, { phone1 }] = await Promise.all([getBlogs(), getSettings()]);
   const i = blogs.findIndex(x => x.slug === slug);
   const b = blogs[i];
   if (!b) notFound();
@@ -126,7 +126,7 @@ async function Article({ params }: Props) {
             </ul>
           </section>
         )}
-        <MedicineCta />
+        <MedicineCta phone={phone1} />
       </aside>
     </div>
   );

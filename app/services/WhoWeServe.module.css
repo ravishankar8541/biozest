@@ -2,7 +2,7 @@
 .sec::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; border-radius: 50%; left: -200px; top: -160px; background: radial-gradient(#ad435322, transparent 70%); animation: drift 14s ease-in-out infinite alternate; }
 .sec::after { content: ""; position: absolute; z-index: -1; width: 560px; height: 560px; border-radius: 50%; right: -220px; bottom: -240px; background: radial-gradient(#751b2618, transparent 70%); animation: drift 18s ease-in-out infinite alternate-reverse; }
 @keyframes drift { to { transform: translate(50px, 36px) scale(1.12); } }
-.inner { max-width: 1320px; margin: 0 auto; }
+.inner { max-width: var(--page-width); margin: 0 auto; }
 
 .head { text-align: center; max-width: 720px; margin: 0 auto clamp(32px, 4vw, 56px); }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #ad4353; }

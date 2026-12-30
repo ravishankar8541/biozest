@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
 import ProductTile from "../../products/ProductTile";
-import { getMolecule } from "@/lib/data";
+import { getMolecule, getSettings } from "@/lib/data";
+import { waHref } from "@/lib/contact";
 
 type Params = Promise<{ slug: string }>;
 
@@ -28,7 +29,7 @@ export default function MoleculePage({ params }: { params: Params }) {
     <>
       <Navbar />
       <main className="min-h-screen bg-[#fffbfb] px-4 pb-20 pt-[calc(var(--nav-height)+2.5rem)] text-wine">
-        <div className="mx-auto w-full max-w-4xl">
+        <div className="mx-auto w-full max-w-[var(--page-width)]">
           <Suspense fallback={<p role="status">Loading…</p>}>
             <Details params={params} />
           </Suspense>
@@ -45,7 +46,8 @@ async function Details({ params }: { params: Params }) {
   const faqs = (info.faqs ?? []).filter(f => f.question && f.answer);
   const references = (info.references ?? []).filter(([, link]) => /^https?:\/\//i.test(link ?? ""));
   const hasText = sections.some(([key]) => info[key]?.trim()) || faqs.length > 0;
-  const quote = "https://wa.me/919999501258?text=" + encodeURIComponent(`Please send me a quote for ${info.name}`);
+  const { phone1 } = await getSettings();
+  const quote = waHref(phone1, `Please send me a quote for ${info.name}`);
 
   return (
     <>

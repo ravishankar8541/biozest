@@ -40,7 +40,7 @@
 }
 
 .layout {
-  max-width: 1400px;
+  max-width: var(--page-width);
   margin: auto;
   display: grid;
   grid-template-columns: 1fr 1.1fr;

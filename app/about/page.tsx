@@ -1,11 +1,11 @@
-import { getBanners } from "@/lib/data";
+import { getBanners, getSettings } from "@/lib/data";
 import Navbar from "../components/Navbar";
 import AboutContent from "../components/AboutContent";
 
 export const metadata = { title: "About Us | BioZest Healthcare" };
 
 export default async function About() {
-  const b = await getBanners();
+  const [b, { phone1 }] = await Promise.all([getBanners(), getSettings()]);
   return (
     <>
       <Navbar />
@@ -15,12 +15,12 @@ export default async function About() {
           style={{ backgroundImage: `url(${b.aboutImage})` }}
           aria-label="About Us banner"
         >
-          <div className="mx-auto w-full max-w-6xl px-6">
+          <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{b.aboutTitle}</h1>
             <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.aboutText}</p>
           </div>
         </section>
-        <AboutContent />
+        <AboutContent phone={phone1} />
       </main>
     </>
   );

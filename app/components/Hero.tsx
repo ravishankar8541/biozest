@@ -1,11 +1,11 @@
 import Link from "next/link";
 import HeroSound from "./HeroSound";
 
-import { getHero } from "@/lib/data";
+import { getGroups, getHero } from "@/lib/data";
 
 export default async function Hero() {
-  const h = await getHero();
-  const ranges = h.rotator.length ? h.rotator : [""];
+  const [h, groups] = await Promise.all([getHero(), getGroups()]);
+  const ranges = groups.map(group => group.label);
   return (
     <section className="hero">
       <div className="hero-video-wrapper">
@@ -31,9 +31,15 @@ export default async function Hero() {
           <div className="hero-rotator hero-rise">
             <span className="hero-rotator-label">{h.rotatorLabel}</span>
             <span className="hero-rotator-window">
-              <span className="hero-rotator-track">
-                {[...ranges, ranges[0]].map((range, i) => (
-                  <span key={i} aria-hidden={i === ranges.length}>
+              <span
+                className="hero-rotator-track"
+                style={{
+                  animationDuration: ranges.length * 2.5 + "s",
+                  animationTimingFunction: "steps(" + ranges.length + ")",
+                }}
+              >
+                {ranges.map((range) => (
+                  <span key={range}>
                     {range}
                   </span>
                 ))}

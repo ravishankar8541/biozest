@@ -1,5 +1,5 @@
 import { categories as galleryCategories } from "./gallery";
-import { staticGroups } from "../app/products/data";
+import { divisionFor, mainCategory, mainDivision, staticGroups } from "../app/products/data";
 // Shared by the admin UI (to draw forms) and the API (to validate what gets saved).
 export type FieldType = "text" | "textarea" | "image" | "images" | "images" | "number" | "select" | "bool" | "specs" | "strings" | "list";
 export type Field = {
@@ -10,23 +10,37 @@ export type Field = {
   options?: { value: string; label: string }[];
   optionsFrom?: "categories";
   fields?: Field[]; // for type "list"
+  half?: boolean; // two side by side in the home section drawer
 };
 export type CollectionDef = { key: string; label: string; icon: string; title: string; subtitle?: string; fields: Field[]; readOnly?: boolean; slugFrom?: string };
 export type SingletonDef = { key: string; label: string; icon: string; fields: Field[]; hint?: string };
 
 export const groupOptions = staticGroups.map(g => ({ value: g.slug, label: g.label }));
 
+// The division a category is listed under: the saved one or, for older and blank values, one worked out from its name.
+export const divisionOf = (group: unknown, label: unknown) =>
+  staticGroups.find(g => g.slug === group)?.slug ?? divisionFor(String(label ?? ""));
+
+export { mainCategory, mainDivision };
+
 export const collections: CollectionDef[] = [
   { key: "products", label: "Products", icon: "💊", title: "name", subtitle: "category", fields: [
     { name: "category", label: "Category", type: "select", optionsFrom: "categories" },
     { name: "name", label: "Product name", type: "text" },
     { name: "images", label: "Product pictures (up to 8)", type: "images", hint: "The first picture is the main one. Customers can click the small pictures to switch. Transparent PNG/WebP looks best." },
-    { name: "specs", label: "Product details", type: "specs", hint: "Include the unit in the price. Enter only confirmed assistance schemes. Leave optional details blank to omit them." },
+    { name: "specs", label: "Product details", type: "specs", hint: "These values populate the six summary cards. Include the price unit, labelled strength and pack quantity. Composition supplies the active ingredient. Category follows the selected division." },
     { name: "description", label: "Product information", type: "textarea" },
     { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
-    { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }], hint: "Leave as “choose” to show Available." },
-    { name: "keyBenefits", label: "Key benefits (one per line)", type: "textarea", hint: "All the boxes below are optional. Empty = the page uses the molecule's text. Blank line = new paragraph." },
+    { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }] },
+    { name: "keyBenefits", label: "Key benefits (one per line)", type: "textarea", hint: "Use verified product information only. Leave blank to hide this list." },
     { name: "uses", label: "Uses", type: "textarea" },
+    { name: "mechanism", label: "How it works", type: "textarea", hint: "Explain how the active ingredient works. Leave blank to use the molecule overview." },
+    { name: "precautions", label: "Precautions and monitoring", type: "textarea", hint: "Include only verified precautions from the product leaflet." },
+    { name: "packNotes", label: "Pack and price explanation", type: "textarea", hint: "Explain what the quoted price covers. Leave blank for automatic notes." },
+    { name: "extraSections", label: "Additional product explanations", type: "list", fields: [
+      { name: "heading", label: "Section heading", type: "text" },
+      { name: "body", label: "Explanation", type: "textarea" },
+    ] },
     { name: "goodToKnow", label: "Good to know (one per line)", type: "textarea" },
     { name: "allergen", label: "Allergen information", type: "textarea" },
     { name: "directions", label: "Directions for use", type: "textarea" },
@@ -42,7 +56,7 @@ export const collections: CollectionDef[] = [
   { key: "categories", label: "Product categories", icon: "🗂️", title: "label", subtitle: "group", slugFrom: "label", fields: [
     { name: "label", label: "Category name", type: "text" },
     { name: "slug", label: "Web address (slug)", type: "text", hint: "Lower case, dashes only. Leave empty to create from the name." },
-    { name: "group", label: "Shown under group", type: "select", options: groupOptions },
+    { name: "group", label: "Division", type: "select", options: groupOptions, hint: "The category and its products appear on this division’s page. Leave as “choose” to pick it from the name." },
     { name: "intro", label: "Text above the products (optional)", type: "textarea", hint: "Shown under the banner, before the product cards. Blank line = new paragraph." },
     { name: "more", label: "Text below the products (optional)", type: "textarea", hint: "Shown after the product cards, e.g. extra information, notes, ordering details." },
     { name: "order", label: "Sort order", type: "number" },
@@ -115,33 +129,29 @@ export const singletons: SingletonDef[] = [
   { key: "productPage", label: "Product detail page", icon: "📄", hint: "Text shown on every product's own page.", fields: [
     { name: "sourcedFrom", label: "“Sourced from” badge in the top banner", type: "text", hint: "e.g. Manufacturer Authorized Distributor. Shows on every product page. Leave empty to hide. Write it only if it is true." },
     { name: "priceNote", label: "Line under the price", type: "text", hint: "e.g. All prices are inclusive of taxes" },
-    { name: "why", label: "“Why choose” boxes", type: "list", fields: [
+    { name: "whyIntro", label: "Why Choose introduction", type: "textarea", hint: "Shown under the “Why Choose (product name)?” heading." },
+    { name: "why", label: "“Why choose” boxes (4 look best)", type: "list", fields: [
       { name: "title", label: "Title", type: "text" },
       { name: "text", label: "Text", type: "textarea" },
     ] },
     { name: "delivery", label: "Answer to “How long does delivery take?”", type: "textarea" },
-    { name: "disclaimer", label: "Disclaimer at the bottom", type: "textarea" },
   ] },
   { key: "hero", label: "Home – Hero banner", icon: "🏠", fields: [
     { name: "eyebrow", label: "Small line on top", type: "text" },
     { name: "line1", label: "Heading – first line", type: "text" },
     { name: "accent", label: "Heading – coloured line", type: "text" },
-    { name: "rotatorLabel", label: "Rotating text label", type: "text" },
-    { name: "rotator", label: "Rotating words", type: "strings" },
+    { name: "rotatorLabel", label: "Rotating text label", type: "text", hint: "The words that rotate after it are the division names." },
     { name: "text", label: "Paragraph", type: "textarea" },
     { name: "primaryButton", label: "Main button text", type: "text" },
     { name: "secondaryButton", label: "Second button text", type: "text" },
     { name: "video", label: "Background video", type: "image", hint: "Upload an MP4 or paste a video link." },
   ] },
-  { key: "range", label: "Product range", icon: "💊", fields: [
+  { key: "range", label: "Product range", icon: "💊", hint: "The boxes beside this text are the product divisions that have at least one category (the “Product categories” list). Each box picture can be changed below (square looks best); remove one to get the built-in picture back.", fields: [
     { name: "label", label: "Small label", type: "text" },
     { name: "title", label: "Heading", type: "text" },
     { name: "text", label: "Paragraph", type: "textarea" },
     { name: "button", label: "Button text", type: "text" },
-    { name: "items", label: "The 4 product boxes", type: "list", fields: [
-      { name: "name", label: "Name", type: "text" },
-      { name: "image", label: "Picture", type: "image" },
-    ] },
+    ...staticGroups.map(g => ({ name: "image_" + g.slug, label: g.label + " – picture", type: "image" as const, half: true })),
   ] },
   { key: "about", label: "About us strip", icon: "ℹ️", fields: [
     { name: "label", label: "Small label", type: "text" },
@@ -162,7 +172,7 @@ export const singletons: SingletonDef[] = [
     { name: "image", label: "Family picture", type: "image" },
     { name: "benefits", label: "Benefits (keep 3)", type: "strings" },
   ] },
-  { key: "why", label: "Who we are", icon: "🏢", fields: [
+  { key: "why", label: "Who we are", icon: "🏢", hint: "The phone number in this section comes from “Logo & site settings” → Phone 1.", fields: [
     { name: "pill", label: "Small label", type: "text" },
     { name: "title", label: "Heading – first part", type: "text" },
     { name: "titleAccent", label: "Heading – coloured part", type: "text" },
@@ -178,7 +188,7 @@ export const singletons: SingletonDef[] = [
     { name: "callLabel", label: "Call box small text", type: "text" },
     { name: "image", label: "Team picture", type: "image" },
   ] },
-  { key: "reach", label: "Our reach (map)", icon: "🌍", fields: [
+  { key: "reach", label: "Our reach (map)", icon: "🌍", hint: "The pins on the map are fixed; the country names are part of the right block text.", fields: [
     { name: "title", label: "Big heading", type: "text" },
     { name: "subtitle", label: "Sub heading", type: "text" },
     { name: "indiaTitle", label: "Left block – title", type: "text" },
@@ -186,7 +196,7 @@ export const singletons: SingletonDef[] = [
     { name: "intlTitle", label: "Right block – title", type: "text" },
     { name: "intlText", label: "Right block – text", type: "textarea" },
   ] },
-  { key: "faq", label: "FAQ section", icon: "❓", hint: "To change the questions and answers use the “FAQs” list in the left menu.", fields: [
+  { key: "faq", label: "FAQ section", icon: "❓", hint: "To change the questions and answers use the “FAQs” list in the left menu. The phone number comes from “Logo & site settings” → Phone 1.", fields: [
     { name: "pill", label: "Small label", type: "text" },
     { name: "title", label: "Heading – first part", type: "text" },
     { name: "titleAccent", label: "Heading – coloured part", type: "text" },
@@ -194,7 +204,7 @@ export const singletons: SingletonDef[] = [
     { name: "helpText", label: "Phone box text", type: "text" },
     { name: "image", label: "Pharmacist picture", type: "image" },
   ] },
-  { key: "contact", label: "Contact / enquiry form", icon: "📞", fields: [
+  { key: "contact", label: "Contact / enquiry form", icon: "📞", hint: "Also used on the Products page. The phone number comes from “Logo & site settings” → Phone 1.", fields: [
     { name: "pill", label: "Small label", type: "text" },
     { name: "title", label: "Heading – first part", type: "text" },
     { name: "titleAccent", label: "Heading – coloured part", type: "text" },
@@ -225,8 +235,8 @@ export const singletons: SingletonDef[] = [
     { name: "contactImage", label: "Contact Us – banner picture", type: "image" },
     { name: "contactTitle", label: "Contact Us – heading", type: "text" },
     { name: "contactText", label: "Contact Us – sub text", type: "textarea" },
-    { name: "productsImage", label: "Products (category and product pages) – banner picture", type: "image", hint: "Leave empty to keep the maroon design." },
-    { name: "productsTitle", label: "Products (and category pages) – heading", type: "text" },
+    { name: "productsImage", label: "Products – banner picture", type: "image", hint: "Used on the Products page, the division and category pages and behind each product’s name. Leave empty for the built-in design." },
+    { name: "productsTitle", label: "Products page – heading", type: "text", hint: "Only the main Products page. “Products” is shown as “Our Products”." },
   ] },
   { key: "highlights", label: "Home – 5 highlights strip", icon: "⭐", fields: [
     { name: "items", label: "Highlights (keep 5)", type: "list", fields: [
@@ -241,15 +251,15 @@ export const singletons: SingletonDef[] = [
     { name: "siteDescription", label: "Short description for Google", type: "textarea" },
     { name: "footerAbout", label: "Footer – about text", type: "textarea" },
     { name: "contactPerson", label: "Footer – contact person", type: "text" },
-    { name: "address", label: "Footer – address", type: "textarea" },
-    { name: "phone1", label: "Footer – phone 1", type: "text", hint: "Write with country code, e.g. +91 99995 01258" },
-    { name: "phone2", label: "Footer – phone 2", type: "text" },
-    { name: "email", label: "Footer – email", type: "text" },
+    { name: "address", label: "Address (footer and Contact page)", type: "textarea" },
+    { name: "phone1", label: "Phone 1 – main number", type: "text", hint: "Used for the Call and WhatsApp buttons on the whole website. Write with country code, e.g. +91 99995 01258" },
+    { name: "phone2", label: "Phone 2 (footer and Contact page)", type: "text" },
+    { name: "email", label: "Email (footer and Contact page)", type: "text" },
     { name: "supportLine", label: "Footer – customer care line", type: "text" },
     { name: "linkedin", label: "LinkedIn link", type: "text", hint: "Full address starting with https://. Leave empty to hide the icon." },
-    { name: "facebook", label: "Facebook link", type: "text" },
-    { name: "instagram", label: "Instagram link", type: "text" },
-    { name: "youtube", label: "YouTube link", type: "text" },
+    { name: "facebook", label: "Facebook link", type: "text", hint: "While empty, the icon opens facebook.com." },
+    { name: "instagram", label: "Instagram link", type: "text", hint: "While empty, the icon opens instagram.com." },
+    { name: "youtube", label: "YouTube link", type: "text", hint: "While empty, the icon opens youtube.com." },
   ] },
 ];
 
@@ -257,7 +267,7 @@ export const singletons: SingletonDef[] = [
 export const homeSectionList = [
   { key: "hero", label: "Hero banner", icon: "🏠" },
   { key: "highlights", label: "5 highlights strip", icon: "⭐" },
-  { key: "range", label: "Product range", icon: "💊" },
+  { key: "range", label: "Product range", icon: "💊", list: "categories", listLabel: "Categories" },
   { key: "about", label: "About us strip", icon: "ℹ️" },
   { key: "wellness", label: "Health & Wellness", icon: "🌿" },
   { key: "why", label: "Who we are", icon: "🏢" },
@@ -269,10 +279,29 @@ export const homeSectionList = [
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+// Address of each product inside its category; repeated names get -2, -3…
+export function withSlugs<T extends { name: string; category?: string }>(rows: T[]) {
+  const used = new Set<string>();
+  const reserved = new Set(rows.map(r => (r.category ?? "") + "/" + (slugify(r.name ?? "") || "product")));
+  return rows.map(r => {
+    const base = slugify(r.name ?? "") || "product";
+    const prefix = (r.category ?? "") + "/";
+    let slug = base;
+    if (used.has(prefix + slug)) {
+      let n = 2;
+      do { slug = base + "-" + n++; }
+      while (used.has(prefix + slug) || reserved.has(prefix + slug));
+    }
+    used.add(prefix + slug);
+    return { ...r, slug };
+  });
+}
+
 const str = (v: unknown, max = 8000) => (typeof v === "string" ? v.slice(0, max) : "");
 
 export const productFields = [
-  ["Manufacturer", /^(manufacturer|manufactured by|marketed by|company)$/i],
+  // the same labels the product page's "Manufacturer" card reads; "Marketed by" stays a detail row of its own
+  ["Manufacturer", /^(manufacturer|manufactured by|manufacturer name)$/i],
   ["Indicative price", /^(indicative |selling |unit |product )?price$/i],
   ["Strength", /^strength$/i],
   ["Pack size", /^pack(aging)?( size)?$/i],
@@ -288,7 +317,7 @@ export function normalizeProduct(doc: Record<string, unknown>) {
   const specs = Array.isArray(doc.specs) ? doc.specs.filter(Array.isArray)
     .map(row => [str(row[0], 200).trim(), str(row[1], 1000).trim()])
     .filter(([label, value]) => value || (label && !productFields.some(([, pattern]) => pattern.test(label)))) : [];
-  return { ...doc, specs, images, image: images[0] ?? "", mrp: str(doc.mrp).trim() };
+  return { ...doc, name: str(doc.name, 2000).trim(), specs, images, image: images[0] ?? "", mrp: str(doc.mrp).trim() };
 }
 
 // Keeps only the fields the schema knows about, with the right types.

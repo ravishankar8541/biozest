@@ -1,6 +1,7 @@
 import WhyBiozest from "./WhyBiozest";
-import { getSection } from "@/lib/data";
+import { getSection, getSettings } from "@/lib/data";
 
 export default async function WhySection() {
-  return <WhyBiozest c={await getSection("why")} />;
+  const [c, { phone1 }] = await Promise.all([getSection("why"), getSettings()]);
+  return <WhyBiozest c={c} phone={phone1} />;
 }

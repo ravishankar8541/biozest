@@ -95,7 +95,7 @@ export default function GlobalReach() {
   }
   return (
     <section aria-label="Global export destinations" className={styles.reach}>
-      <div className="mx-auto max-w-[1500px] overflow-hidden rounded-3xl shadow-2xl">
+      <div className="mx-auto max-w-[var(--page-width)] overflow-hidden rounded-3xl shadow-2xl">
         <ExportMap selected={selected} select={select} playing={playing} />
       </div>
     </section>
