@@ -22,10 +22,11 @@ export default function BlogList({ blogs }: { blogs: Doc[] }) {
   return (
     <>
       <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
+        {/* one row on every screen, as on desktop; on phones long names take two lines */}
+        <div className="flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:gap-1 max-sm:overflow-x-auto">
           {categories.map(c => (
             <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)}
-              className={"rounded-full border px-4 py-2 text-sm font-semibold " + (c === category ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand")}>{c}</button>
+              className={"rounded-full border px-4 py-2 text-sm font-semibold max-sm:flex-auto max-sm:px-1.5 max-sm:first:min-w-10 max-sm:text-[clamp(9px,2.7vw,12px)] max-sm:leading-tight " + (c === category ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand")}>{c}</button>
           ))}
         </div>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search articles..." aria-label="Search articles"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import BannerShade from "../components/BannerShade";
 import CertificateGallery, { type Certificate } from "../components/CertificateGallery";
 import { getBanners, getCertificates } from "@/lib/data";
 
@@ -29,26 +30,28 @@ export default async function Certificates() {
       <Navbar />
       <main className="bg-[#fffbfb] pb-24 text-wine">
         <section
-          className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
+          className="relative isolate flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center max-sm:pb-9 sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
           style={{ backgroundImage: `url(${b.certificatesImage})` }}
           aria-label="Certificates banner"
         >
+          <BannerShade />
           <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c9a46a]/60 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a6425] backdrop-blur">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#c9a46a]/60 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f3d8a8] backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#c9a46a]" /> Verified &amp; compliant
             </p>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-              {b.certificatesTitle} <span className="font-serif italic text-brand">{b.certificatesAccent}</span>
+            <h1 className="text-4xl font-semibold tracking-tight text-[#ffdadc] sm:text-5xl lg:text-6xl">
+              {b.certificatesTitle} <span className="font-serif italic text-[#ffb6bf]">{b.certificatesAccent}</span>
             </h1>
-            <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.certificatesText}</p>
+            <p className="mt-3 max-w-md text-base text-white/85 sm:text-lg">{b.certificatesText}</p>
           </div>
         </section>
         <section className="relative z-10 mx-auto -mt-12 max-w-[var(--page-width)] px-4 sm:px-8" aria-label="Highlights">
-          <dl className="grid grid-cols-2 divide-[#efe3cf] overflow-hidden rounded-3xl border border-[#e9d9c4] bg-white shadow-[0_24px_60px_#45091820] lg:grid-cols-4 lg:divide-x">
+          {/* one row of four on every screen; only the type gets smaller */}
+          <dl className="grid grid-cols-4 divide-x divide-[#efe3cf] overflow-hidden rounded-3xl border border-[#e9d9c4] bg-white shadow-[0_24px_60px_#45091820] max-sm:rounded-2xl">
             {stats.map((x) => (
-              <div key={x.label} className="px-6 py-7 text-center">
-                <dt className="font-serif text-3xl font-semibold text-brand sm:text-4xl">{x.value}</dt>
-                <dd className="mt-1.5 text-xs font-medium uppercase tracking-[0.14em] text-muted">{x.label}</dd>
+              <div key={x.label} className="px-1 py-4 text-center sm:px-3 sm:py-6 lg:px-6 lg:py-7">
+                <dt className="whitespace-nowrap font-serif text-[clamp(13px,3.9vw,22px)] font-semibold text-brand sm:text-2xl md:text-3xl lg:text-4xl">{x.value}</dt>
+                <dd className="mt-1 text-[clamp(7px,2.1vw,10px)] leading-snug font-medium uppercase text-muted sm:mt-1.5 sm:text-[10px] lg:text-xs lg:tracking-[0.14em]">{x.label}</dd>
               </div>
             ))}
           </dl>

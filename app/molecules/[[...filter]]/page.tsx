@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
+import BannerShade from "../../components/BannerShade";
 import SearchForm from "../SearchForm";
 import { getBanners, getMolecules, getSettings } from "@/lib/data";
 import { waHref } from "@/lib/contact";
@@ -62,13 +63,14 @@ async function MoleculesContent({ params }: { params: Params }) {
   return (
     <>
       <main className="bg-[#fffbfb] pb-20 text-wine">
-        <section className="relative flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
+        <section className="relative isolate flex min-h-[calc(260px+var(--nav-height))] pt-[var(--nav-height)] items-center bg-cover bg-center sm:min-h-[calc(340px+var(--nav-height))] lg:min-h-[calc(420px+var(--nav-height))]"
           style={{ backgroundImage: `url(${b.moleculesImage})` }}>
+          <BannerShade />
           <div className="mx-auto w-full max-w-[var(--page-width)] px-6">
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-              {b.moleculesTitle} <span className="text-brand">{b.moleculesAccent}</span>
+            <h1 className="text-4xl font-semibold tracking-tight text-[#ffdadc] sm:text-5xl lg:text-6xl">
+              {b.moleculesTitle} <span className="text-[#ffb6bf]">{b.moleculesAccent}</span>
             </h1>
-            <p className="mt-3 max-w-md text-base text-muted sm:text-lg">{b.moleculesText}</p>
+            <p className="mt-3 max-w-md text-base text-white/85 sm:text-lg">{b.moleculesText}</p>
           </div>
         </section>
         <section id="directory" aria-label="Molecule directory" className={styles.directory}>

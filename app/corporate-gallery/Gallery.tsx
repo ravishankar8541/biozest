@@ -29,14 +29,15 @@ export default function Gallery({photos}: {photos: Photo[]}) {
 
   return (
     <>
+      {/* one row on every screen, as on desktop; on phones the count sits under the name */}
       <div role="group" aria-label="Filter photos by category"
-        className="mx-auto mb-8 grid max-w-[960px] grid-cols-2 gap-2 rounded-2xl border border-rose-950/10 bg-white p-2 shadow-lg shadow-rose-950/10 min-[760px]:grid-cols-5 min-[760px]:rounded-full">
+        className="mx-auto mb-8 flex max-w-[960px] gap-0.5 rounded-full border border-rose-950/10 bg-white p-1 shadow-lg shadow-rose-950/10 min-[760px]:grid min-[760px]:grid-cols-5 min-[760px]:gap-2 min-[760px]:p-2">
         {groups.filter(g => g === "All photos" || photos.some(p => p.category === g)).map(g => (
           <button key={g} aria-pressed={group === g}
             onClick={() => { setGroup(g); setIndex(0); }}
-            className="group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-1 text-sm font-semibold whitespace-nowrap text-wine transition-colors select-none first:col-span-2 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-pressed:bg-wine aria-pressed:text-white aria-pressed:shadow-md min-[760px]:first:col-span-1 lg:min-h-14 lg:gap-3 lg:text-base">
+            className="group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-1 text-sm font-semibold whitespace-nowrap text-wine transition-colors select-none hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-pressed:bg-wine aria-pressed:text-white aria-pressed:shadow-md max-[759px]:flex-auto max-[759px]:flex-col max-[759px]:gap-0.5 max-[759px]:py-1.5 max-[759px]:text-[clamp(10px,2.9vw,13px)] max-[759px]:leading-tight lg:min-h-14 lg:gap-3 lg:text-base">
             {g}
-            <span className="rounded-full bg-rose-950/5 px-2 py-1 text-xs leading-4 tabular-nums group-aria-pressed:bg-white/20">
+            <span className="rounded-full bg-rose-950/5 px-2 py-1 text-xs leading-4 tabular-nums group-aria-pressed:bg-white/20 max-[759px]:py-0 max-[759px]:text-[10px]">
               {g === "All photos" ? photos.length : photos.filter(photo => photo.category === g).length}
             </span>
           </button>
