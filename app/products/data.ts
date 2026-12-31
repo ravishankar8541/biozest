@@ -6,7 +6,7 @@ export type ProductGroup = {
   image: string;
   items: ProductCategory[];
 };
-export type ProductCategory = { slug: string; label: string; group: string };
+export type ProductCategory = { slug: string; label: string; group: string; image?: string; intro?: string; more?: string };
 
 const raw: [label: string, slug: string][] = [
   ["Anti Cancer", "anti-cancer"],

@@ -1,6 +1,6 @@
 "use client";
 
-import { team } from "@/lib/team";
+import { lines, type aboutPageDefaults } from "@/lib/pageContent";
 import { telHref } from "@/lib/contact";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -11,42 +11,25 @@ const Ic = ({ children }: { children: React.ReactNode }) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" {...P}>{children}</svg>
 );
 
-const stats = [
-  { to: 13, suffix: "+", label: "Years of Experience" },
-  { to: 3, suffix: "", label: "Core Product Ranges" },
-  { to: 24, suffix: "x7", label: "Customer Support" },
-  { to: 0, text: "Global", label: "Export Reach" },
+// icons stay in the order of the boxes; extra boxes start again from the first
+const purposeIcons = [
+  <Ic key="m"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></Ic>,
+  <Ic key="v"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></Ic>,
+  <Ic key="a"><path d="M12 21s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 11c0 5.500-7 10-7 10Z" /></Ic>,
 ];
 
-// Each of these has its certificate on the /certificates page.
-const credentials = [
-  ["Drug Licence", "Wholesale, Form 20B"],
-  ["ISO 9001:2015", "Quality management"],
-  ["GST Registered", "Since 2017"],
-  ["IEC Holder", "Import-export code"],
-  ["FSSAI", "Registered"],
-  ["Pvt. Ltd.", "Incorporated 2013"],
+const serveIcons = [
+  <Ic key="doctor"><path d="M12 21s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 11c0 5.500-7 10-7 10Z" /></Ic>,
+  <Ic key="hospital"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M12 9v3M10.500 10.500h3" /></Ic>,
+  <Ic key="retail"><path d="M4 9h16l-1-5H5L4 9ZM5 9v11h14V9M9 20v-6h6v6" /></Ic>,
+  <Ic key="truck"><rect x="2" y="7" width="12" height="9" rx="1" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.800" /><circle cx="17" cy="18" r="1.800" /></Ic>,
+  <Ic key="globe"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Ic>,
+  <Ic key="people"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M17 11a3 3 0 1 0 0-6M21 20v-1a5 5 0 0 0-3-4.500" /></Ic>,
 ];
 
-const steps = [
-  { n: "01", title: "Share your requirement", text: "Send us the medicine name, strength, quantity and destination." },
-  { n: "02", title: "Availability & quotation", text: "We confirm stock and share a clear, competitive quote quickly." },
-  { n: "03", title: "Documentation & packing", text: "Paperwork is prepared and products are packed to protect quality." },
-  { n: "04", title: "Delivery & support", text: "Your order is dispatched and our team stays with you until it arrives." },
-];
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>);
 
-const serve = [
-  { title: "Doctors", text: "Reliable access to the medicines your patients need.", icon: <Ic><path d="M12 21s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 11c0 5.500-7 10-7 10Z" /></Ic> },
-  { title: "Hospitals & Clinics", text: "Consistent institutional supply with dependable timelines.", icon: <Ic><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M12 9v3M10.500 10.500h3" /></Ic> },
-  { title: "Retailers", text: "Stock your pharmacy with quality products at fair pricing.", icon: <Ic><path d="M4 9h16l-1-5H5L4 9ZM5 9v11h14V9M9 20v-6h6v6" /></Ic> },
-  { title: "Distributors", text: "Bulk quantities and steady availability for your network.", icon: <Ic><rect x="2" y="7" width="12" height="9" rx="1" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.800" /><circle cx="17" cy="18" r="1.800" /></Ic> },
-  { title: "Importers", text: "Export documentation guidance for your country.", icon: <Ic><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Ic> },
-  { title: "Patients & Caregivers", text: "Help finding a medicine and where to source it.", icon: <Ic><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M17 11a3 3 0 1 0 0-6M21 20v-1a5 5 0 0 0-3-4.500" /></Ic> },
-];
-
-
-
-export default function AboutContent({ phone }: { phone: string }) {
+export default function AboutContent({ phone, content: c }: { phone: string; content: typeof aboutPageDefaults }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,30 +67,29 @@ export default function AboutContent({ phone }: { phone: string }) {
             <div className={styles.blob} />
             <div className={styles.main}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/about-pharmacist.webp" alt="BioZest pharmacist" />
+              <img src={c.mainImage} alt="BioZest pharmacist" />
               <span aria-hidden="true" />
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.sub} src="/about-vials.webp" alt="Pharmaceutical vials" />
-            <div className={styles.badge}><b>Since</b><strong>2013</strong></div>
+            <img className={styles.sub} src={c.smallImage} alt="Pharmaceutical vials" />
+            <div className={styles.badge}><b>{c.sinceLabel}</b><strong>{c.sinceYear}</strong></div>
           </div>
           <div data-reveal style={d(150)} className={styles.copy}>
-            <span className={styles.eyebrow}>Who we are</span>
-            <h2>Trusted pharmaceutical supply, <em>delivered with care</em></h2>
-            <p>BioZest Healthcare Pvt. Ltd. is a New Delhi based wholesaler, distributor and exporter of pharmaceutical medicines, incorporated in 2013. We source and supply injections, tablets, capsules and infusions, including anti-cancer, antibiotic, antifungal, nephrology, IVF and critical care medicines.</p>
-            <p>Hospitals, healthcare institutions, pharmacies, distributors and international buyers come to us for careful sourcing, clear pricing and dependable supply.</p>
+            <span className={styles.eyebrow}>{c.whoLabel}</span>
+            <h2>{c.whoTitle} <em>{c.whoAccent}</em></h2>
+            {paragraphs(c.whoText)}
             <ul className={styles.checks}>
-              {["Quality-checked medicines", "Clear and fair pricing", "Export documentation support", "Round-the-clock phone assistance"].map((t) => (
+              {c.checks.map((t) => (
                 <li key={t}><span><svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="m5 12 4 4 10-10" /></svg></span>{t}</li>
               ))}
             </ul>
             <Link href="/certificates" className={styles.creds}>
-              {credentials.map(([name, detail]) => (
+              {c.credentials.map(({ name, detail }) => (
                 <span key={name}><b>{name}</b><small>{detail}</small></span>
               ))}
             </Link>
             <div className={styles.btns}>
-              <Link href="/contact" className={styles.btn}>Get in Touch <span aria-hidden="true">→</span></Link>
+              <Link href="/contact" className={styles.btn}>{c.touchButton} <span aria-hidden="true">→</span></Link>
               <a href={telHref(phone)} className={`${styles.btn} ${styles.ghost}`}>Call {phone}</a>
             </div>
           </div>
@@ -117,14 +99,17 @@ export default function AboutContent({ phone }: { phone: string }) {
       {/* Stats */}
       <section className={styles.stats} data-reveal>
         <div className={styles.statsGrid}>
-          {stats.map((s, i) => (
-            <div key={s.label} className={styles.stat} style={d(i * 120)}>
-              <strong>
-                {s.text ? s.text : (<><span data-count={s.to}>0</span>{s.suffix}</>)}
-              </strong>
-              <span>{s.label}</span>
-            </div>
-          ))}
+          {c.stats.map((s, i) => {
+            const counted = String(s.value).match(/^(\d+)(.*)$/); // a leading number counts up
+            return (
+              <div key={i} className={styles.stat} style={d(i * 120)}>
+                <strong>
+                  {counted ? (<><span data-count={counted[1]}>0</span>{counted[2]}</>) : s.value}
+                </strong>
+                <span>{s.label}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -134,20 +119,13 @@ export default function AboutContent({ phone }: { phone: string }) {
         <span className={`${styles.mvOrb} ${styles.mvo2}`} aria-hidden="true" />
         <div className={styles.inner}>
           <div className={styles.head} data-reveal>
-            <span className={styles.eyebrow}>Our purpose</span>
-            <h2>Our Mission, Vision &amp; <em>Values</em></h2>
-            <p>BioZest Healthcare supplies quality pharmaceutical injections, tablets, capsules and infusion solutions, and we focus on products that are reliable, fairly priced and handled with care for everyone who depends on them.</p>
+            <span className={styles.eyebrow}>{c.purposeLabel}</span>
+            <h2>{c.purposeTitle} <em>{c.purposeAccent}</em></h2>
+            <p>{c.purposeText}</p>
           </div>
           <div className={styles.mv}>
-            {[
-              { l: "M", t: "Our Mission", p: "Our mission is to improve patients' quality of life by making innovative, high-quality medicines easier to find, fairly priced and reliably delivered.", tags: ["Access", "Affordability", "Care"],
-                icon: <Ic><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></Ic> },
-              { l: "V", t: "Our Vision", p: "Our vision is to be a leading and trusted pharmaceutical company in New Delhi, known for quality products, honest dealing and a range that helps people live healthier lives.", tags: ["Trust", "Quality", "Growth"],
-                icon: <Ic><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></Ic> },
-              { l: "V", t: "Our Values", p: "We put customers first, care about the growth and welfare of our team, and never compromise on quality. Every enquiry and every order is handled with honesty and responsibility.", tags: ["Integrity", "Customers first", "Quality"],
-                icon: <Ic><path d="M12 21s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 11c0 5.500-7 10-7 10Z" /></Ic> },
-            ].map((c, i) => (
-              <article key={c.t} className={styles.mvCard} data-reveal style={d(i * 160)}
+            {c.purpose.map((card, i) => (
+              <article key={i} className={styles.mvCard} data-reveal style={d(i * 160)}
                 onMouseMove={(e) => {
                   const el = e.currentTarget; const r = el.getBoundingClientRect();
                   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -157,12 +135,12 @@ export default function AboutContent({ phone }: { phone: string }) {
                 onMouseLeave={(e) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); }}>
                 <svg className={styles.mvBorder} aria-hidden="true"><rect x="1" y="1" rx="22" ry="22" /></svg>
                 <div className={styles.mvTop}>
-                  <span className={styles.mvLetter}>{c.l}</span>
-                  <span className={styles.mvIcon} aria-hidden="true">{c.icon}</span>
+                  <span className={styles.mvLetter}>{card.letter}</span>
+                  <span className={styles.mvIcon} aria-hidden="true">{purposeIcons[i % purposeIcons.length]}</span>
                 </div>
-                <h3>{c.t}</h3>
-                <p>{c.p}</p>
-                <ul className={styles.mvTags}>{c.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+                <ul className={styles.mvTags}>{lines(card.tags).map((t) => <li key={t}>{t}</li>)}</ul>
               </article>
             ))}
           </div>
@@ -173,16 +151,16 @@ export default function AboutContent({ phone }: { phone: string }) {
       <section className={styles.sec}>
         <div className={styles.inner}>
           <div className={styles.head} data-reveal>
-            <span className={styles.eyebrow}>Our people</span>
-            <h2>Meet Our <em>Team</em></h2>
-            <p>The people behind every enquiry, quotation and delivery at BioZest Healthcare.</p>
+            <span className={styles.eyebrow}>{c.teamLabel}</span>
+            <h2>{c.teamTitle} <em>{c.teamAccent}</em></h2>
+            <p>{c.teamText}</p>
           </div>
           <div className={styles.team}>
-            {team.map((m, i) => (
-              <figure key={m.img} className={styles.member} data-reveal style={d((i % 5) * 90)}>
+            {c.team.map((m, i) => (
+              <figure key={i} className={styles.member} data-reveal style={d((i % 5) * 90)}>
                 <div className={styles.photo}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/team/${m.img}.webp`} alt={`${m.name}, ${m.role}`} width={428} height={534} loading="lazy" />
+                  <img src={m.image || undefined} alt={`${m.name}, ${m.role}`} width={428} height={534} loading="lazy" />
                 </div>
                 <figcaption><strong>{m.name}</strong><span>{m.role}</span></figcaption>
               </figure>
@@ -196,14 +174,13 @@ export default function AboutContent({ phone }: { phone: string }) {
         <div className={`${styles.inner} ${styles.offer}`}>
           <div className={styles.shot} data-reveal>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/team/iphex.webp" alt="BioZest Healthcare team at the iPHEX pharma exhibition" width={1200} height={900} loading="lazy" />
-            <span className={styles.tag}>iPHEX</span>
+            <img src={c.eventImage} alt={c.eventTitle} width={1200} height={900} loading="lazy" />
+            <span className={styles.tag}>{c.eventTag}</span>
           </div>
           <div className={styles.otext} data-reveal style={d(150)}>
-            <span className={styles.eyebrow}>Exhibitions &amp; events</span>
-            <h3>Our team at iPHEX</h3>
-            <p>We visited iPHEX, the pharmaceutical exhibition organised by Pharmexcil with the support of the Ministry of Commerce &amp; Industry, Government of India.</p>
-            <p>Events like this help us meet industry partners, follow new developments in the pharma sector and serve our domestic and export customers better.</p>
+            <span className={styles.eyebrow}>{c.eventLabel}</span>
+            <h3>{c.eventTitle}</h3>
+            {paragraphs(c.eventText)}
           </div>
         </div>
       </section>
@@ -212,13 +189,13 @@ export default function AboutContent({ phone }: { phone: string }) {
       <section className={styles.sec}>
         <div className={styles.inner}>
           <div className={styles.head} data-reveal>
-            <span className={styles.eyebrow}>How we work</span>
-            <h2>A simple, <em>transparent</em> process</h2>
+            <span className={styles.eyebrow}>{c.processLabel}</span>
+            <h2>{c.processTitle} <em>{c.processAccent}</em> {c.processEnd}</h2>
           </div>
           <div className={styles.steps}>
-            {steps.map((s, i) => (
-              <div key={s.n} className={styles.step} data-reveal style={d(i * 140)}>
-                <span className={styles.sn}>{s.n}</span>
+            {c.steps.map((s, i) => (
+              <div key={i} className={styles.step} data-reveal style={d(i * 140)}>
+                <span className={styles.sn}>{String(i + 1).padStart(2, "0")}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </div>
@@ -233,13 +210,13 @@ export default function AboutContent({ phone }: { phone: string }) {
         <span className={`${styles.mvOrb} ${styles.mvo2}`} aria-hidden="true" />
         <div className={styles.inner}>
           <div className={`${styles.head} ${styles.headWide}`} data-reveal>
-            <span className={styles.eyebrow}>Who we serve</span>
-            <h2>Partners across the <em>healthcare chain</em></h2>
-            <p>From the doctor&apos;s clinic to the importer&apos;s warehouse, we support every link in the medicine supply chain.</p>
+            <span className={styles.eyebrow}>{c.serveLabel}</span>
+            <h2>{c.serveTitle} <em>{c.serveAccent}</em></h2>
+            <p>{c.serveText}</p>
           </div>
           <div className={styles.serve}>
-            {serve.map((s, i) => (
-              <div key={s.title} className={styles.sCard} data-reveal style={d((i % 3) * 120 + Math.floor(i / 3) * 140)}
+            {c.serve.map((s, i) => (
+              <div key={i} className={styles.sCard} data-reveal style={d((i % 3) * 120 + Math.floor(i / 3) * 140)}
                 onMouseMove={(e) => {
                   const el = e.currentTarget; const r = el.getBoundingClientRect();
                   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -248,7 +225,7 @@ export default function AboutContent({ phone }: { phone: string }) {
                 }}
                 onMouseLeave={(e) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); }}>
                 <span className={styles.sNum} aria-hidden="true">0{i + 1}</span>
-                <span className={styles.sIco}>{s.icon}</span>
+                <span className={styles.sIco}>{serveIcons[i % serveIcons.length]}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
                 <span className={styles.sLine} aria-hidden="true" />
@@ -262,13 +239,13 @@ export default function AboutContent({ phone }: { phone: string }) {
       <section className={styles.sec}>
         <div className={styles.inner}>
           <div className={styles.head} data-reveal>
-            <span className={styles.eyebrow}>Life at BioZest</span>
-            <h2>Growing and celebrating <em>together</em></h2>
-            <p>A supportive team makes better service. We make time to celebrate our work and each other.</p>
+            <span className={styles.eyebrow}>{c.lifeLabel}</span>
+            <h2>{c.lifeTitle} <em>{c.lifeAccent}</em></h2>
+            <p>{c.lifeText}</p>
           </div>
           <div className={styles.life} data-reveal>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/team/life.webp" alt="BioZest Healthcare team on a group outing" width={1600} height={718} loading="lazy" />
+            <img src={c.lifeImage} alt="BioZest Healthcare team on a group outing" width={1600} height={718} loading="lazy" />
           </div>
         </div>
       </section>
@@ -278,12 +255,12 @@ export default function AboutContent({ phone }: { phone: string }) {
         <div className={styles.inner}>
           <div className={styles.cta} data-reveal>
             <div>
-              <h2>Looking for a reliable medicine supplier?</h2>
-              <p>Tell us what you need and our team will get back with availability and pricing.</p>
+              <h2>{c.ctaTitle}</h2>
+              <p>{c.ctaText}</p>
             </div>
             <div className={styles.btns}>
-              <Link href="/contact" className={`${styles.btn} ${styles.white}`}>Contact Us <span aria-hidden="true">→</span></Link>
-              <a href={telHref(phone)} className={`${styles.btn} ${styles.outline}`}>Call Now</a>
+              <Link href="/contact" className={`${styles.btn} ${styles.white}`}>{c.ctaContact} <span aria-hidden="true">→</span></Link>
+              <a href={telHref(phone)} className={`${styles.btn} ${styles.outline}`}>{c.ctaCall}</a>
             </div>
           </div>
         </div>

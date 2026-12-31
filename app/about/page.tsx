@@ -1,4 +1,4 @@
-import { getBanners, getSettings } from "@/lib/data";
+import { getBanners, getPage, getSettings } from "@/lib/data";
 import Navbar from "../components/Navbar";
 import AboutContent from "../components/AboutContent";
 import BannerShade from "../components/BannerShade";
@@ -6,7 +6,7 @@ import BannerShade from "../components/BannerShade";
 export const metadata = { title: "About Us | BioZest Healthcare" };
 
 export default async function About() {
-  const [b, { phone1 }] = await Promise.all([getBanners(), getSettings()]);
+  const [b, { phone1 }, content] = await Promise.all([getBanners(), getSettings(), getPage("aboutPage")]);
   return (
     <>
       <Navbar />
@@ -22,7 +22,7 @@ export default async function About() {
             <p className="mt-3 max-w-md text-base text-white/85 sm:text-lg">{b.aboutText}</p>
           </div>
         </section>
-        <AboutContent phone={phone1} />
+        <AboutContent phone={phone1} content={content} />
       </main>
     </>
   );

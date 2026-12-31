@@ -1,3 +1,5 @@
+import { aboutPageForm, divisionsForm, otherPagesForm, productListForm, productPageForm, servicesPageForm } from "./pageContent";
+import { formatCardPrice } from "./productPrice";
 import { categories as galleryCategories } from "./gallery";
 import { divisionFor, mainCategory, mainDivision, staticGroups } from "../app/products/data";
 // Shared by the admin UI (to draw forms) and the API (to validate what gets saved).
@@ -11,6 +13,7 @@ export type Field = {
   optionsFrom?: "categories";
   fields?: Field[]; // for type "list"
   half?: boolean; // two side by side in the home section drawer
+  group?: string; // heading shown above this field, where a new part of the form starts
 };
 export type CollectionDef = { key: string; label: string; icon: string; title: string; subtitle?: string; fields: Field[]; readOnly?: boolean; slugFrom?: string };
 export type SingletonDef = { key: string; label: string; icon: string; fields: Field[]; hint?: string };
@@ -30,6 +33,7 @@ export const collections: CollectionDef[] = [
     { name: "images", label: "Product pictures (up to 8)", type: "images", hint: "The first picture is the main one. Customers can click the small pictures to switch. Transparent PNG/WebP looks best." },
     { name: "specs", label: "Product details", type: "specs", hint: "These values populate the six summary cards. Include the price unit, labelled strength and pack quantity. Composition supplies the active ingredient. Category follows the selected division." },
     { name: "description", label: "Product information", type: "textarea" },
+    { name: "descriptionImage", label: "Picture under the product information (optional)", type: "image" },
     { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
     { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }] },
     { name: "keyBenefits", label: "Key benefits (one per line)", type: "textarea", hint: "Use verified product information only. Leave blank to hide this list." },
@@ -40,6 +44,7 @@ export const collections: CollectionDef[] = [
     { name: "extraSections", label: "Additional product explanations", type: "list", fields: [
       { name: "heading", label: "Section heading", type: "text" },
       { name: "body", label: "Explanation", type: "textarea" },
+      { name: "image", label: "Picture (optional)", type: "image" },
     ] },
     { name: "goodToKnow", label: "Good to know (one per line)", type: "textarea" },
     { name: "allergen", label: "Allergen information", type: "textarea" },
@@ -51,12 +56,18 @@ export const collections: CollectionDef[] = [
       { name: "question", label: "Question", type: "text" },
       { name: "answer", label: "Answer", type: "textarea" },
     ] },
-    { name: "order", label: "Sort order (small number shows first)", type: "number" },
+    { name: "summary", label: "Short text on the banner", type: "textarea", group: "Top banner of this product", hint: "Leave empty to use the start of the product information." },
+    { name: "heroImage", label: "Banner product picture (optional)", type: "image", hint: "Leave empty to use the main picture." },
+    { name: "bannerImage", label: "Banner background picture (optional)", type: "image", hint: "Leave empty to use the Products banner." },
+    { name: "seoTitle", label: "Browser tab / Google title (optional)", type: "text", group: "Google" },
+    { name: "seoDescription", label: "Google description (optional)", type: "textarea" },
+    { name: "order", label: "Sort order (small number shows first)", type: "number", group: "Order" },
   ] },
   { key: "categories", label: "Product categories", icon: "🗂️", title: "label", subtitle: "group", slugFrom: "label", fields: [
     { name: "label", label: "Category name", type: "text" },
     { name: "slug", label: "Web address (slug)", type: "text", hint: "Lower case, dashes only. Leave empty to create from the name." },
     { name: "group", label: "Division", type: "select", options: groupOptions, hint: "The category and its products appear on this division’s page. Leave as “choose” to pick it from the name." },
+    { name: "image", label: "Banner picture (optional)", type: "image", hint: "Top banner of this category’s page. Empty: the Products banner is used." },
     { name: "intro", label: "Text above the products (optional)", type: "textarea", hint: "Shown under the banner, before the product cards. Blank line = new paragraph." },
     { name: "more", label: "Text below the products (optional)", type: "textarea", hint: "Shown after the product cards, e.g. extra information, notes, ordering details." },
     { name: "order", label: "Sort order", type: "number" },
@@ -126,16 +137,7 @@ export const collections: CollectionDef[] = [
 ];
 
 export const singletons: SingletonDef[] = [
-  { key: "productPage", label: "Product detail page", icon: "📄", hint: "Text shown on every product's own page.", fields: [
-    { name: "sourcedFrom", label: "“Sourced from” badge in the top banner", type: "text", hint: "e.g. Manufacturer Authorized Distributor. Shows on every product page. Leave empty to hide. Write it only if it is true." },
-    { name: "priceNote", label: "Line under the price", type: "text", hint: "e.g. All prices are inclusive of taxes" },
-    { name: "whyIntro", label: "Why Choose introduction", type: "textarea", hint: "Shown under the “Why Choose (product name)?” heading." },
-    { name: "why", label: "“Why choose” boxes (4 look best)", type: "list", fields: [
-      { name: "title", label: "Title", type: "text" },
-      { name: "text", label: "Text", type: "textarea" },
-    ] },
-    { name: "delivery", label: "Answer to “How long does delivery take?”", type: "textarea" },
-  ] },
+  productPageForm, productListForm, divisionsForm, aboutPageForm, servicesPageForm, otherPagesForm,
   { key: "hero", label: "Home – Hero banner", icon: "🏠", fields: [
     { name: "eyebrow", label: "Small line on top", type: "text" },
     { name: "line1", label: "Heading – first line", type: "text" },
@@ -317,7 +319,13 @@ export function normalizeProduct(doc: Record<string, unknown>) {
   const specs = Array.isArray(doc.specs) ? doc.specs.filter(Array.isArray)
     .map(row => [str(row[0], 200).trim(), str(row[1], 1000).trim()])
     .filter(([label, value]) => value || (label && !productFields.some(([, pattern]) => pattern.test(label)))) : [];
-  return { ...doc, name: str(doc.name, 2000).trim(), specs, images, image: images[0] ?? "", mrp: str(doc.mrp).trim() };
+  const pack = specs.find(([label]) => /^pack(aging)?( size)?$/i.test(label))?.[1];
+  for (const row of specs) {
+    if (productFields.some(([name, pattern]) => name === "Indicative price" && pattern.test(row[0]))) {
+      row[1] = formatCardPrice(row[1], pack);
+    }
+  }
+  return { ...doc, name: str(doc.name, 2000).trim(), specs, images, image: images[0] ?? "", mrp: formatCardPrice(str(doc.mrp).trim(), pack) };
 }
 
 // Keeps only the fields the schema knows about, with the right types.

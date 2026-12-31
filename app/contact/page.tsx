@@ -1,4 +1,4 @@
-import { getBanners, getSettings } from "@/lib/data";
+import { getBanners, getPage, getSettings } from "@/lib/data";
 import Navbar from "../components/Navbar";
 import BannerShade from "../components/BannerShade";
 import ContactSection, { OfficeMap } from "../components/ContactSection";
@@ -7,7 +7,7 @@ import FAQ from "../components/FAQ";
 export const metadata = { title: "Contact Us | BioZest Healthcare" };
 
 export default async function Contact() {
-  const [b, { phone1, phone2, email, address }] = await Promise.all([getBanners(), getSettings()]);
+  const [b, { phone1, phone2, email, address }, content] = await Promise.all([getBanners(), getSettings(), getPage("otherPages")]);
   return (
     <>
       <Navbar />
@@ -23,9 +23,9 @@ export default async function Contact() {
             <p className="mt-3 max-w-md text-base text-white/85 sm:text-lg">{b.contactText}</p>
           </div>
         </section>
-        <ContactSection phone1={phone1} phone2={phone2} email={email} address={address} />
+        <ContactSection phone1={phone1} phone2={phone2} email={email} address={address} content={content} />
         <FAQ />
-        <OfficeMap address={address} />
+        <OfficeMap address={address} title={content.mapTitle} />
       </main>
     </>
   );

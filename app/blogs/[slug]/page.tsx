@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Navbar from "../../components/Navbar";
-import { getBlog, getBlogs, getSettings } from "@/lib/data";
+import { getBlog, getBlogs, getPage, getSettings } from "@/lib/data";
 import { slugify } from "@/lib/schema";
 import { Cover, MedicineCta, readTime } from "../shared";
 
@@ -65,7 +65,7 @@ function Body({ text }: { text: string }) {
 
 async function Article({ params }: Props) {
   const slug = (await params).slug;
-  const [blogs, { phone1 }] = await Promise.all([getBlogs(), getSettings()]);
+  const [blogs, { phone1 }, cta] = await Promise.all([getBlogs(), getSettings(), getPage("otherPages")]);
   const i = blogs.findIndex(x => x.slug === slug);
   const b = blogs[i];
   if (!b) notFound();
@@ -126,7 +126,7 @@ async function Article({ params }: Props) {
             </ul>
           </section>
         )}
-        <MedicineCta phone={phone1} />
+        <MedicineCta phone={phone1} title={cta.blogCtaTitle} text={cta.blogCtaText} />
       </aside>
     </div>
   );

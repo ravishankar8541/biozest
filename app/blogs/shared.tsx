@@ -11,11 +11,11 @@ export function Cover({ blog, className = "", sizes = "(min-width: 1024px) 560px
     : <div aria-hidden="true" className={"grid aspect-3/2 w-full place-items-center bg-linear-to-br from-wine to-brand text-sm font-semibold tracking-wide text-white/80 " + className}>BioZest</div>;
 }
 
-export function MedicineCta({ phone }: { phone: string }) {
+export function MedicineCta({ phone, title, text }: { phone: string; title: string; text: string }) {
   return (
     <aside className="rounded-3xl bg-linear-to-br from-wine to-brand p-7 text-white sm:p-9">
-      <h2 className="text-2xl font-semibold">Looking for a medicine?</h2>
-      <p className="mt-2 text-white/85">Share your prescription with our team to check availability and price.</p>
+      <h2 className="text-2xl font-semibold">{title}</h2>
+      <p className="mt-2 text-white/85">{text}</p>
       <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
         <Link href="/contact" className="rounded-full bg-white px-6 py-3 text-wine">Send enquiry</Link>
         <a href={waHref(phone)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/60 px-6 py-3">WhatsApp us</a>

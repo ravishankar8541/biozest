@@ -251,17 +251,3 @@ export const defaultMolecules = [
   "Nivolumab", "Olaparib", "Oxaliplatin", "Paclitaxel", "Pembrolizumab",
   "Rituximab", "Sorafenib", "Tamoxifen", "Trastuzumab", "Vincristine", "Zoledronic acid",
 ].map(name => ({ name }));
-
-export const defaultProductPage = {
-  sourcedFrom: "",
-  priceNote: "",
-  whyIntro: "From checking the pack and batch details to arranging delivery, our team can help you plan your order.",
-  why: [
-    { title: "Genuine Sourcing", text: "Products are supplied in the manufacturer's original pack with batch and expiry details." },
-    { title: "Quality Checks", text: "Ask us for the batch number and expiry date before you confirm your order." },
-    { title: "Delivery Support", text: "Supply and export from New Delhi, with delivery options confirmed for your location." },
-    { title: "Expert Support", text: "Our team helps with availability, pack sizes and pricing enquiries." },
-  ],
-  delivery: "Delivery time depends on your location and stock. Our team confirms the expected date before you place the order.",
-  disclaimer: "This information is for general awareness only and is not medical advice. Always read the product label and consult a qualified doctor before using any medicine.",
-};

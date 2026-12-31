@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./ContactSection.module.css";
+import { externalImage } from "@/lib/media";
 import { localPhone, telHref, waHref } from "@/lib/contact";
 import { defaultSettings } from "@/lib/defaults";
+import type { otherPagesDefaults } from "@/lib/pageContent";
 
 const officeName = "BioZest Healthcare Pvt. Ltd.";
 const officePin = "28.70104,77.09777";
@@ -41,18 +43,15 @@ const cards = ({ phone1, phone2, email, address }: Details) => [
     icon: <Svg><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12Z" /><circle cx="12" cy="9" r="2.500" /></Svg> },
 ];
 
-const features = [
-  { n: "01", title: "24x7 Support", text: "Phone assistance round the clock for urgent requirements.",
-    icon: <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg> },
-  { n: "02", title: "Worldwide Export", text: "Documentation guidance for shipments to your country.",
-    icon: <Svg><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Svg> },
-  { n: "03", title: "Cold Chain Care", text: "Temperature-sensitive products packed and shipped with care.",
-    icon: <Svg><path d="M12 3v18M5 7.500l14 9M19 7.500l-14 9M9 4l3 2 3-2M9 20l3-2 3 2" /></Svg> },
-  { n: "04", title: "Quality Assured", text: "Medicines sourced and supplied to rigorous quality standards.",
-    icon: <Svg><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></Svg> },
+// icons stay in the order of the points; extra points start again from the first
+const featureIcons = [
+  <Svg key="0"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>,
+  <Svg key="1"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Svg>,
+  <Svg key="2"><path d="M12 3v18M5 7.500l14 9M19 7.500l-14 9M9 4l3 2 3-2M9 20l3-2 3 2" /></Svg>,
+  <Svg key="3"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></Svg>,
 ];
 
-export default function ContactSection(details: Details) {
+export default function ContactSection({ content, ...details }: Details & { content: typeof otherPagesDefaults }) {
   const { phone1, phone2, address } = details;
   const root = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
@@ -116,9 +115,9 @@ export default function ContactSection(details: Details) {
         <div id="enquiry" className={styles.grid}>
           <div className={`${styles.panel} ${styles.formPanel} ${styles.reveal}`} style={d(100)}>
             <div className={styles.formHead}>
-              <span className={styles.eyebrow}>Get in touch</span>
-              <h2>How can we help?</h2>
-              <p className={styles.lead}>Include the medicine name, strength, quantity and destination so our team can respond to your enquiry.</p>
+              <span className={styles.eyebrow}>{content.formLabel}</span>
+              <h2>{content.formTitle}</h2>
+              <p className={styles.lead}>{content.formText}</p>
             </div>
 
             {ok ? (
@@ -166,7 +165,7 @@ export default function ContactSection(details: Details) {
 
           <div className={`${styles.panel} ${styles.office} ${styles.reveal}`} style={d(250)}>
             <div className={styles.officeHead}>
-              <span className={styles.eyebrowL}>Corporate office</span>
+              <span className={styles.eyebrowL}>{content.officeLabel}</span>
               <h3>{officeName}</h3>
               <ul className={styles.rows}>
                 <li>
@@ -179,7 +178,7 @@ export default function ContactSection(details: Details) {
                 </li>
                 <li>
                   <span className={styles.ri}><svg aria-hidden="true" viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
-                  <span><span className={styles.dot} /> Open 24 hours · Export enquiries welcome</span>
+                  <span><span className={styles.dot} /> {content.officeHours}</span>
                 </li>
               </ul>
               <div className={styles.oact}>
@@ -188,7 +187,7 @@ export default function ContactSection(details: Details) {
               </div>
             </div>
             <div className={styles.supportPhoto}>
-              <Image src="/contact-support.png" alt="Customer support executive on a headset call"
+              <Image src={content.contactImage} unoptimized={externalImage(content.contactImage)} alt="Customer support executive on a headset call"
                 fill sizes="(max-width: 960px) 100vw, 550px" />
             </div>
           </div>
@@ -197,9 +196,9 @@ export default function ContactSection(details: Details) {
 
       <div className={`${styles.stripWrap} ${styles.reveal}`} style={d(100)}>
         <div className={styles.strip}>
-          {features.map((f, i) => (
-            <div key={f.n} className={styles.feat} style={{ "--i": i } as React.CSSProperties}>
-              <span className={styles.fico}>{f.icon}</span>
+          {content.features.map((f, i) => (
+            <div key={i} className={styles.feat} style={{ "--i": i } as React.CSSProperties}>
+              <span className={styles.fico}>{featureIcons[i % featureIcons.length]}</span>
               <b>{f.title}</b>
               <small>{f.text}</small>
             </div>
@@ -210,13 +209,13 @@ export default function ContactSection(details: Details) {
   );
 }
 
-export function OfficeMap({ address }: { address: string }) {
+export function OfficeMap({ address, title }: { address: string; title: string }) {
   const map = office(address);
   return (
     <section id="office-map" aria-labelledby="office-title" className="mt-16 scroll-mt-28 px-[clamp(16px,4vw,48px)] pb-12 lg:mt-24">
       <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="office-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Find our office</h2>
+          <h2 id="office-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
           <p className="mt-2 max-w-2xl text-muted">{address}</p>
         </div>
         <a className="rounded-full border border-line px-6 py-3 font-semibold text-brand hover:bg-tint"

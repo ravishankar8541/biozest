@@ -35,6 +35,8 @@ async function uploadToCloudinary(file: File): Promise<string> {
   return json.secure_url as string;
 }
 
+const groupHeading = "border-b-2 border-[#751b26]/20 pb-1.5 pt-3 text-base font-bold text-[#751b26]";
+
 /* ---------- categories and divisions ---------- */
 
 const divisionName = (slug: unknown) => groupOptions.find(g => g.value === slug)?.label;
@@ -209,6 +211,33 @@ function StringsField({ value, onChange }: { value: string[]; onChange: (v: stri
   );
 }
 
+function PriceEditor({ value, update }: { value: string; update: (value: string) => void }) {
+  const parts = value.replace(/ \(Demo\)$/, "").match(/^(?:₹|rs\.?|inr)?\s*([\d,.]+)(?:\s*(?:\/|per\s+)\s*([a-z]+))?$/i);
+  const [amount, setAmount] = useState(parts ? parts[1].replaceAll(",", "") : value);
+  const [unit, setUnit] = useState(parts?.[2] ?? "");
+  const save = (price: string, per: string) => {
+    setAmount(price);
+    setUnit(per);
+    const next = price.trim() && per.trim() ? price.trim() + "/" + per.trim() : price.trim();
+    update(next && price === amount && value.endsWith(" (Demo)") ? next + " (Demo)" : next);
+  };
+  return (
+    <div className="grid grid-cols-2 gap-2 text-sm font-medium">
+      <label className="grid gap-1">Price (₹){value.endsWith(" (Demo)") && " · Demo"}
+        <input className={inputCls} inputMode="decimal" placeholder="5905" value={amount}
+          onChange={e => save(e.target.value, unit)} />
+      </label>
+      <label className="grid gap-1">Price per
+        <input className={inputCls} list="price-units" placeholder="Vial" value={unit}
+          onChange={e => save(amount, e.target.value)} />
+        <datalist id="price-units">
+          {["Vial", "Bottle", "Strip", "Piece", "Pack", "Box", "Tube", "Syringe", "Tablet"].map(u => <option key={u} value={u} />)}
+        </datalist>
+      </label>
+    </div>
+  );
+}
+
 function SpecsField({ value, onChange, product }: { product: boolean; value: string[][]; onChange: (v: string[][]) => void }) {
   const list = value ?? [];
   const set = (i: number, k: 0 | 1, v: string) => onChange(list.map((r, j) => (j === i ? (k ? [r[0], v] : [v, r[1]]) : r)));
@@ -221,6 +250,9 @@ function SpecsField({ value, onChange, product }: { product: boolean; value: str
             if (index < 0) onChange([...list, [label, text]]);
             else set(index, 1, text);
           };
+          if (label === "Indicative price") {
+            return <PriceEditor key={label} value={list[index]?.[1] ?? ""} update={update} />;
+          }
           return (
             <label key={label} className="grid gap-1 text-sm font-medium">
               {index < 0 ? label : list[index][0]}
@@ -686,6 +718,7 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
             <fieldset disabled={busy} key={editing.id ?? "new"} className="space-y-6 px-8 py-6">
               {def.fields.map(f => (
                 <Fragment key={f.name}>
+                  {f.group && <h4 className={groupHeading}>{f.group}</h4>}
                   <FieldRow field={f} value={editing[f.name]} categories={categories} onChange={v => {
                     setChanged(true);
                     setEditing(current => current ? { ...current, [f.name]: v } : null);
@@ -830,10 +863,13 @@ function SingletonEditor({ def, embedded = false, canReset = false, onSaved, onD
       <div className={embedded ? "space-y-5" : "mt-4 rounded-xl border border-neutral-200 bg-white p-6 lg:p-8"}>
         <div className={embedded ? "grid gap-5 sm:grid-cols-2" : "grid gap-x-10 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3"}>
           {def.fields.map(f => (
-            <div key={f.name} className={embedded ? (f.half ? "" : "sm:col-span-2") : f.type === "list" || f.type === "strings" || f.type === "specs" ? "lg:col-span-full" : ""}>
-              {/* from the latest values: a picture can finish uploading after other fields were edited */}
-              <FieldRow field={f} value={data[f.name]} categories={[]} onChange={v => { setData(current => ({ ...current, [f.name]: v })); setDirty(true); }} />
-            </div>
+            <Fragment key={f.name}>
+              {f.group && <h3 className={`col-span-full ${groupHeading}`}>{f.group}</h3>}
+              <div className={embedded ? (f.half ? "" : "sm:col-span-2") : f.type === "list" || f.type === "strings" || f.type === "specs" ? "lg:col-span-full" : ""}>
+                {/* from the latest values: a picture can finish uploading after other fields were edited */}
+                <FieldRow field={f} value={data[f.name]} categories={[]} onChange={v => { setData(current => ({ ...current, [f.name]: v })); setDirty(true); }} />
+              </div>
+            </Fragment>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-neutral-100 pt-5">

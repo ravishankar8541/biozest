@@ -1,3 +1,4 @@
+import { comparePrices } from "@/lib/productPrice";
 import ProductFacts from "../../ProductFacts";
 import ProductShare from "../../ProductShare";
 import { productRoutes } from "@/lib/productRoutes";
@@ -8,11 +9,14 @@ import Navbar from "../../../components/Navbar";
 import CoriosurgeGallery from "../../CoriosurgeGallery";
 import styles from "../../page.module.css";
 import ProductTile, { quoteHref, spec } from "../../ProductTile";
-import { getAllProducts, getBanners, getCategory, getMolecule, getProductPage, getProducts, getSettings, type Molecule } from "@/lib/data";
+import { getAllProducts, getBanners, getCategory, getMolecule, getPage, getProducts, getSettings, type Molecule } from "@/lib/data";
 import { telHref } from "@/lib/contact";
 import { compositionsOf } from "@/lib/molecule";
 import { moleculeInfo } from "@/lib/moleculeInfo";
 import { mainDivision, slugify } from "@/lib/schema";
+import { fill, fillSentences, lacks, lines } from "@/lib/pageContent";
+import { externalImage } from "@/lib/media";
+import Image from "next/image";
 
 type Params = Promise<{ slug: string; product: string }>;
 
@@ -34,10 +38,12 @@ async function find(params: Params) {
 export async function generateMetadata({ params }: { params: Params }) {
   const data = await find(params);
   if (!data) return { title: "Product not found" };
-  const { item } = data;
+  const { item, category } = data;
+  const page = await getPage("productPage");
+  const vars = { name: item.name, category: category.label };
   return {
-    title: `${item.name} - Price, Uses & Details | BioZest Healthcare`,
-    description: `${item.name}: composition, pack size, uses, safety information and enquiry from BioZest Healthcare, New Delhi.`,
+    title: fill(item.seoTitle || page.seoTitle, vars),
+    description: fill(item.seoDescription || page.seoDescription, vars),
   };
 }
 
@@ -64,6 +70,11 @@ const whyIcons = [
 const panel = "scroll-mt-32 rounded-2xl border border-line bg-white p-5 sm:p-7";
 const heading = "text-2xl font-semibold tracking-tight";
 
+// a wide picture added in the admin, shown at its own shape
+function Picture({ src, alt }: { src: string; alt: string }) {
+  return <Image src={src} unoptimized={externalImage(src)} alt={alt} width={1200} height={800} className="mt-5 h-auto w-full rounded-xl" />;
+}
+
 async function Details({ params }: { params: Params }) {
   const data = await find(params);
   if (!data) notFound();
@@ -78,20 +89,16 @@ async function Details({ params }: { params: Params }) {
   const source = key === "palbociclib" ? "a615013" : key === "sunitinib" ? "a607052" : undefined;
   if (source) references.push(["MedlinePlus - " + composition, "https://medlineplus.gov/druginfo/meds/" + source + ".html"]);
 
-  const photo = item.image || item.images.find(Boolean);
-  const mrp = item.mrp?.trim() || spec(item.specs, /^m\.?r\.?p\.?$/i);
+  const photo = item.heroImage || item.image || item.images.find(Boolean);
+  const savedMrp = item.mrp?.trim() || spec(item.specs, /^m\.?r\.?p\.?$/i);
   const price = spec(item.specs, /price/i);
   const scheme = spec(item.specs, /^(available schemes?|patient assistance program(?:me)?|pap)$/i);
-  const parsePrice = (value?: string) => value?.replace(/,/g, "").trim().match(/^(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(.*)$/i);
-  const current = parsePrice(price);
-  const retail = parsePrice(mrp);
-  const discount = current && retail && Number(current[1]) > 0 && Number(retail[1]) > Number(current[1])
-    && current[2].toLowerCase() === retail[2].toLowerCase()
-    ? Math.floor(100 * (1 - Number(current[1]) / Number(retail[1]))) : 0;
+  const { mrp, discount, crossed } = comparePrices(price, savedMrp);
   const manufacturer = spec(item.specs, /^(manufacturer|manufactured by|manufacturer name)$/i);
   const maker = manufacturer || spec(item.specs, /marketed|company/i);
   const prescription = spec(item.specs, /prescription/i);
-  const [page, banners, { phone1 }] = await Promise.all([getProductPage(), getBanners(), getSettings()]);
+  const [page, banners, { phone1 }] = await Promise.all([getPage("productPage"), getBanners(), getSettings()]);
+  const banner = item.bannerImage || banners.productsImage;
   const views = [...new Set([item.image, ...item.images].filter(Boolean))]
     .map((src, i) => ({ src, label: `${item.name} – photo ${i + 1}` }));
   const out = item.availability === "out";
@@ -99,50 +106,46 @@ async function Details({ params }: { params: Params }) {
   const form = spec(item.specs, /^(product )?form$/i);
   const pack = spec(item.specs, /^pack(aging)?( size)?$/i) ?? spec(item.specs, /packag/i);
   const ingredient = composition || spec(item.specs, /composition/i);
-  const lines = (t?: string) => (t ?? "").split("\n").map(x => x.trim()).filter(Boolean);
-
-
+  const vars = { name: item.name, category: category.label, maker, ingredient, strength, pack, price };
+  const word = (t: string) => fill(t, vars);
+  const quote = quoteHref(phone1, item.name, page.quoteMessage);
   // what the admin wrote for this product comes first, then the molecule's text, then a general line
   const uses = item.uses || molecule?.uses;
-  const directions = item.directions || molecule?.administration || "Use exactly as prescribed by your doctor and follow the instructions on the pack.";
+  const directions = item.directions || molecule?.administration || word(page.directionsText);
   const sideEffects = item.sideEffects || molecule?.sideEffects;
-  const safety = item.safety || molecule?.warnings || "Tell your doctor about your medical conditions, allergies and all other medicines before using this product.";
-  const storage = item.storage || (spec(item.specs, /storage/i) ? `${spec(item.specs, /storage/i)}. Keep in the original pack, away from children.` : "Store as directed on the product label, in the original pack and away from children.");
+  const safety = item.safety || molecule?.warnings || word(page.safetyText);
+  const storage = item.storage || (spec(item.specs, /storage/i) ? `${spec(item.specs, /storage/i)}. Keep in the original pack, away from children.` : word(page.storageText));
   const benefits = lines(item.keyBenefits);
   const goodToKnow = lines(item.goodToKnow);
   const facts = item.packNotes?.trim() ? lines(item.packNotes) : [
-    strength && "Strength refers to the amount or concentration of the active ingredient. The listed strength (" + strength + ") does not tell you how much to take.",
-    pack && "The listed pack contains " + pack + ". Check the quantity against your prescription before ordering.",
-    price && "The listed price is " + price + ". Confirm the pack size, current price and batch expiry when requesting a quote.",
+    strength && word(page.strengthNote),
+    pack && word(page.packNote),
+    price && word(page.priceExplain),
   ].filter(Boolean);
-  const allergen = item.allergen || `Do not use if you are allergic to ${ingredient ?? "any ingredient of this product"}${ingredient ? " or any other ingredient in this product" : ""}. See the pack leaflet for the full list of ingredients.`;
+  const allergen = item.allergen || fill(page.allergenText, { ...vars, ingredient: ingredient || "this medicine" });
 
-  const sections = ([
-    ["uses", "What is it used for?", uses],
-    ["action", "How it works", item.mechanism?.trim() || molecule?.overview],
-    ["directions", "Directions for Use", directions],
-    ["side-effects", "Side Effects", sideEffects],
-    ["safety", "Warnings and safety", safety],
-    ["precautions", "Precautions and monitoring", item.precautions?.trim() || molecule?.precautions],
-    ["expert-tips", "Expert Tips", molecule?.tips],
-    ["allergen", "Allergen Information", allergen],
-    ["storage", "Storage", storage],
-    ...(item.extraSections ?? []).filter(x => x.heading?.trim() && x.body?.trim()).map((x, i) => ["extra-" + i, x.heading, x.body]),
-  ] as [string, string, string | undefined][]).filter(s => s[2]?.trim());
+  const extras = (item.extraSections ?? []).filter(x => x.heading?.trim() && (x.body?.trim() || x.image));
+  const sections: { id: string; title: string; text?: string; image?: string }[] = [
+    ...([
+      ["uses", page.usesTitle, uses],
+      ["action", page.actionTitle, item.mechanism?.trim() || molecule?.overview],
+      ["directions", page.directionsTitle, directions],
+      ["side-effects", page.sideEffectsTitle, sideEffects],
+      ["safety", page.safetyTitle, safety],
+      ["precautions", page.precautionsTitle, item.precautions?.trim() || molecule?.precautions],
+      ["expert-tips", page.tipsTitle, molecule?.tips],
+      ["allergen", page.allergenTitle, allergen],
+      ["storage", page.storageTitle, storage],
+    ] as [string, string, string | undefined][]).filter(s => s[2]?.trim()).map(([id, title, text]) => ({ id, title: word(title), text })),
+    ...extras.map((x, i) => ({ id: "extra-" + i, title: x.heading, text: x.body, image: x.image })),
+  ];
 
+  const answers = { ...vars, uses, directions, sideEffects, storage, delivery: page.delivery };
   const faqs = [
     ...(item.faqs ?? []).filter(f => f.question && f.answer),
     ...(molecule?.faqs ?? []).filter(f => f.question && f.answer),
-    ...(uses ? [{ question: `What is ${item.name} used for?`, answer: uses }] : []),
-    { question: `How do I take ${item.name}?`, answer: directions },
-    ...(sideEffects ? [{ question: "What side effects should I watch for?", answer: sideEffects + " Contact your doctor if any side effect is severe or does not go away." }] : []),
-    { question: `Where can I get ${item.name}?`, answer: "Send us an enquiry on WhatsApp or through the contact page. Our team will confirm availability, batch expiry and delivery details." },
-    ...(price ? [{ question: `What is the price of ${item.name}?`, answer: `The indicative price is ${price}. Prices can change with batch and quantity, so please request a quote for the current price.` }] : []),
-    { question: "How should I store it at home?", answer: storage },
-    { question: "Can I take it with other medicines?", answer: "Some medicines can affect each other. Give your doctor or pharmacist a full list of your medicines, including supplements, before using it." },
-    { question: "Is it safe during pregnancy or breastfeeding?", answer: "Tell your doctor if you are pregnant, planning a pregnancy or breastfeeding. Use it only if your doctor advises it." },
-    { question: "How long does delivery take?", answer: page.delivery },
-    { question: "Do I need a prescription?", answer: "Prescription medicines are supplied only against a valid prescription from a registered medical practitioner." },
+    ...page.autoFaqs.filter(f => f.question && f.answer && !lacks(f.question + f.answer, answers))
+      .map(f => ({ question: fill(f.question, answers), answer: fill(f.answer, answers) })),
   ];
 
   const all = await getAllProducts();
@@ -154,26 +157,26 @@ async function Details({ params }: { params: Params }) {
   const sameCategory = unique(products.map(p => ({ ...p, category: category.slug }))).slice(0, 4);
   const sameMaker = maker ? unique(all.filter(p => spec(p.specs, /manufactur|marketed|company/i) === maker)).slice(0, 4) : [];
   const lists = [
-    { title: "Alternative Medicines with Same Molecule", list: alternatives, badges: ["Same Molecule"] },
+    { id: "alternatives", title: word(page.alternativesTitle), list: alternatives, badges: [page.sameMoleculeBadge] },
     // a product put straight into a division links to the whole division
-    { title: `Related ${category.label}`, list: sameCategory, badges: undefined, more: "/products/" + (mainDivision(category.slug) || category.slug), moreText: `View all ${category.label}` },
-    { title: `More from ${maker}`, list: sameMaker, badges: undefined, more: maker ? "/search/" + encodeURIComponent(maker.toLowerCase()) : "", moreText: `View all from ${maker}` },
+    { id: undefined, title: word(page.relatedTitle), list: sameCategory, badges: undefined, more: "/products/" + (mainDivision(category.slug) || category.slug), moreText: word(page.relatedLink) },
+    { id: undefined, title: word(page.makerTitle), list: sameMaker, badges: undefined, more: maker ? "/search/" + encodeURIComponent(maker.toLowerCase()) : "", moreText: word(page.makerLink) },
   ].filter(l => l.list.length > 0);
 
   const nav = [
-    ["description", "Product overview"],
-    ...(benefits.length ? [["benefits", "Key benefits"]] : []),
-    ...(goodToKnow.length ? [["notes", "Good to know"]] : []),
-    ...sections.map(([id, title]) => [id, title]),
-    ["details", "Product details"], ["faqs", "FAQs"],
-    ...(references.length ? [["references", "References"]] : []),
+    ["description", page.overviewLink],
+    ...(benefits.length ? [["benefits", page.benefitsTitle]] : []),
+    ...(goodToKnow.length ? [["notes", page.notesTitle]] : []),
+    ...sections.map(s => [s.id, s.title]),
+    ["details", page.detailsTitle], ["faqs", "FAQs"],
+    ...(references.length ? [["references", page.referencesTitle]] : []),
   ];
 
   return (
     <>
       <section aria-labelledby="product-title" className="relative isolate overflow-hidden bg-linear-to-br from-[#230507] via-[#4a0f19] to-[#7c2333] text-white"
-        style={banners.productsImage ? { background: `linear-gradient(115deg, #230507ee, #4a0f19b3), url(${banners.productsImage}) center / cover` } : undefined}>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/images/footer-molecules.svg')] bg-[length:165px] opacity-30" />
+        style={banner ? { background: `linear-gradient(115deg, #230507ee, #4a0f19b3), url(${banner}) center / cover` } : undefined}>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[length:165px] opacity-30" style={{ backgroundImage: `url("${page.patternImage}")` }} />
         <div className="mx-auto grid max-w-[var(--page-width)] items-center gap-10 px-4 pt-7 pb-20 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:pt-14 lg:pb-28">
           <div className="min-w-0">
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-white/70">
@@ -192,20 +195,20 @@ async function Details({ params }: { params: Params }) {
             {maker && <p className="mt-8 text-sm font-bold tracking-wide text-[#ff9fab] uppercase">{maker}</p>}
             <h1 id="product-title" className="mt-3 text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl">{item.name}</h1>
             {strength && <p className="mt-3 text-xl text-white/85">{strength}</p>}
-            {item.description && <p className="mt-4 line-clamp-3 max-w-xl leading-7 text-white/75">{item.description}</p>}
+            {(item.summary || item.description) && <p className="mt-4 line-clamp-3 max-w-xl leading-7 text-white/75">{item.summary || item.description}</p>}
             <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
                 {page.sourcedFrom && (
                   <p className="flex items-center gap-3 rounded-xl bg-white px-4 py-2 text-wine">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f8a4c" strokeWidth="2.2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /></svg>
-                    <span><span className="block text-[11px] font-bold tracking-wide text-[#1f8a4c] uppercase">Sourced from:</span><span className="text-sm font-semibold">{page.sourcedFrom}</span></span>
+                    <span><span className="block text-[11px] font-bold tracking-wide text-[#1f8a4c] uppercase">{page.sourcedLabel}</span><span className="text-sm font-semibold">{page.sourcedFrom}</span></span>
                   </p>
                 )}
-                {prescription && <p className="flex items-center gap-2 rounded-full bg-[#fdf0cd] px-4 py-2.5 text-sm font-bold text-[#7a5200]"><span aria-hidden="true">℞</span>Prescription Required</p>}
-                <span className={"shrink-0 rounded-full px-3 py-1.5 text-white " + (out ? "bg-[#8a6a6c]" : "bg-[#1f8a4c]")}>{out ? "Out of stock" : "✓ Available"}</span>
+                {prescription && <p className="flex items-center gap-2 rounded-full bg-[#fdf0cd] px-4 py-2.5 text-sm font-bold text-[#7a5200]"><span aria-hidden="true">℞</span>{page.prescriptionBadge}</p>}
+                <span className={"shrink-0 rounded-full px-3 py-1.5 text-white " + (out ? "bg-[#8a6a6c]" : "bg-[#1f8a4c]")}>{out ? page.outBadge : page.availableBadge}</span>
             </div>
             <div className="mt-7 flex flex-wrap gap-3 text-sm font-semibold">
-              <a href={quoteHref(phone1, item.name)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white px-7 py-3.5 text-wine transition hover:-translate-y-0.5 hover:shadow-lg">Request Quote</a>
-              <Link href="/contact" className="rounded-lg border border-white/50 px-7 py-3.5 transition hover:-translate-y-0.5 hover:bg-white/10">Contact Us</Link>
+              <a href={quote} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white px-7 py-3.5 text-wine transition hover:-translate-y-0.5 hover:shadow-lg">{page.quoteButton}</a>
+              <Link href="/contact" className="rounded-lg border border-white/50 px-7 py-3.5 transition hover:-translate-y-0.5 hover:bg-white/10">{page.contactButton}</Link>
             </div>
           </div>
 
@@ -223,11 +226,11 @@ async function Details({ params }: { params: Params }) {
       <div className="mx-auto max-w-[var(--page-width)] px-4 sm:px-8">
       <header className={`${styles.rangeIntro} mx-auto max-w-4xl py-8 text-center text-wine sm:py-12`}>
         <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.625rem]">
-          {item.name} <span className="text-brand">at a glance</span>
+          {word(page.glanceTitle)} <span className="text-brand">{page.glanceAccent}</span>
         </h2>
         <div aria-hidden="true" className="mx-auto my-4 h-1 w-24 rounded-full bg-linear-to-r from-brand via-[#c05460] to-[#dfa96d]" />
         <p className="mx-auto max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
-          Review product details below. Our team can confirm current pricing, availability and delivery options.
+          {word(page.glanceText)}
         </p>
       </header>
 
@@ -245,11 +248,11 @@ async function Details({ params }: { params: Params }) {
             </div>
             <div>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="text-2xl font-bold text-brand lg:text-3xl">{price || (mrp ? `MRP ${mrp}` : "Price on request")}</p>
-                {price && mrp && price !== mrp && <span className="text-muted">MRP {discount ? <s>{mrp}</s> : mrp}</span>}
+                <p className="text-2xl font-bold text-brand lg:text-3xl">{price || (mrp ? `MRP ${mrp}` : page.priceOnRequest)}</p>
+                {price && mrp && price !== mrp && <span className="text-muted">MRP {crossed ? <s>{mrp}</s> : mrp}</span>}
               </div>
               {discount > 0 && <span className="mt-2 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Save {discount}% off MRP</span>}
-              {price && <p className="mt-2 text-sm text-muted">Indicative price{page.priceNote && ` · ${page.priceNote}`}</p>}
+              {price && <p className="mt-2 text-sm text-muted">{page.indicativeLabel}{page.priceNote && ` · ${page.priceNote}`}</p>}
             </div>
             {(strength || pack || form || prescription || ingredient) && (
               <dl className="grid grid-cols-2 gap-3 text-wine">
@@ -266,33 +269,30 @@ async function Details({ params }: { params: Params }) {
               </dl>
             )}
             <aside className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-950">
-              <h4 className="text-sm font-bold">{scheme ? "Available Schemes" : "Patient Assistance"}</h4>
-              <p className="mt-1 text-sm leading-6">{scheme || `Ask our team whether a patient assistance program is available for ${item.name} and what documents you may need.`}</p>
+              <h4 className="text-sm font-bold">{scheme ? page.schemesTitle : page.assistanceTitle}</h4>
+              <p className="mt-1 text-sm leading-6">{scheme || word(page.assistanceText)}</p>
             </aside>
             <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
-              <a href={quoteHref(phone1, item.name)} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand px-5 py-3 text-white hover:bg-wine">Request Quote</a>
-              <Link href="/contact" className="rounded-xl border border-line px-5 py-3 hover:border-brand">Contact Us</Link>
-              {alternatives.length > 0 && <a href="#alternatives" className="py-2 text-brand underline underline-offset-4">View Alternatives</a>}
+              <a href={quote} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand px-5 py-3 text-white hover:bg-wine">{page.quoteButton}</a>
+              <Link href="/contact" className="rounded-xl border border-line px-5 py-3 hover:border-brand">{page.contactButton}</Link>
+              {alternatives.length > 0 && <a href="#alternatives" className="py-2 text-brand underline underline-offset-4">{page.alternativesLink}</a>}
             </div>
           </div>
         </div>
         <div id="description" className="mt-8 scroll-mt-32 border-t border-line pt-6">
-          <h3 className={heading}>Product Description</h3>
+          <h3 className={heading}>{page.descriptionTitle}</h3>
           {item.description?.split(/\n\s*\n/).map((t, i) => <p key={i} className="mt-3 leading-7 whitespace-pre-line text-muted">{t}</p>)}
           {molecule?.background && <p className="mt-3 leading-7 whitespace-pre-line text-muted">{molecule.background}</p>}
           {!item.description && !molecule?.background && (
-            <p className="mt-3 leading-7 text-muted">
-              {item.name} is listed under {category.label}. {ingredient && <>The active ingredient is {ingredient}. </>}
-              {maker && <>The listed supplier or manufacturer is {maker}. </>}
-              Confirm the exact pack and availability with our team.
-            </p>
+            <p className="mt-3 leading-7 text-muted">{fillSentences(page.descriptionText, vars)}</p>
           )}
+          {item.descriptionImage && <Picture src={item.descriptionImage} alt={item.name} />}
         </div>
       </section>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[285px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
-        <nav aria-label="On this page" className="rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-[calc(var(--nav-height)+1rem)] lg:max-h-[calc(100dvh-var(--nav-height)-2rem)] lg:overflow-y-auto">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-widest text-brand">On this page</h2>
+        <nav aria-label={page.onThisPage} className="rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-[calc(var(--nav-height)+1rem)] lg:max-h-[calc(100dvh-var(--nav-height)-2rem)] lg:overflow-y-auto">
+          <h2 className="mb-4 text-xs font-bold uppercase tracking-widest text-brand">{page.onThisPage}</h2>
           <div className="flex flex-wrap gap-1.5 lg:grid">
             {nav.map(([id, title]) => (
               <a key={id} href={"#" + id} className="flex items-center justify-between gap-2 rounded-lg bg-[#fcf6f5] px-3 py-2 text-sm font-medium hover:bg-brand hover:text-white">
@@ -303,12 +303,12 @@ async function Details({ params }: { params: Params }) {
         </nav>
         <div className="min-w-0 space-y-5">
           <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-brand">Medicine guide</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-brand">{page.guideLabel}</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">{item.name}</h2>
             {ingredient && <p className="mt-3">Active ingredient &middot; <strong>{ingredient}</strong></p>}
-            <p className="mt-3 max-w-3xl leading-7 text-muted">This guide provides general information. Follow your prescription and the leaflet supplied with your pack. Ask your pharmacist about any differences.</p>
+            <p className="mt-3 max-w-3xl leading-7 text-muted">{word(page.guideText)}</p>
           </div>
-          {[[ "benefits", "Key Benefits", benefits ], [ "notes", "Good to Know", goodToKnow ]].map(([id, title, points]) =>
+          {[[ "benefits", page.benefitsTitle, benefits ], [ "notes", page.notesTitle, goodToKnow ]].map(([id, title, points]) =>
             Array.isArray(points) && points.length > 0 && (
               <section key={String(id)} id={String(id)} className={panel}>
                 <h2 className={heading}>{title}</h2>
@@ -317,19 +317,20 @@ async function Details({ params }: { params: Params }) {
             )
           )}
 
-        {sections.map(([id, title, text]) => (
+        {sections.map(({ id, title, text, image }) => (
           <section key={id} id={id} className={panel + (id === "safety" ? " border-l-4 border-l-brand" : "")}>
             <h2 className={heading}>{title}</h2>
-            {text!.split(/\n\s*\n/).map((t, i) => <p key={i} className="mt-3 leading-7 whitespace-pre-line text-muted">{t}</p>)}
+            {text?.split(/\n\s*\n/).map((t, i) => <p key={i} className="mt-3 leading-7 whitespace-pre-line text-muted">{t}</p>)}
+            {image && <Picture src={image} alt={title} />}
           </section>
         ))}
 
         <section id="details" className={panel}>
-          <h2 className={heading}>Product details</h2>
+          <h2 className={heading}>{page.detailsTitle}</h2>
           <ProductFacts facts={[
             ["Price", <>
               <strong className="block text-brand">{price || (mrp ? "MRP " + mrp : "On enquiry")}</strong>
-              {price && mrp && price !== mrp && <span className="block text-sm">MRP {discount ? <s>{mrp}</s> : mrp}</span>}
+              {price && mrp && price !== mrp && <span className="block text-sm">MRP {crossed ? <s>{mrp}</s> : mrp}</span>}
               {discount > 0 && <span className="text-sm font-semibold text-emerald-800">Save {discount}% off MRP</span>}
             </>],
             ["Strength", strength],
@@ -341,7 +342,7 @@ async function Details({ params }: { params: Params }) {
           {facts.map((fact, i) => <p key={i} className="mt-3 max-w-4xl leading-7 text-muted">{fact}</p>)}
           {item.specs.length > 0 && (
             <section className="mt-5 rounded-xl border border-line p-4">
-              <h3 className="font-semibold">Full specifications</h3>
+              <h3 className="font-semibold">{page.specsTitle}</h3>
               <dl className="mt-3 divide-y divide-line text-sm">
                 {item.specs.map(([label, value], i) => (
                   <div key={label + i} className="grid grid-cols-[40%_1fr] gap-4 py-3 sm:grid-cols-[25%_1fr]">
@@ -353,14 +354,14 @@ async function Details({ params }: { params: Params }) {
             </section>
           )}
           <div className="mt-7 flex flex-wrap justify-center gap-3 text-center text-sm font-semibold">
-            <a href={quoteHref(phone1, item.name)} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand px-6 py-3 text-white hover:bg-wine">Request Quote for {item.name}</a>
-            <Link href="/contact" className="rounded-xl border border-brand px-6 py-3 text-brand hover:bg-rose-50">Contact Our Team</Link>
+            <a href={quote} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand px-6 py-3 text-white hover:bg-wine">{word(page.quoteForButton)}</a>
+            <Link href="/contact" className="rounded-xl border border-brand px-6 py-3 text-brand hover:bg-rose-50">{page.teamButton}</Link>
           </div>
-          <ProductShare name={item.name} path={route.href} />
+          <ProductShare name={item.name} path={route.href} title={page.shareTitle} />
         </section>
 
         <section id="faqs" className={panel}>
-          <h2 className={heading}>Frequently Asked Questions</h2>
+          <h2 className={heading}>{page.faqsTitle}</h2>
           {faqs.map((f, i) => (
             <details key={i} className="mt-3 rounded-xl border border-line p-4">
               <summary className="cursor-pointer font-semibold">{f.question}</summary>
@@ -370,7 +371,7 @@ async function Details({ params }: { params: Params }) {
         </section>
         {references.length > 0 && (
           <section id="references" className={panel}>
-            <h2 className={heading}>References</h2>
+            <h2 className={heading}>{page.referencesTitle}</h2>
             <ul className="mt-3 space-y-2">{references.map(([label, url]) => (
               <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="break-all text-brand underline underline-offset-4">{label || url} &nearr;</a></li>
             ))}</ul>
@@ -380,19 +381,23 @@ async function Details({ params }: { params: Params }) {
       </div>
 
       <section aria-labelledby="why-title" className="mt-12 rounded-3xl bg-white px-5 py-12 text-center sm:px-10 lg:py-16">
-        <h2 id="why-title" className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Why Choose {item.name}?</h2>
+        <h2 id="why-title" className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{word(page.whyTitle)}</h2>
         <div aria-hidden="true" className="mx-auto mt-5 h-1 w-24 rounded-full bg-linear-to-r from-brand to-berry" />
-        <p className="mx-auto mt-6 max-w-2xl leading-7 text-muted sm:text-lg">{page.whyIntro}</p>
+        <p className="mx-auto mt-6 max-w-2xl leading-7 text-muted sm:text-lg">{word(page.whyIntro)}</p>
         <ul className="mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {page.why.map((w, i) => {
             const [tone, path] = whyIcons[i % whyIcons.length];
             return (
               <li key={i}>
-                <span className={"mx-auto grid size-20 place-items-center rounded-full " + tone}>
-                  <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d={path} />
-                  </svg>
-                </span>
+                {w.image ? (
+                  <Image src={w.image} unoptimized={externalImage(w.image)} alt="" width={160} height={160} className="mx-auto size-20 rounded-full object-cover" />
+                ) : (
+                  <span className={"mx-auto grid size-20 place-items-center rounded-full " + tone}>
+                    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={path} />
+                    </svg>
+                  </span>
+                )}
                 <h3 className="mt-6 text-xl font-bold">{w.title}</h3>
                 <p className="mx-auto mt-3 max-w-xs leading-6 text-muted">{w.text}</p>
               </li>
@@ -402,7 +407,7 @@ async function Details({ params }: { params: Params }) {
       </section>
 
       {lists.map(l => (
-        <section key={l.title} id={l.badges ? "alternatives" : undefined} className="mt-12 scroll-mt-32">
+        <section key={l.title} id={l.id} className="mt-12 scroll-mt-32">
           <h2 className={heading}>{l.title}</h2>
           <ul className="mt-5 flex flex-wrap gap-6">
             {l.list.map(p => <ProductTile key={p.category + p.slug} product={p} category={p.category} badges={l.badges} />)}
@@ -412,12 +417,13 @@ async function Details({ params }: { params: Params }) {
       ))}
 
 
-      <aside className="mt-12 rounded-3xl bg-brand p-6 text-white sm:p-9">
-        <h2 className="text-2xl font-semibold">Ready to order {item.name}?</h2>
-        <p className="mt-1 text-sm text-white/85">Ask our team about availability, pack sizes and pricing.</p>
+      <aside className="mt-12 rounded-3xl bg-brand p-6 text-white sm:p-9"
+        style={page.readyImage ? { background: `linear-gradient(115deg, #400c15e6, #751b26b3), url("${page.readyImage}") center / cover` } : undefined}>
+        <h2 className="text-2xl font-semibold">{word(page.readyTitle)}</h2>
+        <p className="mt-1 text-sm text-white/85">{word(page.readyText)}</p>
         <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
-          <a href={quoteHref(phone1, item.name)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white px-6 py-3 text-wine">Get a quote ↗</a>
-          <a href={telHref(phone1)} className="rounded-full border border-white/50 px-6 py-3">Call us</a>
+          <a href={quote} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white px-6 py-3 text-wine">{page.readyQuoteButton}</a>
+          <a href={telHref(phone1)} className="rounded-full border border-white/50 px-6 py-3">{page.readyCallButton}</a>
         </div>
       </aside>
       </div>

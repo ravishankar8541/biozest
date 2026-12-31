@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function ProductShare({ name, path }: { name: string; path: string }) {
+export default function ProductShare({ name, path, title }: { name: string; path: string; title: string }) {
   const [message, setMessage] = useState("");
   const url = () => new URL(path, window.location.origin).href;
   const networks = [
@@ -13,7 +13,7 @@ export default function ProductShare({ name, path }: { name: string; path: strin
   ];
   return (
     <div className="mt-6 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-5 text-sm">
-      <strong>Share this product</strong>
+      <strong>{title}</strong>
       {networks.map(([label, mark, color, prefix]) => (
         <button type="button" key={label} title={label} aria-label={"Share on " + label}
           className="grid size-10 cursor-pointer place-items-center rounded-full text-white hover:brightness-110"

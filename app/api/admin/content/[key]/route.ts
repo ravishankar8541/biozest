@@ -4,10 +4,11 @@ import { revalidateTag } from "next/cache";
 import { isAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/mongo";
 import { clean, singletons } from "@/lib/schema";
-import { defaultProductPage, defaultBanners, defaultHero, defaultHighlights, defaultSettings, homeDefaults } from "@/lib/defaults";
+import { pageDefaults } from "@/lib/pageContent";
+import { defaultBanners, defaultHero, defaultHighlights, defaultSettings, homeDefaults } from "@/lib/defaults";
 
 type Ctx = { params: Promise<{ key: string }> };
-const defaults: Record<string, unknown> = { hero: defaultHero, highlights: defaultHighlights, settings: defaultSettings, ...homeDefaults, banners: defaultBanners, productPage: defaultProductPage };
+const defaults: Record<string, unknown> = { hero: defaultHero, highlights: defaultHighlights, settings: defaultSettings, ...homeDefaults, banners: defaultBanners, ...pageDefaults };
 
 async function handleGET(_req: Request, { params }: Ctx) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -30,6 +31,7 @@ async function handlePUT(req: Request, { params }: Ctx) {
   const db = await getDb();
   await db.collection("content").updateOne({ _id: key } as never, { $set: doc }, { upsert: true });
   revalidateTag(`content:${key}`, { expire: 0 });
+  if (key === "divisions") revalidateTag("categories", { expire: 0 }); // division text is read with the categories
   return NextResponse.json(doc);
 }
 
@@ -41,6 +43,7 @@ async function handleDELETE(_req: Request, { params }: Ctx) {
   const db = await getDb();
   await db.collection("content").deleteOne({ _id: key } as never);
   revalidateTag(`content:${key}`, { expire: 0 });
+  if (key === "divisions") revalidateTag("categories", { expire: 0 });
   return NextResponse.json({ ok: true });
 }
 

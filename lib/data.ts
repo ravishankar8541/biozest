@@ -1,7 +1,7 @@
 import { defaultGallery, type Photo } from "./gallery";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "./mongo";
-import { defaultCertificates, defaultFaqs, defaultHero, defaultBanners, defaultProductPage, defaultHighlights, defaultSettings, homeDefaults, homeSectionOrder, type HomeKey, defaultTestimonials, defaultMolecules } from "./defaults";
+import { defaultCertificates, defaultFaqs, defaultHero, defaultBanners, defaultHighlights, defaultSettings, homeDefaults, homeSectionOrder, type HomeKey, defaultTestimonials, defaultMolecules } from "./defaults";
 import { staticCategories, staticGroups, type ProductGroup } from "../app/products/data";
 import { specialProducts } from "./specialProducts";
 import catalogue from "../app/products/catalogue.json";
@@ -9,6 +9,7 @@ import { defaultBlogs } from "./blogDefaults";
 import { compositionsOf } from "./molecule";
 import { divisionOf, normalizeProduct, slugify, withSlugs } from "./schema";
 import { moleculeInfo } from "./moleculeInfo";
+import { pageDefaults, type PageKey } from "./pageContent";
 
 export type Doc = Record<string, unknown> & { id: string };
 
@@ -136,7 +137,16 @@ export async function getSettings() {
   return out as typeof defaultSettings;
 }
 
-type Category = { slug: string; label: string; group: string };
+// An admin page form: what was saved, with the built-in value for anything left empty.
+export async function getPage<K extends PageKey>(key: K): Promise<(typeof pageDefaults)[K]> {
+  "use cache";
+  cacheTag(`content:${key}`); cacheLife("minutes");
+  const d = (await singleton(key)) ?? {};
+  const saved = Object.entries(d).filter(([, v]) => v !== "" && !(Array.isArray(v) && !v.length));
+  return { ...pageDefaults[key], ...Object.fromEntries(saved) };
+}
+
+type Category = { slug: string; label: string; group: string; image?: string; intro?: string; more?: string };
 
 function buildGroups(cats: Category[]): ProductGroup[] {
   const groups: ProductGroup[] = staticGroups.map(g => ({ ...g, items: [] as Category[] }));
@@ -147,8 +157,8 @@ function buildGroups(cats: Category[]): ProductGroup[] {
 export async function getGroups() {
   "use cache";
   cacheTag("categories"); cacheLife("minutes");
-  const cats = await safe<Category>("categories", staticCategories);
-  return buildGroups(cats);
+  const [cats, text] = await Promise.all([safe<Category>("categories", staticCategories), getPage("divisions")]);
+  return buildGroups(cats).map(g => ({ ...g, blurb: text["blurb_" + g.slug] }));
 }
 
 export async function getCategory(slug: string) {
@@ -163,11 +173,18 @@ export async function getCategory(slug: string) {
 export type Product = {
   slug: string; name: string; image: string; images: string[]; specs: string[][]; description: string;
   mechanism?: string; precautions?: string; packNotes?: string;
-  extraSections?: { heading: string; body: string }[];
+  extraSections?: { heading: string; body: string; image?: string }[];
+  summary?: string; heroImage?: string; bannerImage?: string; descriptionImage?: string; seoTitle?: string; seoDescription?: string;
   mrp?: string; availability?: string; keyBenefits?: string; uses?: string; goodToKnow?: string; allergen?: string;
   directions?: string; sideEffects?: string; safety?: string; storage?: string;
   faqs?: { question: string; answer: string }[];
 };
+
+function publicSpecs(specs: string[][]) {
+  return specs.map(([label, value]) =>
+    [label, /price/i.test(label) ? value.replace(/ \(Demo\)$/, "") : value]
+  );
+}
 
 export async function getProducts(slug: string): Promise<Product[]> {
   "use cache";
@@ -176,7 +193,8 @@ export async function getProducts(slug: string): Promise<Product[]> {
     const rows = await load("products");
     if (rows) return withSlugs(rows.filter(r => r.category === slug) as (Doc & { name: string })[]).map(r => {
       const images = (Array.isArray(r.images) && r.images.length ? r.images : r.image ? [r.image] : []) as string[];
-      return normalizeProduct({ ...r, images });
+      const product = normalizeProduct({ ...r, images });
+      return { ...product, specs: publicSpecs(product.specs) };
     }) as unknown as Product[];
   } catch { /* fall through to built-in data */ }
   const p = Object.hasOwn(catalogue, slug) ? catalogue[slug as keyof typeof catalogue] : undefined;
@@ -199,7 +217,7 @@ export async function getAllProducts() {
       .filter(([category]) => !specialProducts.some(p => p.category === category))
       .map(([category, p]) => ({ category, name: p.name, image: p.src, specs: p.specs })),
   ];
-  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, mrp: r.mrp, availability: r.availability, image: r.images?.[0] || r.image || "", specs: r.specs ?? [] }));
+  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, mrp: r.mrp, availability: r.availability, image: r.images?.[0] || r.image || "", specs: publicSpecs(r.specs ?? []) }));
 }
 
 // Text / pictures of one home page section: what was saved in the admin, with the built-in value for anything left empty.
@@ -234,18 +252,4 @@ export async function getBanners() {
   const out: Record<string, unknown> = { ...defaultBanners };
   for (const k of Object.keys(defaultBanners)) if (typeof d[k] === "string" && d[k]) out[k] = d[k];
   return out as typeof defaultBanners;
-}
-
-export async function getProductPage() {
-  "use cache";
-  cacheTag("content:productPage"); cacheLife("minutes");
-  const d = ((await singleton("productPage")) ?? {}) as Partial<typeof defaultProductPage>;
-  return {
-    sourcedFrom: d.sourcedFrom || defaultProductPage.sourcedFrom,
-    priceNote: d.priceNote || defaultProductPage.priceNote,
-    whyIntro: d.whyIntro || defaultProductPage.whyIntro,
-    why: d.why?.length ? d.why : defaultProductPage.why,
-    delivery: d.delivery || defaultProductPage.delivery,
-    disclaimer: d.disclaimer || defaultProductPage.disclaimer,
-  };
 }
