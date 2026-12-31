@@ -1,3 +1,4 @@
+import { searchPath } from "@/lib/urls";
 import { comparePrices } from "@/lib/productPrice";
 import ProductFacts from "../../ProductFacts";
 import ProductShare from "../../ProductShare";
@@ -14,7 +15,8 @@ import { telHref } from "@/lib/contact";
 import { compositionsOf } from "@/lib/molecule";
 import { moleculeInfo } from "@/lib/moleculeInfo";
 import { mainDivision, slugify } from "@/lib/schema";
-import { fill, fillSentences, lacks, lines } from "@/lib/pageContent";
+import { fill, lines } from "@/lib/pageContent";
+import { productContent } from "@/lib/productContent";
 import { externalImage } from "@/lib/media";
 import Image from "next/image";
 
@@ -81,71 +83,42 @@ async function Details({ params }: { params: Params }) {
   const { category, item, products, route } = data;
 
   const ingredients = [...new Set(compositionsOf(item.specs))];
-  const composition = ingredients.join(" + ");
-  const key = ingredients.length === 1 ? slugify(composition) : undefined;
+  const key = ingredients.length === 1 ? slugify(ingredients[0]) : undefined;
   const listed = key ? await getMolecule(key) : null;
   const molecule: Partial<Molecule> | undefined = key ? listed?.info ?? moleculeInfo[key] : undefined;
-  const references = (molecule?.references ?? []).filter(([, url]) => /^https?:\/\//i.test(url));
-  const source = key === "palbociclib" ? "a615013" : key === "sunitinib" ? "a607052" : undefined;
-  if (source) references.push(["MedlinePlus - " + composition, "https://medlineplus.gov/druginfo/meds/" + source + ".html"]);
 
-  const photo = item.heroImage || item.image || item.images.find(Boolean);
+  const [page, banners, { phone1 }] = await Promise.all([getPage("productPage"), getBanners(), getSettings()]);
+  const content = productContent(item, page, molecule, category.label, banners.productsImage);
+  const { word, ingredient, manufacturer, maker, price, strength, pack, uses, directions, sideEffects, safety, storage, allergen, faqs, references } = content;
+  const photo = content.heroImage;
+  const banner = content.bannerImage;
   const savedMrp = item.mrp?.trim() || spec(item.specs, /^m\.?r\.?p\.?$/i);
-  const price = spec(item.specs, /price/i);
   const scheme = spec(item.specs, /^(available schemes?|patient assistance program(?:me)?|pap)$/i);
   const { mrp, discount, crossed } = comparePrices(price, savedMrp);
-  const manufacturer = spec(item.specs, /^(manufacturer|manufactured by|manufacturer name)$/i);
-  const maker = manufacturer || spec(item.specs, /marketed|company/i);
   const prescription = spec(item.specs, /prescription/i);
-  const [page, banners, { phone1 }] = await Promise.all([getPage("productPage"), getBanners(), getSettings()]);
-  const banner = item.bannerImage || banners.productsImage;
   const views = [...new Set([item.image, ...item.images].filter(Boolean))]
     .map((src, i) => ({ src, label: `${item.name} – photo ${i + 1}` }));
   const out = item.availability === "out";
-  const strength = spec(item.specs, /^strength$/i);
   const form = spec(item.specs, /^(product )?form$/i);
-  const pack = spec(item.specs, /^pack(aging)?( size)?$/i) ?? spec(item.specs, /packag/i);
-  const ingredient = composition || spec(item.specs, /composition/i);
-  const vars = { name: item.name, category: category.label, maker, ingredient, strength, pack, price };
-  const word = (t: string) => fill(t, vars);
-  const quote = quoteHref(phone1, item.name, page.quoteMessage);
-  // what the admin wrote for this product comes first, then the molecule's text, then a general line
-  const uses = item.uses || molecule?.uses;
-  const directions = item.directions || molecule?.administration || word(page.directionsText);
-  const sideEffects = item.sideEffects || molecule?.sideEffects;
-  const safety = item.safety || molecule?.warnings || word(page.safetyText);
-  const storage = item.storage || (spec(item.specs, /storage/i) ? `${spec(item.specs, /storage/i)}. Keep in the original pack, away from children.` : word(page.storageText));
   const benefits = lines(item.keyBenefits);
   const goodToKnow = lines(item.goodToKnow);
-  const facts = item.packNotes?.trim() ? lines(item.packNotes) : [
-    strength && word(page.strengthNote),
-    pack && word(page.packNote),
-    price && word(page.priceExplain),
-  ].filter(Boolean);
-  const allergen = item.allergen || fill(page.allergenText, { ...vars, ingredient: ingredient || "this medicine" });
+  const facts = lines(content.packNotes);
+  const quote = quoteHref(phone1, item.name, page.quoteMessage);
 
   const extras = (item.extraSections ?? []).filter(x => x.heading?.trim() && (x.body?.trim() || x.image));
   const sections: { id: string; title: string; text?: string; image?: string }[] = [
     ...([
       ["uses", page.usesTitle, uses],
-      ["action", page.actionTitle, item.mechanism?.trim() || molecule?.overview],
+      ["action", page.actionTitle, content.mechanism],
       ["directions", page.directionsTitle, directions],
       ["side-effects", page.sideEffectsTitle, sideEffects],
       ["safety", page.safetyTitle, safety],
-      ["precautions", page.precautionsTitle, item.precautions?.trim() || molecule?.precautions],
-      ["expert-tips", page.tipsTitle, molecule?.tips],
+      ["precautions", page.precautionsTitle, content.precautions],
+      ["expert-tips", page.tipsTitle, content.tips],
       ["allergen", page.allergenTitle, allergen],
       ["storage", page.storageTitle, storage],
     ] as [string, string, string | undefined][]).filter(s => s[2]?.trim()).map(([id, title, text]) => ({ id, title: word(title), text })),
     ...extras.map((x, i) => ({ id: "extra-" + i, title: x.heading, text: x.body, image: x.image })),
-  ];
-
-  const answers = { ...vars, uses, directions, sideEffects, storage, delivery: page.delivery };
-  const faqs = [
-    ...(item.faqs ?? []).filter(f => f.question && f.answer),
-    ...(molecule?.faqs ?? []).filter(f => f.question && f.answer),
-    ...page.autoFaqs.filter(f => f.question && f.answer && !lacks(f.question + f.answer, answers))
-      .map(f => ({ question: fill(f.question, answers), answer: fill(f.answer, answers) })),
   ];
 
   const all = await getAllProducts();
@@ -160,7 +133,7 @@ async function Details({ params }: { params: Params }) {
     { id: "alternatives", title: word(page.alternativesTitle), list: alternatives, badges: [page.sameMoleculeBadge] },
     // a product put straight into a division links to the whole division
     { id: undefined, title: word(page.relatedTitle), list: sameCategory, badges: undefined, more: "/products/" + (mainDivision(category.slug) || category.slug), moreText: word(page.relatedLink) },
-    { id: undefined, title: word(page.makerTitle), list: sameMaker, badges: undefined, more: maker ? "/search/" + encodeURIComponent(maker.toLowerCase()) : "", moreText: word(page.makerLink) },
+    { id: undefined, title: word(page.makerTitle), list: sameMaker, badges: undefined, more: maker ? searchPath(maker) : "", moreText: word(page.makerLink) },
   ].filter(l => l.list.length > 0);
 
   const nav = [
@@ -195,7 +168,7 @@ async function Details({ params }: { params: Params }) {
             {maker && <p className="mt-8 text-sm font-bold tracking-wide text-[#ff9fab] uppercase">{maker}</p>}
             <h1 id="product-title" className="mt-3 text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl">{item.name}</h1>
             {strength && <p className="mt-3 text-xl text-white/85">{strength}</p>}
-            {(item.summary || item.description) && <p className="mt-4 line-clamp-3 max-w-xl leading-7 text-white/75">{item.summary || item.description}</p>}
+            {content.summary && <p className="mt-4 line-clamp-3 max-w-xl leading-7 text-white/75">{content.summary}</p>}
             <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
                 {page.sourcedFrom && (
                   <p className="flex items-center gap-3 rounded-xl bg-white px-4 py-2 text-wine">
@@ -281,11 +254,8 @@ async function Details({ params }: { params: Params }) {
         </div>
         <div id="description" className="mt-8 scroll-mt-32 border-t border-line pt-6">
           <h3 className={heading}>{page.descriptionTitle}</h3>
-          {item.description?.split(/\n\s*\n/).map((t, i) => <p key={i} className="mt-3 leading-7 whitespace-pre-line text-muted">{t}</p>)}
-          {molecule?.background && <p className="mt-3 leading-7 whitespace-pre-line text-muted">{molecule.background}</p>}
-          {!item.description && !molecule?.background && (
-            <p className="mt-3 leading-7 text-muted">{fillSentences(page.descriptionText, vars)}</p>
-          )}
+          {[content.description, content.background].join("\n\n").split(/\n\s*\n/).filter(t => t.trim())
+            .map((t, i) => <p key={i} className="mt-3 leading-7 whitespace-pre-line text-muted">{t}</p>)}
           {item.descriptionImage && <Picture src={item.descriptionImage} alt={item.name} />}
         </div>
       </section>

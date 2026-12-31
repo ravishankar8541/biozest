@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { moleculesPath, searchPath } from "./lib/urls";
+import { moleculesPath, searchPath, segment, unsegment } from "./lib/urls";
 
 // Turns ?query addresses (search forms, old bookmarks) into clean ones.
 export function proxy(request: NextRequest) {
@@ -19,9 +19,16 @@ export function proxy(request: NextRequest) {
     const tab = get("tab");
     url.pathname = /^[a-z]+$/i.test(tab) && tab !== "home" ? "/admin/" + tab : "/admin";
     url.searchParams.delete("tab");
-  } else return;
+  } else {
+    const match = url.pathname.match(/^(\/search\/|\/molecules\/(?:[a-z]\/)?search\/)([^/]+)(\/page\/\d+)?$/i);
+    if (!match) return;
+    const term = segment(unsegment(match[2]));
+    const clean = match[1].toLowerCase() + term + (match[3] ?? "");
+    if (!term || clean === url.pathname) return;
+    url.pathname = clean;
+  }
 
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/search", "/molecules", "/admin"] };
+export const config = { matcher: ["/search/:path*", "/molecules/:path*", "/admin"] };

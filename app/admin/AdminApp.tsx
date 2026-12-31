@@ -2,6 +2,7 @@
 
 import { bulkColumns, parseProductRows } from "@/lib/bulkProducts";
 import { buildProductRoutes } from "@/lib/catalogueRoutes";
+import { autoFields } from "@/lib/productContent";
 import { createContext, useContext, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { productFields, collections, divisionOf, groupOptions, homeSectionList, mainCategory, mainDivision, singletons, withSlugs, type CollectionDef, type Field, type SingletonDef } from "@/lib/schema";
 
@@ -86,6 +87,23 @@ function emptyCards(product: Row) {
     .map(([name]) => name);
   if (!product.category) missing.push("Category");
   return missing;
+}
+
+/* ---------- automatic product text ---------- */
+
+const isAuto = (name: string) => (autoFields as readonly string[]).includes(name);
+const blank = (v: unknown) => Array.isArray(v) ? v.length === 0 : !String(v ?? "").trim();
+const touchedIn = (row: Row) => (row._touched as string[] | undefined) ?? [];
+const groupId = (name: string) => "part-" + name.toLowerCase().replace(/[^a-z]+/g, "-");
+
+// A box the admin has not typed in shows the automatic value; only real changes are saved.
+function productBody(row: Row, auto: Row) {
+  const body: Row = { ...row };
+  for (const name of touchedIn(row)) {
+    if (name === "faqs") body.faqsOnly = true;
+    else if (JSON.stringify(body[name]) === JSON.stringify(auto[name])) body[name] = Array.isArray(body[name]) ? [] : "";
+  }
+  return body;
 }
 
 /* ---------- field inputs ---------- */
@@ -423,7 +441,7 @@ function BulkProducts({ categories, existing, initial, onClose }: {
     } finally { setSaving(false); }
   }
 
-  const fields = collections.find(c => c.key === "products")!.fields.filter(f => !["name", "category"].includes(f.name));
+  const fields = collections.find(c => c.key === "products")!.fields.filter(f => !["name", "category"].includes(f.name) && !f.hidden);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
       <section role="dialog" aria-modal="true" aria-label="Add multiple products" className="flex h-full w-full max-w-5xl flex-col bg-white text-neutral-900 shadow-xl">
@@ -499,6 +517,23 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
   const [uploading, setUploading] = useState(false);
   const [changed, setChanged] = useState(false);
   const locked = busy || uploading;
+  // what the website shows for the open product, to fill the boxes left empty
+  const [auto, setAuto] = useState<{ id: string; values: Row } | null>(null);
+  const openId = editing ? String(editing.id ?? "new") : "";
+  const autoValues = auto && auto.id === openId ? auto.values : null;
+  useEffect(() => {
+    if (def.key !== "products" || !editing || !String(editing.name ?? "").trim()) return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      api("/api/admin/product-auto", "POST", editing)
+        .then(values => { if (!stale) setAuto({ id: String(editing.id ?? "new"), values }); })
+        .catch(e => { if (!stale) setErr("Could not load the automatic text. " + e.message); });
+    }, auto?.id === String(editing.id ?? "new") ? 500 : 0);
+    return () => { stale = true; clearTimeout(timer); };
+    // `auto` only decides how long to wait
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing, def.key]);
+
   function canLeave() {
     if (locked) return false;
     if (changed && !confirm("Discard unsaved changes?")) return false;
@@ -563,8 +598,9 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
     if (!editing || locked) return;
     setBusy(true); setErr("");
     try {
-      if (isNew) await api(`/api/admin/c/${def.key}`, "POST", editing);
-      else await api(`/api/admin/c/${def.key}/${editing.id}`, "PUT", editing);
+      const body = autoValues ? productBody(editing, autoValues) : editing;
+      if (isNew) await api(`/api/admin/c/${def.key}`, "POST", body);
+      else await api(`/api/admin/c/${def.key}/${editing.id}`, "PUT", body);
       setChanged(false); setSwCat(null); setSwQ("");
       setEditing(null);
       await load();
@@ -716,19 +752,49 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
             })()}
             <UploadStatus.Provider value={setUploading}>
             <fieldset disabled={busy} key={editing.id ?? "new"} className="space-y-6 px-8 py-6">
-              {def.fields.map(f => (
+              {def.key === "products" && (
+                <nav aria-label="Parts of this form" className="sticky top-0 z-30 -mx-8 -mt-6 flex flex-wrap gap-1.5 border-b bg-white px-8 py-3">
+                  {def.fields.filter(f => f.group).map(f => (
+                    <button key={f.name} type="button" className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold hover:border-[#751b26] hover:text-[#751b26]"
+                      onClick={() => document.getElementById(groupId(f.group!))?.scrollIntoView({ behavior: "smooth" })}>{f.group}</button>
+                  ))}
+                  {!autoValues && String(editing.name ?? "").trim() && <span role="status" className="self-center text-xs text-neutral-500">Loading the page’s text…</span>}
+                </nav>
+              )}
+              {def.fields.filter(f => !f.hidden).map(f => {
+                const own = editing[f.name];
+                const touched = touchedIn(editing).includes(f.name);
+                const automatic = def.key === "products" && isAuto(f.name) ? autoValues?.[f.name] : undefined;
+                // the questions come as one whole list, the other boxes show the automatic value while empty
+                const useAuto = automatic !== undefined && !touched && (f.name === "faqs" || blank(own));
+                const yours = def.key === "products" && isAuto(f.name) && (f.name === "faqs" ? touched || editing.faqsOnly === true || !blank(own) : !blank(own));
+                return (
                 <Fragment key={f.name}>
-                  {f.group && <h4 className={groupHeading}>{f.group}</h4>}
-                  <FieldRow field={f} value={editing[f.name]} categories={categories} onChange={v => {
+                  {f.group && <h4 id={groupId(f.group)} className={`scroll-mt-28 ${groupHeading}`}>{f.group}</h4>}
+                  <div className="space-y-1.5">
+                  {def.key === "products" && isAuto(f.name) && autoValues && (yours ? (
+                    <p className="flex items-center justify-end gap-3 text-xs">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Your own</span>
+                      <button type="button" className="font-semibold text-[#751b26] underline" onClick={() => {
+                        setChanged(true);
+                        setEditing(current => current ? { ...current, [f.name]: f.type === "list" || f.type === "specs" ? [] : "", ...(f.name === "faqs" && { faqsOnly: false }), _touched: touchedIn(current).filter(n => n !== f.name) } : null);
+                      }}>Back to automatic</button>
+                    </p>
+                  ) : !blank(automatic) && (
+                    <p className="text-right text-xs"><span className="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-800">Automatic · on the page now</span></p>
+                  ))}
+                  <FieldRow field={f} value={useAuto ? automatic : own} categories={categories} onChange={v => {
                     setChanged(true);
-                    setEditing(current => current ? { ...current, [f.name]: v } : null);
+                    setEditing(current => current ? { ...current, [f.name]: v, _touched: [...new Set([...touchedIn(current), f.name])] } : null);
                   }}
                     suggest={def.key === "products" && f.name === "name" ? { items: (rows ?? []).filter(x => !editing.category || x.category === editing.category), currentId: isNew ? undefined : String(editing.id ?? ""), onPick: r => pickProduct(r) } : undefined} />
                   {def.key === "products" && f.name === "mrp" && (emptyCards(editing).length
                     ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">The product page will say <strong>“On enquiry”</strong> for: {emptyCards(editing).join(", ")}. Add what you know under “Product details” above.</p>
                     : <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">All summary cards on the product page are filled ✓</p>)}
+                  </div>
                 </Fragment>
-              ))}
+                );
+              })}
             </fieldset>
             </UploadStatus.Provider>
             </div>

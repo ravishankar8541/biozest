@@ -7,7 +7,7 @@ import { getAllProducts, getGroups, getMolecules, getSettings } from "@/lib/data
 import { waHref } from "@/lib/contact";
 import { slugify } from "@/lib/schema";
 import { compositionsOf } from "@/lib/molecule";
-import { unsegment } from "@/lib/urls";
+import { segment, unsegment } from "@/lib/urls";
 
 export const metadata = { title: "Search | BioZest Healthcare", robots: { index: false } };
 
@@ -35,16 +35,16 @@ async function Results({ params, searchParams }: { params: Params; searchParams:
   // a molecule's address ("abiraterone-acetate") shows its proper name
   const known = text ? molecules.find(m => slugify(m) === slugify(text)) : undefined;
   const q = known ?? text;
-  const needle = q.toLowerCase();
+  const needle = segment(q);
   const asked = (await searchParams).type;
   const type = asked === "products" || asked === "molecules" ? asked : "all";
   const labels = new Map(groups.flatMap(g => g.items.map(c => [c.slug, c.label] as const)));
 
   const products = needle ? all.filter(p =>
-    [p.name, labels.get(p.category) ?? "", ...p.specs.map(s => s[1]), ...compositionsOf(p.specs)].join(" ").toLowerCase().includes(needle)
+    segment([p.name, labels.get(p.category) ?? "", ...p.specs.map(s => s[1]), ...compositionsOf(p.specs)].join(" ")).includes(needle)
   ) : [];
-  const matches = needle ? molecules.filter(m => m.toLowerCase().includes(needle)) : [];
-  const exact = molecules.find(m => m.toLowerCase() === needle);
+  const matches = needle ? molecules.filter(m => segment(m).includes(needle)) : [];
+  const exact = molecules.find(m => segment(m) === needle);
   const quoteFor = (name: string) => waHref(phone1, `Please send me a quote for ${name}`);
   const quote = quoteFor(q);
   const showProducts = type !== "molecules", showMolecules = type !== "products";

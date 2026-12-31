@@ -174,6 +174,7 @@ export type Product = {
   slug: string; name: string; image: string; images: string[]; specs: string[][]; description: string;
   mechanism?: string; precautions?: string; packNotes?: string;
   extraSections?: { heading: string; body: string; image?: string }[];
+  tips?: string; background?: string; references?: string[][]; faqsOnly?: boolean;
   summary?: string; heroImage?: string; bannerImage?: string; descriptionImage?: string; seoTitle?: string; seoDescription?: string;
   mrp?: string; availability?: string; keyBenefits?: string; uses?: string; goodToKnow?: string; allergen?: string;
   directions?: string; sideEffects?: string; safety?: string; storage?: string;

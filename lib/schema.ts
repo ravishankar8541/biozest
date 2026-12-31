@@ -14,6 +14,7 @@ export type Field = {
   fields?: Field[]; // for type "list"
   half?: boolean; // two side by side in the home section drawer
   group?: string; // heading shown above this field, where a new part of the form starts
+  hidden?: boolean; // saved with the form but not shown
 };
 export type CollectionDef = { key: string; label: string; icon: string; title: string; subtitle?: string; fields: Field[]; readOnly?: boolean; slugFrom?: string };
 export type SingletonDef = { key: string; label: string; icon: string; fields: Field[]; hint?: string };
@@ -25,42 +26,47 @@ export const divisionOf = (group: unknown, label: unknown) =>
   staticGroups.find(g => g.slug === group)?.slug ?? divisionFor(String(label ?? ""));
 
 export { mainCategory, mainDivision };
+export const staticDivisionLabel = (slug: string) => staticGroups.find(g => g.slug === slug)?.label ?? "";
 
 export const collections: CollectionDef[] = [
   { key: "products", label: "Products", icon: "💊", title: "name", subtitle: "category", fields: [
-    { name: "category", label: "Category", type: "select", optionsFrom: "categories" },
+    { name: "category", label: "Category", type: "select", optionsFrom: "categories", group: "Basics and pictures" },
     { name: "name", label: "Product name", type: "text" },
     { name: "images", label: "Product pictures (up to 8)", type: "images", hint: "The first picture is the main one. Customers can click the small pictures to switch. Transparent PNG/WebP looks best." },
-    { name: "specs", label: "Product details", type: "specs", hint: "These values populate the six summary cards. Include the price unit, labelled strength and pack quantity. Composition supplies the active ingredient. Category follows the selected division." },
-    { name: "description", label: "Product information", type: "textarea" },
-    { name: "descriptionImage", label: "Picture under the product information (optional)", type: "image" },
-    { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
     { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }] },
+    { name: "specs", label: "Product details", type: "specs", group: "Price and details", hint: "These values populate the six summary cards. Include the price unit, labelled strength and pack quantity. Composition supplies the active ingredient. Category follows the selected division." },
+    { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
+    { name: "description", label: "Product information", type: "textarea", group: "Product overview" },
+    { name: "background", label: "Background and date of approval", type: "textarea" },
+    { name: "descriptionImage", label: "Picture under the product information (optional)", type: "image" },
     { name: "keyBenefits", label: "Key benefits (one per line)", type: "textarea", hint: "Use verified product information only. Leave blank to hide this list." },
-    { name: "uses", label: "Uses", type: "textarea" },
-    { name: "mechanism", label: "How it works", type: "textarea", hint: "Explain how the active ingredient works. Leave blank to use the molecule overview." },
+    { name: "goodToKnow", label: "Good to know (one per line)", type: "textarea" },
+    { name: "uses", label: "Uses", type: "textarea", group: "Medicine guide" },
+    { name: "mechanism", label: "How it works", type: "textarea" },
+    { name: "directions", label: "Directions for use", type: "textarea" },
+    { name: "sideEffects", label: "Side effects", type: "textarea" },
+    { name: "safety", label: "Warnings and safety", type: "textarea" },
     { name: "precautions", label: "Precautions and monitoring", type: "textarea", hint: "Include only verified precautions from the product leaflet." },
-    { name: "packNotes", label: "Pack and price explanation", type: "textarea", hint: "Explain what the quoted price covers. Leave blank for automatic notes." },
+    { name: "tips", label: "Expert tips", type: "textarea" },
+    { name: "allergen", label: "Allergen information", type: "textarea" },
+    { name: "storage", label: "Storage", type: "textarea" },
+    { name: "packNotes", label: "Pack and price explanation (one note per line)", type: "textarea" },
     { name: "extraSections", label: "Additional product explanations", type: "list", fields: [
       { name: "heading", label: "Section heading", type: "text" },
       { name: "body", label: "Explanation", type: "textarea" },
       { name: "image", label: "Picture (optional)", type: "image" },
     ] },
-    { name: "goodToKnow", label: "Good to know (one per line)", type: "textarea" },
-    { name: "allergen", label: "Allergen information", type: "textarea" },
-    { name: "directions", label: "Directions for use", type: "textarea" },
-    { name: "sideEffects", label: "Side effects", type: "textarea" },
-    { name: "safety", label: "Safety information", type: "textarea" },
-    { name: "storage", label: "Storage", type: "textarea" },
-    { name: "faqs", label: "FAQs for this product", type: "list", hint: "Shown before the automatic questions.", fields: [
+    { name: "faqs", label: "FAQs on this product’s page", type: "list", group: "FAQs and references", fields: [
       { name: "question", label: "Question", type: "text" },
       { name: "answer", label: "Answer", type: "textarea" },
     ] },
-    { name: "summary", label: "Short text on the banner", type: "textarea", group: "Top banner of this product", hint: "Leave empty to use the start of the product information." },
-    { name: "heroImage", label: "Banner product picture (optional)", type: "image", hint: "Leave empty to use the main picture." },
-    { name: "bannerImage", label: "Banner background picture (optional)", type: "image", hint: "Leave empty to use the Products banner." },
-    { name: "seoTitle", label: "Browser tab / Google title (optional)", type: "text", group: "Google" },
-    { name: "seoDescription", label: "Google description (optional)", type: "textarea" },
+    { name: "faqsOnly", label: "Only these questions", type: "bool", hidden: true },
+    { name: "references", label: "References (label → https:// link)", type: "specs" },
+    { name: "summary", label: "Short text on the banner", type: "textarea", group: "Top banner" },
+    { name: "heroImage", label: "Banner product picture", type: "image" },
+    { name: "bannerImage", label: "Banner background picture", type: "image" },
+    { name: "seoTitle", label: "Browser tab / Google title", type: "text", group: "Google" },
+    { name: "seoDescription", label: "Google description", type: "textarea" },
     { name: "order", label: "Sort order (small number shows first)", type: "number", group: "Order" },
   ] },
   { key: "categories", label: "Product categories", icon: "🗂️", title: "label", subtitle: "group", slugFrom: "label", fields: [
