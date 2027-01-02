@@ -1,5 +1,5 @@
 import { aboutPageForm, divisionsForm, otherPagesForm, productListForm, productPageForm, servicesPageForm } from "./pageContent";
-import { formatCardPrice } from "./productPrice";
+import { formatCardPrice, productDiscount } from "./productPrice";
 import { categories as galleryCategories } from "./gallery";
 import { divisionFor, mainCategory, mainDivision, staticGroups } from "../app/products/data";
 // Shared by the admin UI (to draw forms) and the API (to validate what gets saved).
@@ -331,7 +331,8 @@ export function normalizeProduct(doc: Record<string, unknown>) {
       row[1] = formatCardPrice(row[1], pack);
     }
   }
-  return { ...doc, name: str(doc.name, 2000).trim(), specs, images, image: images[0] ?? "", mrp: formatCardPrice(str(doc.mrp).trim(), pack) };
+  const mrp = formatCardPrice(str(doc.mrp).trim(), pack);
+  return { ...doc, name: str(doc.name, 2000).trim(), specs, images, image: images[0] ?? "", mrp, discountPercent: productDiscount(specs, mrp) };
 }
 
 // Keeps only the fields the schema knows about, with the right types.

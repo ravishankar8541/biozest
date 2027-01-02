@@ -3,6 +3,7 @@
 import { bulkColumns, parseProductRows } from "@/lib/bulkProducts";
 import { buildProductRoutes } from "@/lib/catalogueRoutes";
 import { autoFields } from "@/lib/productContent";
+import { productDiscount } from "@/lib/productPrice";
 import { createContext, useContext, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { productFields, collections, divisionOf, groupOptions, homeSectionList, mainCategory, mainDivision, singletons, withSlugs, type CollectionDef, type Field, type SingletonDef } from "@/lib/schema";
 
@@ -80,6 +81,13 @@ const summaryCards: [string, RegExp][] = [
   ["Manufacturer", /^(manufacturer|manufactured by|manufacturer name)$/i],
   ["Active ingredient", /composition|salt|molecule|generic/i],
 ];
+function DiscountPreview({ product }: { product: Row }) {
+  const discount = productDiscount((product.specs ?? []) as string[][], String(product.mrp ?? ""));
+  return <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+    <strong>Discount {discount}%</strong> · {discount > 0 ? "Calculated automatically from MRP and selling price." : "Enter a selling price below MRP with matching units to show a discount."}
+  </p>;
+}
+
 function emptyCards(product: Row) {
   const specs = Array.isArray(product.specs) ? (product.specs as string[][]) : [];
   const missing = summaryCards
@@ -788,6 +796,7 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
                     setEditing(current => current ? { ...current, [f.name]: v, _touched: [...new Set([...touchedIn(current), f.name])] } : null);
                   }}
                     suggest={def.key === "products" && f.name === "name" ? { items: (rows ?? []).filter(x => !editing.category || x.category === editing.category), currentId: isNew ? undefined : String(editing.id ?? ""), onPick: r => pickProduct(r) } : undefined} />
+                  {def.key === "products" && f.name === "mrp" && <DiscountPreview product={editing} />}
                   {def.key === "products" && f.name === "mrp" && (emptyCards(editing).length
                     ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">The product page will say <strong>“On enquiry”</strong> for: {emptyCards(editing).join(", ")}. Add what you know under “Product details” above.</p>
                     : <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">All summary cards on the product page are filled ✓</p>)}

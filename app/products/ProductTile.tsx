@@ -27,7 +27,7 @@ export default async function ProductTile({ category, product: p, badges, eyebro
   const price = listed ? formatCardPrice(listed, pack)
     : mrp?.trim() ? "MRP " + formatCardPrice(mrp.trim(), pack) : text.cardNoPrice;
   const out = p.availability === "out";
-  const { crossed } = comparePrices(listed && price, mrp);
+  const { crossed, discount } = comparePrices(listed && price, mrp);
   const facts = ([
     [spec(p.specs, /^strength$/i), "m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"],
     [spec(p.specs, /composition/i), "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9"],
@@ -67,6 +67,7 @@ export default async function ProductTile({ category, product: p, badges, eyebro
           </svg>
           {crossed && <s className="whitespace-nowrap text-[13px] text-muted decoration-1" aria-label={"MRP " + crossed}>{crossed}</s>}
           <strong className="text-base leading-6 font-bold text-amber-800">{price}</strong>
+          {discount > 0 && <span className="whitespace-nowrap rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900">{discount}% OFF</span>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
           <span className={"flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap " + (out ? "text-[#8d7a7c]" : "text-[#1f9d57]")}>

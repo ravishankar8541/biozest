@@ -4,10 +4,6 @@ export function comparePrices(price?: string, mrp?: string) {
   const sale = parse(price);
   if (!sale || Number(sale[1]) <= 0) return { mrp, discount: 0, crossed: undefined };
   const amount = Number(sale[1]);
-  // Local preview only. Never manufacture a retail price in production.
-  if (!mrp && process.env.NODE_ENV === "development") {
-    mrp = formatCardPrice(String(Math.ceil(amount / 0.7)) + (sale[2] ?? ""));
-  }
   const retail = parse(mrp);
   if (!retail || Number(retail[1]) <= amount ||
       (retail[2] && retail[2].toLowerCase() !== sale[2]?.toLowerCase())) {
@@ -17,8 +13,15 @@ export function comparePrices(price?: string, mrp?: string) {
   return {
     mrp,
     crossed: formatCardPrice(retail[1]),
-    discount: Math.floor((original - amount) * 100 / original),
+    discount: Math.min(99.99, Math.round((original - amount) * 10000 / original) / 100),
   };
+}
+
+export function productDiscount(specs: string[][], mrp?: string) {
+  const value = (pattern: RegExp) => specs.find(([key]) => pattern.test(key))?.[1]?.trim();
+  const price = value(/price/i)?.replace(/ \(Demo\)$/, "");
+  const pack = value(/^pack(aging)?( size)?$/i);
+  return comparePrices(price && formatCardPrice(price, pack), mrp?.trim() || value(/^m\.?r\.?p\.?$/i)).discount;
 }
 
 export function formatCardPrice(value: string, pack?: string) {
