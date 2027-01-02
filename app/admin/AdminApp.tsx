@@ -3,7 +3,7 @@
 import { bulkColumns, parseProductRows } from "@/lib/bulkProducts";
 import { buildProductRoutes } from "@/lib/catalogueRoutes";
 import { autoFields } from "@/lib/productContent";
-import { productDiscount } from "@/lib/productPrice";
+import { applyDiscount, productDiscount } from "@/lib/productPrice";
 import { createContext, useContext, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { productFields, collections, divisionOf, groupOptions, homeSectionList, mainCategory, mainDivision, singletons, withSlugs, type CollectionDef, type Field, type SingletonDef } from "@/lib/schema";
 
@@ -81,11 +81,30 @@ const summaryCards: [string, RegExp][] = [
   ["Manufacturer", /^(manufacturer|manufactured by|manufacturer name)$/i],
   ["Active ingredient", /composition|salt|molecule|generic/i],
 ];
-function DiscountPreview({ product }: { product: Row }) {
-  const discount = productDiscount((product.specs ?? []) as string[][], String(product.mrp ?? ""));
-  return <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-    <strong>Discount {discount}%</strong> · {discount > 0 ? "Calculated automatically from MRP and selling price." : "Enter a selling price below MRP with matching units to show a discount."}
-  </p>;
+function DiscountControls({ product, update }: { product: Row; update: (changes: Row) => void }) {
+  const [draft, setDraft] = useState("");
+  const specs = (product.specs ?? []) as string[][];
+  const mrp = String(product.mrp ?? "").trim() || specs.find(([k]) => /^m\.?r\.?p\.?$/i.test(k))?.[1] || "";
+  const discount = productDiscount(specs, mrp);
+  const result = /^\d{1,2}(?:\.\d{1,2})?$/.test(draft) ? applyDiscount(specs, mrp, Number(draft)) : null;
+  return <div className="space-y-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+    <div aria-live="polite"><strong>Current discount {discount}%</strong> &middot; Calculated from MRP and selling price</div>
+    <label className="flex items-center gap-2">
+      <input type="checkbox" checked={!product.hideDiscount} onChange={e => update({ hideDiscount: !e.target.checked })} />
+      Show discount percentage on product cards and details
+    </label>
+    <div className="flex flex-wrap items-end gap-2">
+      <label className="w-36">Set discount (%)
+        <input className={inputCls} inputMode="decimal" placeholder="0 to 99.99" value={draft}
+          onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }} />
+      </label>
+      <button type="button" className={ghost} disabled={!result} onClick={() => {
+        if (result) { update({ specs: result.specs }); setDraft(""); }
+      }}>Apply to selling price</button>
+    </div>
+    <p aria-live="polite">{draft ? result ? "New selling price " + result.price + ". Apply, then save the product."
+      : "Check the MRP, matching price units and percentage (0 to 99.99)." : "Changing visibility keeps both prices unchanged."}</p>
+  </div>;
 }
 
 function emptyCards(product: Row) {
@@ -513,6 +532,7 @@ function BulkProducts({ categories, existing, initial, onClose }: {
 function CollectionManager({ def, categories, reloadCategories, goProducts, initialCat = "", initialEdit = "" }: { def: CollectionDef; categories: Option[]; reloadCategories: () => void; goProducts?: (cat: string) => void; initialCat?: string; initialEdit?: string }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [editing, setEditing] = useState<Row | null>(null);
+  const [priceRevision, setPriceRevision] = useState(0);
   const [isNew, setIsNew] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -596,7 +616,7 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
 
   function startNew() {
     const blank: Row = {};
-    def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? true : ""; });
+    def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? f.name !== "hideDiscount" : ""; });
     if (cat) blank.category = cat.startsWith("div:") ? mainValue(cat.slice(4), categories) : cat;
     if (def.key === "blogs") blank.date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     setIsNew(true); setErr(""); setEditing(blank);
@@ -710,7 +730,7 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
                 if (!canLeave()) return;
                 setErr("");
                 if (r) { setIsNew(false); setEditing({ ...r, ...(!(Array.isArray(r.images) && r.images.length) ? { images: r.image ? [r.image] : [] } : {}) }); }
-                else { const blank: Row = {}; def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? true : ""; }); blank.category = filt.startsWith("div:") ? mainValue(filt.slice(4), categories) : filt || catVal; setIsNew(true); setEditing(blank); }
+                else { const blank: Row = {}; def.fields.forEach(f => { blank[f.name] = f.type === "specs" || f.type === "strings" || f.type === "list" || f.type === "images" ? [] : f.type === "bool" ? f.name !== "hideDiscount" : ""; }); blank.category = filt.startsWith("div:") ? mainValue(filt.slice(4), categories) : filt || catVal; setIsNew(true); setEditing(blank); }
               };
               return (
                 <div className="border-b bg-neutral-50 px-8 py-4">
@@ -791,12 +811,16 @@ function CollectionManager({ def, categories, reloadCategories, goProducts, init
                   ) : !blank(automatic) && (
                     <p className="text-right text-xs"><span className="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-800">Automatic · on the page now</span></p>
                   ))}
-                  <FieldRow field={f} value={useAuto ? automatic : own} categories={categories} onChange={v => {
+                  <FieldRow key={f.name === "specs" ? priceRevision : f.name} field={f} value={useAuto ? automatic : own} categories={categories} onChange={v => {
                     setChanged(true);
                     setEditing(current => current ? { ...current, [f.name]: v, _touched: [...new Set([...touchedIn(current), f.name])] } : null);
                   }}
                     suggest={def.key === "products" && f.name === "name" ? { items: (rows ?? []).filter(x => !editing.category || x.category === editing.category), currentId: isNew ? undefined : String(editing.id ?? ""), onPick: r => pickProduct(r) } : undefined} />
-                  {def.key === "products" && f.name === "mrp" && <DiscountPreview product={editing} />}
+                  {def.key === "products" && f.name === "mrp" && <DiscountControls key={editing.id ?? "new"} product={editing} update={changes => {
+                    setChanged(true);
+                    if (changes.specs) setPriceRevision(n => n + 1);
+                    setEditing(current => current ? { ...current, ...changes } : null);
+                  }} />}
                   {def.key === "products" && f.name === "mrp" && (emptyCards(editing).length
                     ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">The product page will say <strong>“On enquiry”</strong> for: {emptyCards(editing).join(", ")}. Add what you know under “Product details” above.</p>
                     : <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">All summary cards on the product page are filled ✓</p>)}

@@ -176,7 +176,7 @@ export type Product = {
   extraSections?: { heading: string; body: string; image?: string }[];
   tips?: string; background?: string; references?: string[][]; faqsOnly?: boolean;
   summary?: string; heroImage?: string; bannerImage?: string; descriptionImage?: string; seoTitle?: string; seoDescription?: string;
-  mrp?: string; availability?: string; keyBenefits?: string; uses?: string; goodToKnow?: string; allergen?: string;
+  mrp?: string; hideDiscount?: boolean; availability?: string; keyBenefits?: string; uses?: string; goodToKnow?: string; allergen?: string;
   directions?: string; sideEffects?: string; safety?: string; storage?: string;
   faqs?: { question: string; answer: string }[];
 };
@@ -209,7 +209,7 @@ export async function getProducts(slug: string): Promise<Product[]> {
 export async function getAllProducts() {
   "use cache";
   cacheTag("products"); cacheLife("minutes");
-  type Row = { category: string; name: string; mrp?: string; availability?: string; image?: string; images?: string[]; specs?: string[][] };
+  type Row = { category: string; name: string; mrp?: string; hideDiscount?: boolean; availability?: string; image?: string; images?: string[]; specs?: string[][] };
   let rows: Row[] | null = null;
   try { rows = (await load("products")) as unknown as Row[] | null; } catch { /* built-in data below */ }
   rows ??= [
@@ -218,7 +218,7 @@ export async function getAllProducts() {
       .filter(([category]) => !specialProducts.some(p => p.category === category))
       .map(([category, p]) => ({ category, name: p.name, image: p.src, specs: p.specs })),
   ];
-  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, mrp: r.mrp, availability: r.availability, image: r.images?.[0] || r.image || "", specs: publicSpecs(r.specs ?? []) }));
+  return withSlugs(rows).map(r => ({ slug: r.slug, category: r.category, name: r.name, mrp: r.mrp, hideDiscount: r.hideDiscount, availability: r.availability, image: r.images?.[0] || r.image || "", specs: publicSpecs(r.specs ?? []) }));
 }
 
 // Text / pictures of one home page section: what was saved in the admin, with the built-in value for anything left empty.

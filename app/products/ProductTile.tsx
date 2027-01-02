@@ -8,7 +8,7 @@ import styles from "./PackPhoto.module.css";
 
 type Props = {
   category: string;
-  product: { slug: string; name: string; image: string; specs: string[][]; mrp?: string; availability?: string };
+  product: { slug: string; name: string; image: string; specs: string[][]; mrp?: string; hideDiscount?: boolean; availability?: string };
   badges?: string[];
   eyebrow?: string; // small line above the name; the manufacturer when not given
 };
@@ -67,7 +67,7 @@ export default async function ProductTile({ category, product: p, badges, eyebro
           </svg>
           {crossed && <s className="whitespace-nowrap text-[13px] text-muted decoration-1" aria-label={"MRP " + crossed}>{crossed}</s>}
           <strong className="text-base leading-6 font-bold text-amber-800">{price}</strong>
-          {discount > 0 && <span className="whitespace-nowrap rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900">{discount}% OFF</span>}
+          {!p.hideDiscount && discount > 0 && <span className="whitespace-nowrap rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900">{discount}% OFF</span>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
           <span className={"flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap " + (out ? "text-[#8d7a7c]" : "text-[#1f9d57]")}>

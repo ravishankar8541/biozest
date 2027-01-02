@@ -35,6 +35,7 @@ export const collections: CollectionDef[] = [
     { name: "images", label: "Product pictures (up to 8)", type: "images", hint: "The first picture is the main one. Customers can click the small pictures to switch. Transparent PNG/WebP looks best." },
     { name: "availability", label: "Availability", type: "select", options: [{ value: "out", label: "Out of stock" }] },
     { name: "specs", label: "Product details", type: "specs", group: "Price and details", hint: "These values populate the six summary cards. Include the price unit, labelled strength and pack quantity. Composition supplies the active ingredient. Category follows the selected division." },
+    { name: "hideDiscount", label: "Hide discount percentage", type: "bool", hidden: true },
     { name: "mrp", label: "MRP (optional)", type: "text", hint: "Use the same unit as the indicative price, e.g. ₹1,200 / vial. Savings appear only when the units match and MRP is higher." },
     { name: "description", label: "Product information", type: "textarea", group: "Product overview" },
     { name: "background", label: "Background and date of approval", type: "textarea" },

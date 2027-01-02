@@ -224,7 +224,7 @@ async function Details({ params }: { params: Params }) {
                 <p className="text-2xl font-bold text-brand lg:text-3xl">{price || (mrp ? `MRP ${mrp}` : page.priceOnRequest)}</p>
                 {price && mrp && price !== mrp && <span className="text-muted">MRP {crossed ? <s>{mrp}</s> : mrp}</span>}
               </div>
-              {discount > 0 && <span className="mt-2 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Save {discount}% off MRP</span>}
+              {!item.hideDiscount && discount > 0 && <span className="mt-2 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Save {discount}% off MRP</span>}
               {price && <p className="mt-2 text-sm text-muted">{page.indicativeLabel}{page.priceNote && ` · ${page.priceNote}`}</p>}
             </div>
             {(strength || pack || form || prescription || ingredient) && (
@@ -301,7 +301,7 @@ async function Details({ params }: { params: Params }) {
             ["Price", <>
               <strong className="block text-brand">{price || (mrp ? "MRP " + mrp : "On enquiry")}</strong>
               {price && mrp && price !== mrp && <span className="block text-sm">MRP {crossed ? <s>{mrp}</s> : mrp}</span>}
-              {discount > 0 && <span className="text-sm font-semibold text-emerald-800">Save {discount}% off MRP</span>}
+              {!item.hideDiscount && discount > 0 && <span className="text-sm font-semibold text-emerald-800">Save {discount}% off MRP</span>}
             </>],
             ["Strength", strength],
             ["Pack Size", pack],
